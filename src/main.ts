@@ -525,3 +525,12 @@ slot("auto")
     if (raw && c === initial && !playing && !cmd) load(decode(raw));
   })
   .catch(() => notice("Autosave unavailable. Check saved cities."));
+if (
+  import.meta.env.PROD &&
+  "serviceWorker" in navigator &&
+  location.protocol !== "file:"
+) {
+  navigator.serviceWorker
+    .register(import.meta.env.BASE_URL + "sw.js")
+    .catch(() => notice("Offline reload unavailable"));
+}
