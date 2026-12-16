@@ -1,0 +1,108 @@
+import { N, type Point } from "./core/grid";
+export class Camera {
+  x = 32.5;
+  y = 32.5;
+  z = 26;
+  w = 0;
+  h = 0;
+  tile(p: Point) {
+    return {
+      x: Math.floor(this.x + (p.x - this.w / 2) / this.z),
+      y: Math.floor(this.y + (p.y - this.h / 2) / this.z),
+    };
+  }
+  move(a: Point, b: Point, scale = 1) {
+    const z = Math.min(
+      80,
+      Math.max(10, this.w / N, this.h / N, this.z * scale),
+    );
+    const axis = (c: number, u: number, v: number, l: number) => {
+      const r = Math.min(N / 2, l / (2 * z));
+      return Math.max(
+        r,
+        Math.min(N - r, c + (u - l / 2) / this.z - (v - l / 2) / z),
+      );
+    };
+    this.x = axis(this.x, a.x, b.x, this.w);
+    this.y = axis(this.y, a.y, b.y, this.h);
+    this.z = z;
+  }
+}
+export function gestures(
+  el: HTMLCanvasElement,
+  cam: Camera,
+  draw: () => void,
+  building: () => boolean,
+  act: (a: Point, b: Point) => void,
+  cancel: () => void,
+) {
+  const fingers = new Map<number, Point>();
+  let origin: Point,
+    multi = false,
+    moved = false;
+  const pos = (e: MouseEvent) => ({
+    x: e.clientX - el.getBoundingClientRect().left,
+    y: e.clientY - el.getBoundingClientRect().top,
+  });
+  const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+  const mid = (a: Point, b: Point) => ({
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+  });
+  el.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    el.dataset.active = "true";
+    el.setPointerCapture(e.pointerId);
+    if (!fingers.size) {
+      origin = pos(e);
+      multi = moved = false;
+    } else {
+      multi = true;
+      cancel();
+    }
+    fingers.set(e.pointerId, pos(e));
+  };
+  el.onpointermove = (e) => {
+    const a = fingers.get(e.pointerId);
+    if (!a) return;
+    const b = pos(e),
+      other = [...fingers].find(([k]) => k !== e.pointerId)?.[1];
+    if (!moved && !multi && dist(origin, b) < 5) return;
+    moved = true;
+    fingers.set(e.pointerId, b);
+    if (other)
+      cam.move(
+        mid(a, other),
+        mid(b, other),
+        dist(b, other) / Math.max(1, dist(a, other)),
+      );
+    else if (building() && !multi) act(cam.tile(origin), cam.tile(b));
+    else cam.move(a, b);
+    draw();
+  };
+  el.onpointerup = (e) => {
+    if (!fingers.delete(e.pointerId)) return;
+    if (!fingers.size) delete el.dataset.active;
+    if (multi) return;
+    const p = pos(e);
+    if (p.x < 0 || p.x >= cam.w || p.y < 0 || p.y >= cam.h) {
+      cancel();
+      return;
+    }
+    if (building() || !moved) act(cam.tile(origin), cam.tile(p));
+  };
+  el.onlostpointercapture = el.onpointercancel = (e) => {
+    if (fingers.delete(e.pointerId)) {
+      if (!fingers.size) delete el.dataset.active;
+      multi = true;
+      cancel();
+    }
+  };
+  el.onwheel = (e) => {
+    e.preventDefault();
+    if (!fingers.size) {
+      cam.move(pos(e), pos(e), Math.exp(-e.deltaY * 0.001));
+      draw();
+    }
+  };
+}

@@ -1,0 +1,19 @@
+{
+  "name": "riverward",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/offline.mjs",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "portable": "npm run build && node scripts/portable.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.7.4",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18"
+  }
+}
