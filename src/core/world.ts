@@ -1,5 +1,6 @@
 import { N, point } from "./grid";
-export type Kind = "Homes" | "Shops" | "Industry" | "Coal" | "Road" | "Line";
+export type Kind =
+  "Homes" | "Shops" | "Industry" | "Coal" | "Road" | "Line" | "Crossing";
 export type Lot = { kind: Kind; level: number; progress: number };
 export type City = {
   name: string;
