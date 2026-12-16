@@ -64,3 +64,24 @@ test("disconnected feeders and split roads", () => {
   expect(split.powered.has(home)).toBe(false);
   expect(split.access.get(home)).not.toEqual(split.access.get(home + 6));
 });
+import { analyse, tick } from "../src/core/simulation";
+const run = (c: ReturnType<typeof city>, n: number) => {
+  while (n--) c = tick(c);
+  return c;
+};
+test("development, employment, yearly accounts and tax", () => {
+  const c = run(town(), 11),
+    s = analyse(c);
+  expect(s.pop).toBe(80);
+  expect(s.employed).toBe(40);
+  expect(s.jobs).toBeGreaterThan(0);
+  expect(tick(c).cash).toBe(c.cash + s.income - s.expense);
+  expect(analyse({ ...c, tax: 16 }).income).toBeCloseTo(2 * s.income, -1);
+  expect(run({ ...c, tax: 20 }, 24).lots[home].level).toBeLessThan(2);
+});
+test("disconnected land stays vacant and replay is stable", () => {
+  expect(
+    analyse(run(commit(town(), map, build("Clear", 28, 27)), 16)).pop,
+  ).toBe(0);
+  expect(run(town(), 40)).toEqual(run(town(), 40));
+});
