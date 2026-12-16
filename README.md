@@ -18,6 +18,8 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 - Red flags indicate missing access or power. Tap for details. Layers show power, land value, pollution and traffic.
 - Menu includes three manual slots labelled by city and date. Autosave runs after builds, tax changes, every six months and on hiding the page where supported. Cities reopen paused. IndexedDB falls back to localStorage if the database cannot open. Quotas, private browsing and eviction can prevent persistence. Export JSON before clearing data, changing browsers or switching hosts.
 
+**Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Cities and saves. The setting stays on this device.
+
 ## Development
 
 Use Node 22.12+ and npm. Run `npm ci`, then `npm run dev` and open the printed URL. Run `npm run check`, `npm test` and `npm run build` before committing. Use `npm run preview` to serve dist. For a downloadable file, `npm run portable` produces dist/Riverward.html. Open it directly in a browser that supports local scripts. Local file storage varies by browser.
@@ -26,6 +28,8 @@ The browser-independent model lives in src/core. Grid and world define the map, 
 
 ## GitHub Pages
 
-Choose **Settings → Pages → Build and deployment → GitHub Actions**. Enable Actions and allow the github-pages environment to deploy from phase-1-browser-prototype. Private repository Pages support depends on account plan. Check visibility before publishing. The workflow tests and builds on pushes to `main` or `phase-1-browser-prototype` or manual dispatch. It publishes `dist`. Serving the source branch directly skips TypeScript compilation.
+Choose **Settings → Pages → Build and deployment → GitHub Actions**. Allow `feature/*` and `fix/*` in the github-pages environment. Pushes to these branches run checks and publish `dist` to one shared preview URL. Check the version and seven-character commit ID in Cities and saves before testing. Local builds show `local`.
+
+Keep `main` protected with a required PR and the `verify` check. Merge only after explicit mobile acceptance. Merges into `main` do not publish automatically. Manual dispatch still requires an allowed branch.
 
 Expected address after deployment is [Riverward on Pages](https://rjrandell79.github.io/riverward/). Vite generates relative asset URLs. The production service worker caches the app after a successful online load on HTTPS or localhost. Close old tabs to activate a new build.
