@@ -42,3 +42,25 @@ test("bounds and bankruptcy", () => {
   c.cash = 5;
   expect(preview(c, map, build("Road", 30, 30)).error).toMatch(/funds/);
 });
+import { networks } from "../src/core/networks";
+const town = () =>
+  [
+    build("Coal", 28, 27),
+    build("Line", 30, 28, 37, 28),
+    build("Road", 29, 32, 38, 32),
+    build("Homes", 31, 30),
+    build("Industry", 34, 30),
+    build("Shops", 37, 30),
+  ].reduce((c, b) => commit(c, map, b), city());
+const home = 31 + 30 * 64;
+test("disconnected feeders and split roads", () => {
+  const c = town(),
+    n = networks(c);
+  expect(n.powered.has(home)).toBe(true);
+  expect(n.access.get(home)).toEqual(n.access.get(home + 6));
+  const split = networks(
+    commit(commit(c, map, build("Clear", 30, 28)), map, build("Clear", 33, 32)),
+  );
+  expect(split.powered.has(home)).toBe(false);
+  expect(split.access.get(home)).not.toEqual(split.access.get(home + 6));
+});
