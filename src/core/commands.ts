@@ -86,3 +86,27 @@ export function commit(c: City, map: string[], cmd: Command) {
     else delete lots[id];
   return { ...c, cash: c.cash - plan.cost, lots };
 }
+
+export class ConstructionHistory {
+  private snapshots: City[] = [];
+  get length() {
+    return this.snapshots.length;
+  }
+  get previous() {
+    return this.snapshots.at(-1);
+  }
+  clear() {
+    this.snapshots = [];
+  }
+  apply(c: City, map: string[], command: Command) {
+    const next = commit(c, map, command);
+    if (next !== c) {
+      this.snapshots.push(c);
+      if (this.length > 30) this.snapshots.shift();
+    }
+    return next;
+  }
+  undo(c: City) {
+    return this.snapshots.pop() ?? c;
+  }
+}

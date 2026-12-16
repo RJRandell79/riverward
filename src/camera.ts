@@ -51,6 +51,7 @@ export function gestures(
   });
   el.onpointerdown = (e) => {
     if (e.button !== 0) return;
+    el.dataset.active = "true";
     el.setPointerCapture(e.pointerId);
     if (!fingers.size) {
       origin = pos(e);
@@ -80,7 +81,9 @@ export function gestures(
     draw();
   };
   el.onpointerup = (e) => {
-    if (!fingers.delete(e.pointerId) || multi) return;
+    if (!fingers.delete(e.pointerId)) return;
+    if (!fingers.size) delete el.dataset.active;
+    if (multi) return;
     const p = pos(e);
     if (p.x < 0 || p.x >= cam.w || p.y < 0 || p.y >= cam.h) {
       cancel();
@@ -90,6 +93,7 @@ export function gestures(
   };
   el.onlostpointercapture = el.onpointercancel = (e) => {
     if (fingers.delete(e.pointerId)) {
+      if (!fingers.size) delete el.dataset.active;
       multi = true;
       cancel();
     }

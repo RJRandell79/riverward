@@ -1,7 +1,7 @@
 import "./style.css";
 import { Camera, gestures } from "./camera";
 import { city, terrain, type City } from "./core/world";
-import { commit, preview, type Command } from "./core/commands";
+import { ConstructionHistory, preview, type Command } from "./core/commands";
 import { price } from "./core/config";
 import { index } from "./core/grid";
 import { analyse, tick } from "./core/simulation";
@@ -98,7 +98,7 @@ let c = starter(),
   cmd: Command | undefined,
   plan: ReturnType<typeof preview> | undefined,
   focus: number | undefined;
-const history: City[] = [];
+const history = new ConstructionHistory();
 const money = (v: number) => "£" + v.toLocaleString("en-GB");
 const date = (v: number) =>
   "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[v % 12] +
@@ -214,7 +214,7 @@ function save(key = "auto") {
 function load(next: City) {
   c = next;
   map = terrain(c.seed);
-  history.length = 0;
+  history.clear();
   playing = false;
   layer = "Map";
   centre();
@@ -226,11 +226,9 @@ function click(id: string, fn: () => void) {
 }
 click("cancel", () => select("Inspect"));
 click("confirm", () => {
-  if (!cmd) return;
-  const next = commit(c, map, cmd);
+  if (!cmd || canvas.dataset.active) return;
+  const next = history.apply(c, map, cmd);
   if (next === c) return;
-  history.push(c);
-  if (history.length > 30) history.shift();
   c = next;
   refresh();
   save();
@@ -270,10 +268,10 @@ function panel(title: string, html: string) {
 }
 dialog.onclose = () => (last = performance.now());
 click("undo", () => {
-  const prev = history.at(-1);
+  const prev = history.previous;
   if (!prev) return;
   function undo() {
-    c = history.pop()!;
+    c = history.undo(c);
     dialog.close();
     refresh();
     save();

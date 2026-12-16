@@ -1,6 +1,31 @@
 # Riverward
 
-A touch-first city simulation.
-Use Node 22.12+ and npm ci, then npm run dev.
+Build an open-ended city in a seeded river valley. The first visit opens Alderwick paused. Press Play to watch it develop or choose **Menu → New city** for empty land, a custom seed and a starting treasury.
 
-For GitHub Pages, select Settings → Pages → GitHub Actions. Publishing runs on main or manual dispatch. Private repositories require Pages support on your plan. The build caches the app for offline use after a successful first online load.
+## First district
+
+1. Place a coal plant in the central meadow. Every block occupies the tapped tile and its eight neighbours.
+2. Drag a road. Place housing and industry against the same road with their edges touching it. Keep homes away from smoke when space permits.
+3. Drag a power line from beside the station to the edge of each block. A line can cross a road. A developed block also carries power.
+4. Confirm each preview. Press Play and wait four months for the first buildings. Add shops once people move in.
+5. Check the chart for demand, electricity and finances. Aim for a positive annual balance. Taxes settle at the end of December.
+
+## Controls and storage
+
+- Inspect by tapping. Drag to pan in Inspect. Use two fingers to pan or pinch in any tool, or use the wheel and zoom buttons.
+- Construction suspends the clock. Drag to reposition a block or trace a path. Cancel is free. Confirm returns to Inspect and resumes the previous clock setting. Switch between 1× and 4×.
+- The curved arrow restores the full city immediately before a purchase, including time and tax. Up to 30 transactions are held in memory. Loading clears history.
+- Red flags indicate missing access or power. Tap for details. Layers show power, land value, pollution and traffic.
+- Menu includes three manual slots labelled by city and date. Autosave runs after builds, tax changes, every six months and on hiding the page where supported. Cities reopen paused. IndexedDB falls back to localStorage if the database cannot open. Quotas, private browsing and eviction can prevent persistence. Export JSON before clearing data, changing browsers or switching hosts.
+
+## Development
+
+Use Node 22.12+ and npm. Run `npm ci`, then `npm run dev` and open the printed URL under /sim-city-remake/. Run `npm run check`, `npm test` and `npm run build` before committing. Use `npm run preview` to serve dist. For a downloadable file, `npm run portable` produces dist/Riverward.html. Open it directly in a browser that supports local scripts. Local file storage varies by browser.
+
+The browser-independent model lives in src/core. Grid and world define the map, commands validate immutable edits, networks calculates connectivity, simulation advances monthly and save validates versioned snapshots. Camera translates pointer input. Render draws only visible tiles on a high-DPI canvas. Main connects controls, clock and storage. See [design](docs/DESIGN.md), [simulation](docs/SIMULATION.md) and [roadmap](docs/ROADMAP.md).
+
+## GitHub Pages
+
+Choose **Settings → Pages → Build and deployment → GitHub Actions**. Enable Actions and allow the github-pages environment to deploy from main. Private repository Pages support depends on account plan. Check visibility before publishing. The workflow tests and builds on pushes to main or manual dispatch. The feature branch does not publish automatically.
+
+Expected address after deployment is [Riverward on Pages](https://rjrandell79.github.io/sim-city-remake/). Vite sets this repository path in vite.config.ts. The production service worker caches the app after a successful online load on HTTPS or localhost. Close old tabs to activate a new build.

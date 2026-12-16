@@ -93,3 +93,37 @@ test("starter town and deterministic JSON continuation", () => {
   expect(tick(decode(encode(c)))).toEqual(tick(c));
   expect(() => decode("{}")).toThrow();
 });
+import { ConstructionHistory } from "../src/core/commands";
+test("undo restores exact city after time passes and ignores failed builds", () => {
+  const h = new ConstructionHistory(),
+    c = town(),
+    next = h.apply(c, map, build("Clear", 31, 30));
+  expect(next.lots[home]).toBeUndefined();
+  h.apply(next, map, build("Coal", 0, 0));
+  expect(h.length).toBe(1);
+  expect(h.undo(run(next, 6))).toEqual(c);
+  expect(h.length).toBe(0);
+});
+test("station cannot supply more than its capacity", () => {
+  const c = city(),
+    flat = Array(4096).fill("Grass");
+  let next = commit(c, flat, build("Coal", 2, 2));
+  for (let x = 5; x < 50; x += 3) {
+    next = commit(next, flat, build("Homes", x, 2));
+    next.lots[128 + x].level = 3;
+  }
+  const stats = analyse(next);
+  expect(stats.required).toBe(120);
+  expect(stats.used).toBe(96);
+  expect(stats.powered.has(175)).toBe(false);
+});
+test("a coal plant can drive a town into debt", () => {
+  const c = commit(city("Alder", "Town", 1800), map, build("Coal", 31, 30));
+  expect(run(c, 12).cash).toBe(-360);
+});
+test("reject malformed or overlapping save records", () => {
+  const c = town();
+  c.lots[home + 1] = c.lots[home];
+  expect(() => decode(encode(c))).toThrow();
+  expect(() => decode('{"version":2}')).toThrow();
+});
