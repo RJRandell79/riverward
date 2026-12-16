@@ -24,14 +24,14 @@ export function terrain(seed: string) {
     y: random() * 64,
     w: 2 + random() * 6,
     h: 2 + random() * 6,
-    type: j < 42 ? "Forest" : "Rock",
+    type: j < 47 ? "Forest" : "Rock",
   }));
   return Array.from({ length: N * N }, (_, i) => {
     const { x, y } = point(i);
     const d = Math.abs(
       x - 20 - 4 * Math.sin(y * 0.18 + phase) - 2 * Math.sin(y * 0.31),
     );
-    if (d < 2.65 + 0.7 * Math.sin(y * 0.4)) return "Water";
+    if (x < 27 && d < 2.65 + 0.7 * Math.sin(y * 0.4)) return "Water";
     if (x >= 27 && x <= 43 && y >= 23 && y <= 41) return "Grass";
     return (
       patches.find(

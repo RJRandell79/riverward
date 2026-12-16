@@ -85,3 +85,11 @@ test("disconnected land stays vacant and replay is stable", () => {
   ).toBe(0);
   expect(run(town(), 40)).toEqual(run(town(), 40));
 });
+import { encode, decode } from "../src/core/save";
+import { starter } from "../src/core/starter";
+test("starter town and deterministic JSON continuation", () => {
+  const c = starter();
+  expect(analyse(c).pop).toBeGreaterThan(0);
+  expect(tick(decode(encode(c)))).toEqual(tick(c));
+  expect(() => decode("{}")).toThrow();
+});
