@@ -20,12 +20,12 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 ## Development
 
-Use Node 22.12+ and npm. Run `npm ci`, then `npm run dev` and open the printed URL under /sim-city-remake/. Run `npm run check`, `npm test` and `npm run build` before committing. Use `npm run preview` to serve dist. For a downloadable file, `npm run portable` produces dist/Riverward.html. Open it directly in a browser that supports local scripts. Local file storage varies by browser.
+Use Node 22.12+ and npm. Run `npm ci`, then `npm run dev` and open the printed URL. Run `npm run check`, `npm test` and `npm run build` before committing. Use `npm run preview` to serve dist. For a downloadable file, `npm run portable` produces dist/Riverward.html. Open it directly in a browser that supports local scripts. Local file storage varies by browser.
 
 The browser-independent model lives in src/core. Grid and world define the map, commands validate immutable edits, networks calculates connectivity, simulation advances monthly and save validates versioned snapshots. Camera translates pointer input. Render draws only visible tiles on a high-DPI canvas. Main connects controls, clock and storage. See [design](docs/DESIGN.md), [simulation](docs/SIMULATION.md) and [roadmap](docs/ROADMAP.md).
 
 ## GitHub Pages
 
-Choose **Settings → Pages → Build and deployment → GitHub Actions**. Enable Actions and allow the github-pages environment to deploy from main. Private repository Pages support depends on account plan. Check visibility before publishing. The workflow tests and builds on pushes to main or manual dispatch. The feature branch does not publish automatically.
+Choose **Settings → Pages → Build and deployment → GitHub Actions**. Enable Actions and allow the github-pages environment to deploy from phase-1-browser-prototype. Private repository Pages support depends on account plan. Check visibility before publishing. The workflow tests and builds on pushes to `main` or `phase-1-browser-prototype` or manual dispatch. It publishes `dist`. Serving the source branch directly skips TypeScript compilation.
 
-Expected address after deployment is [Riverward on Pages](https://rjrandell79.github.io/sim-city-remake/). Vite sets this repository path in vite.config.ts. The production service worker caches the app after a successful online load on HTTPS or localhost. Close old tabs to activate a new build.
+Expected address after deployment is [Riverward on Pages](https://rjrandell79.github.io/riverward/). Vite generates relative asset URLs. The production service worker caches the app after a successful online load on HTTPS or localhost. Close old tabs to activate a new build.
