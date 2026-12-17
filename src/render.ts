@@ -130,6 +130,7 @@ export function render(
   layer: Layer,
   plan?: ReturnType<typeof preview>,
   focus?: number,
+  isBuilding = false,
 ) {
   const g = canvas.getContext("2d")!,
     d = canvas.width / cam.w,
@@ -221,7 +222,7 @@ export function render(
           }
         pole(u);
       }
-      if (cam.z >= 15) {
+      if (!isBuilding && cam.z >= 15) {
         g.fillStyle = "#21443426";
         g.fillRect(X(x), Y(y), 1, Math.ceil(z));
         g.fillRect(X(x), Y(y), Math.ceil(z), 1);
@@ -276,6 +277,20 @@ export function render(
               ",90%,45%,.62)";
       box(x, y, 1)(0, 0, 1, 1, col);
     }
+  if (isBuilding) {
+    g.beginPath();
+    for (let x = Math.ceil(left); x <= Math.min(N, left + cam.w / cam.z); x++) {
+      g.moveTo(X(x), 0);
+      g.lineTo(X(x), canvas.height);
+    }
+    for (let y = Math.ceil(top); y <= Math.min(N, top + cam.h / cam.z); y++) {
+      g.moveTo(0, Y(y));
+      g.lineTo(canvas.width, Y(y));
+    }
+    g.lineWidth = d;
+    g.strokeStyle = "#102c3d88";
+    g.stroke();
+  }
   for (const p of plan?.tiles ?? (focus === undefined ? [] : [point(focus)])) {
     const col = plan
       ? plan.bad.has(index(p)) || (plan.error && !plan.bad.size)

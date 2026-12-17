@@ -1,10 +1,15 @@
 import { N, type Point } from "./core/grid";
+export const MAX_ZOOM = 80;
 export class Camera {
   x = 32.5;
   y = 32.5;
   z = 26;
   w = 0;
   h = 0;
+  zoomTo(z: number) {
+    const centre = { x: this.w / 2, y: this.h / 2 };
+    this.move(centre, centre, z / this.z);
+  }
   tile(p: Point) {
     return {
       x: Math.floor(this.x + (p.x - this.w / 2) / this.z),
@@ -13,7 +18,7 @@ export class Camera {
   }
   move(a: Point, b: Point, scale = 1) {
     const z = Math.min(
-      80,
+      MAX_ZOOM,
       Math.max(10, this.w / N, this.h / N, this.z * scale),
     );
     const axis = (c: number, u: number, v: number, l: number) => {
@@ -26,6 +31,31 @@ export class Camera {
     this.x = axis(this.x, a.x, b.x, this.w);
     this.y = axis(this.y, a.y, b.y, this.h);
     this.z = z;
+  }
+}
+// Keep the original scale through tool changes, even after a manual pinch.
+export class BuildZoom {
+  private restore?: number;
+  private animation?: { from: number; to: number; start: number };
+  constructor(private cam: Camera) {}
+  set(building: boolean, now: number, reducedMotion: boolean) {
+    if (building === (this.restore !== undefined)) return;
+    const to = building ? MAX_ZOOM : this.restore!;
+    this.restore = building ? (this.animation?.to ?? this.cam.z) : undefined;
+    this.stop();
+    if (reducedMotion || this.cam.z === to) this.cam.zoomTo(to);
+    else this.animation = { from: this.cam.z, to, start: now };
+  }
+  stop() {
+    this.animation = undefined;
+  }
+  step(now: number) {
+    if (!this.animation) return false;
+    const { from, to, start } = this.animation;
+    const t = Math.max(0, Math.min(1, (now - start) / 200));
+    this.cam.zoomTo(to + (from - to) * (1 - t) ** 3);
+    if (t === 1) this.stop();
+    return !!this.animation;
   }
 }
 export function gestures(

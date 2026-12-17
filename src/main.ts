@@ -1,5 +1,5 @@
 import "./style.css";
-import { Camera, gestures } from "./camera";
+import { BuildZoom, Camera, gestures, MAX_ZOOM } from "./camera";
 import { city, terrain, type City } from "./core/world";
 import { ConstructionHistory, preview, type Command } from "./core/commands";
 import { price } from "./core/config";
@@ -13,6 +13,24 @@ const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
 const canvas = document.querySelector("canvas")!,
   dialog = document.querySelector("dialog")!,
   cam = new Camera();
+const buildZoom = new BuildZoom(cam);
+const preference = "riverward.autoZoom";
+let autoZoom = true;
+try {
+  autoZoom = localStorage.getItem(preference) !== "off";
+} catch {
+  /* session only */
+}
+function updateZoom() {
+  buildZoom.set(
+    autoZoom && mode !== "Inspect",
+    performance.now(),
+    matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  draw();
+}
+canvas.addEventListener("pointerdown", () => buildZoom.stop());
+canvas.addEventListener("wheel", () => buildZoom.stop());
 const svg = (path: string) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
 const layers = svg("M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17");
@@ -109,9 +127,11 @@ let frame = 0,
   last = 0;
 function draw() {
   if (frame) return;
-  frame = requestAnimationFrame(() => {
+  frame = requestAnimationFrame((now) => {
     frame = 0;
-    render(canvas, cam, c, map, s, layer, plan, focus);
+    if (buildZoom.step(now)) draw();
+    render(canvas, cam, c, map, s, layer, plan, focus, mode !== "Inspect");
+    $("#plus").toggleAttribute("disabled", cam.z >= MAX_ZOOM);
   });
 }
 function centre() {
@@ -197,7 +217,9 @@ function clear() {
   bar();
 }
 function select(m: Mode) {
+  if (canvas.dataset.active) return;
   mode = m;
+  updateZoom();
   last = performance.now();
   clear();
 }
@@ -217,9 +239,10 @@ function load(next: City) {
   history.clear();
   playing = false;
   layer = "Map";
-  centre();
   dialog.close();
   refresh();
+  buildZoom.stop();
+  centre();
 }
 function click(id: string, fn: () => void) {
   $("#" + id).onclick = fn;
@@ -251,8 +274,9 @@ for (const [id, k] of [
   ["minus", 1 / 1.3],
 ] as const)
   click(id, () => {
-    const p = { x: cam.w / 2, y: cam.h / 2 };
-    cam.move(p, p, k);
+    if (canvas.dataset.active) return;
+    buildZoom.stop();
+    cam.zoomTo(cam.z * k);
     draw();
   });
 function panel(title: string, html: string) {
@@ -373,13 +397,30 @@ click("info", () => {
 function files() {
   panel(
     "Riverward",
-    '<p id="seed"></p>' +
+    '<small id="build"></small><p id="seed"></p>' +
+      '<label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label>' +
       btn("new", "New city") +
       btn("guide", "How to play") +
       '<h3>Saved cities</h3><div id="slots"></div><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
       btn("export", "Export JSON") +
       '<label class="file">Import JSON<input id="import" type="file" accept=".json,application/json"></label><p id="error" role="alert"></p>',
   );
+  $("#build").textContent =
+    "v" +
+    import.meta.env.VITE_VERSION +
+    " · Build " +
+    import.meta.env.VITE_BUILD;
+  const toggle = document.querySelector<HTMLInputElement>("#autoZoom")!;
+  toggle.checked = autoZoom;
+  toggle.onchange = () => {
+    autoZoom = toggle.checked;
+    updateZoom();
+    try {
+      localStorage.setItem(preference, autoZoom ? "on" : "off");
+    } catch {
+      $("#error").textContent = "Zoom preference applies to this session only.";
+    }
+  };
   $("#seed").textContent = "Map seed · " + c.seed;
   const list = $("#slots");
   for (const key of ["auto", "1", "2", "3"]) {
@@ -443,7 +484,7 @@ function files() {
   click("guide", () =>
     panel(
       "How to play",
-      "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it.</p><p>Start with a coal plant. Drag a road and place 3×3 housing and industry against its edges. Run a power line from the plant to the blocks. Developed buildings pass power onwards.</p><p>Confirm each purchase, then press ▶. Add shops once residents arrive. Red marks mean missing power or road access. Check the chart for demand and tax. Aim for a green annual balance.</p>",
+      "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it. Construction zooms in automatically. Adjust the zoom with a pinch or the zoom buttons. Confirm or cancel to return to your previous scale. You can switch off auto-zoom in the menu.</p><p>Start with a coal plant. Drag a road and place 3×3 housing and industry against its edges. Run a power line from the plant to the blocks. Developed buildings pass power onwards.</p><p>Confirm each purchase, then press ▶. Add shops once residents arrive. Red marks mean missing power or road access. Check the chart for demand and tax. Aim for a green annual balance.</p>",
     ),
   );
   click("new", () => {
