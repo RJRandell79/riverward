@@ -35,3 +35,16 @@ The stable plot hash modulo 12 selects one of six families and two variants. The
 Open ?sprites at the game root. The isolated entry skips game startup, the clock and all save operations. Use 19, 26, 64 and 80 CSS pixels per tile. It includes 6 progression examples, 12 comparisons and 32 developed variants.
 
 With Python Playwright and Chromium, run `npm run dev -- --host 127.0.0.1` and `python scripts/dense.py` in another terminal. Set CHROMIUM to a browser executable if needed. This synthetic stress scene fills a grass grid with 441 zones, cycling all stages and finishes, with warning flags. It bypasses city construction constraints. Camera panning at 390/21 CSS pixels per tile covers a 390 × 591 canvas at DPR 3. Headless desktop Chromium 158, 20 warm-up and 120 measured frames, gave median/p95 drawing submission of 1.5/2.2 ms and frame intervals of 16.7/16.7 ms. These timings exclude simulation and do not isolate GPU completion. Physical Safari testing remains open.
+
+
+## Phase 2.3 — terrain foundation (in progress)
+
+The shared Sprite record now accepts environment, layer and transitionMask metadata. Environmental entries must occupy one 64 × 64 tile, have a non-negative integer variant and a category-compatible layer. Cardinal connectivity and each transition mask are four-bit values. Existing records and atlas URLs are unchanged.
+
+src/rendering/connectivity.ts provides pure cardinal masks (N=1, E=2, S=4, W=8), diagonal masks (NE=1, SE=2, SW=4, NW=8), shoreline classification relative to the centre tile, and independent road and wire visual masks. Out-of-map neighbours do not contribute. Electrical relay through buildings is not a visual cable connection. terrainVariant hashes seed, tile, category and mask independently of simulation RNG.
+
+The perpendicular crossing predicate recognises road/wire pairs 5/10 and 10/5. It is diagnostic only: the existing construction and network rules are unchanged. A later explicitly scoped construction amendment must validate proposed changes and neighbouring crossings, preserve legacy saves, and cover demolition and undo.
+
+public/terrain.html is an isolated static diagnostic gallery with 19/26/64/80 CSS pixel scales, grid and mask labels. Its diagrams are placeholders, not approved sprites. It does not run the simulation or access persistence. Production atlases, shared gallery sprite drawing, complete asset coverage validation, connectivity caches and renderer integration remain outstanding. Tests have been added; passing status must be verified independently.
+
+Before integrating each collection obtain explicit approval of its exact PNG. Extend offline and portable builds when external atlases are registered. Retain procedural fallbacks and all existing building assets.
