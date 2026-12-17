@@ -31,7 +31,7 @@ test("Manhattan price, atomic rejection, snapshot refund", () => {
   expect(r.cash).toBe(c.cash - 60);
   expect(commit(r, map, build("Homes", 32, 31))).toBe(r);
   expect(
-    commit(r, map, build("Line", 30, 28, 30, 32)).lots[30 * 64 + 30].kind,
+    commit(r, map, build("Line", 31, 28, 31, 32)).lots[30 * 64 + 31].kind,
   ).toBe("Crossing");
   expect(c.cash).toBe(12000);
   expect(c.lots).toEqual({});

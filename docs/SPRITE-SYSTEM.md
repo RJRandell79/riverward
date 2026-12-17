@@ -48,3 +48,9 @@ The perpendicular crossing predicate recognises road/wire pairs 5/10 and 10/5. I
 public/terrain.html is an isolated static diagnostic gallery with 19/26/64/80 CSS pixel scales, grid and mask labels. Its diagrams are placeholders, not approved sprites. It does not run the simulation or access persistence. Production atlases, shared gallery sprite drawing, complete asset coverage validation, connectivity caches and renderer integration remain outstanding. Tests have been added; passing status must be verified independently.
 
 Before integrating each collection obtain explicit approval of its exact PNG. Extend offline and portable builds when external atlases are registered. Retain procedural fallbacks and all existing building assets.
+
+### Connectivity cache and production review
+
+The renderer retains one ConnectivityCache per canvas using a WeakMap. Terrain cardinal/diagonal arrays rebuild only when the immutable map reference changes. Road/wire arrays compare infrastructure kinds when the immutable lot dictionary changes, and recompute only changed cells and their orthogonal neighbours. Pan, zoom, tax changes and repeated frames reuse the cache. Growth snapshots may scan lot keys but do not invalidate unchanged infrastructure. Undo and import are handled by the same snapshot comparison. Four 4096-byte arrays cost 16 KiB per canvas. The procedural renderer now consumes cached masks; no new art is active.
+
+The terrain.html entry forwards to the isolated ?terrain route in the existing Vite entry. This preserves the single-entry portable build. Registered environmental assets and approved building references are drawn with the shared manifest, preload and sprite functions. Diagnostic masks use the same core connectivity helpers and are not approved artwork. No environmental PNGs have been registered yet.

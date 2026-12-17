@@ -40,3 +40,7 @@ When a new industrial site first develops, use the current education level to we
 Use the city seed and lot position to make the weighted choice reproducible. Save the selected family and retain it through growth, decline and reload. Decide when a cleared or vacant site qualifies for a fresh choice before implementing redevelopment.
 
 Test matched cities with identical seeds and different education histories. Across many new sites, better-educated cities should attract a higher proportion of high-tech firms. Established factories should retain their identity. The current employment, tax, power and pollution rules remain unchanged.
+
+## Phase 2.3 crossing construction amendment
+
+New road/power construction must produce a complete straight perpendicular crossing: road mask 5 with wire mask 10, or road mask 10 with wire mask 5. Validation examines the entire proposed drag and adjacent crossings before charging. Invalid construction is rejected atomically. Existing legacy crossings remain readable and unchanged, unrelated construction is permitted, demolition and undo remain available. Demolition can leave an incomplete crossing; future construction that changes its mask must restore a complete perpendicular crossing. The predefined Alderwick historical starter fixture alone retains its original layout through an explicit fixture-only constructor to preserve its existing economic and development baseline. Player tools never use this path. No save migration or network propagation/capacity changes are made.

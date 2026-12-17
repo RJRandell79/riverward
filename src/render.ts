@@ -1,7 +1,9 @@
 import { commercialId, industrialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
 import { bandFor } from "./core/appearance";
-import { point, index, N, near } from "./core/grid";
+import { point, index, N } from "./core/grid";
+import { CARDINAL, ConnectivityCache } from "./rendering/connectivity";
+const connectivityByCanvas = new WeakMap<HTMLCanvasElement, ConnectivityCache>();
 import { road, wire, type Tool, type preview } from "./core/commands";
 import type { City, Kind } from "./core/world";
 import type { analyse } from "./core/simulation";
@@ -102,6 +104,12 @@ export function render(
   focus?: number,
   isBuilding = false,
 ) {
+  let connectivity = connectivityByCanvas.get(canvas);
+  if (!connectivity) {
+    connectivity = new ConnectivityCache();
+    connectivityByCanvas.set(canvas, connectivity);
+  }
+  connectivity.sync(c,map);
   const g = canvas.getContext("2d")!,
     d = canvas.width / cam.w,
     z = cam.z * d;
@@ -139,7 +147,7 @@ export function render(
       visible.push(i);
       const t = map[i],
         wet = t === "Water",
-        shore = near(i).some((j) => (map[j] === "Water") !== wet);
+        shore = connectivity.cardinal[i] !== 0;
       b(
         0,
         0,
@@ -174,20 +182,16 @@ export function render(
       const k = c.lots[i]?.kind;
       if (k && road(k)) {
         b(2, 2, 12, 12, "#525865");
-        for (const j of near(i))
-          if (s.roads.has(j)) {
-            const dx = point(j).x - x,
-              dy = point(j).y - y;
+        for (const [dx,dy,bit] of CARDINAL)
+          if (connectivity.road[i] & bit) {
             b(2 + dx * 2, 2 + dy * 2, 12, 12, "#525865");
             b(7 + dx * 6, 7 + dy * 6, dx ? 3 : 2, dy ? 3 : 2, "#ffe9aa");
           }
       }
       if (k && wire(k)) {
         const u = box(x, y, 24);
-        for (const j of near(i))
-          if (c.lots[j] && wire(c.lots[j].kind)) {
-            const dx = point(j).x - x,
-              dy = point(j).y - y;
+        for (const [dx,dy,bit] of CARDINAL)
+          if (connectivity.wire[i] & bit) {
             u(dx < 0 ? 0 : 11, dy < 0 ? 0 : 7, dx ? 13 : 2, dy ? 17 : 1, ink);
           }
         pole(u);

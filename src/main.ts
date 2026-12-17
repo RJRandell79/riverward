@@ -22,7 +22,9 @@ import { render, type Mode, type Layer } from "./render";
 import { slot } from "./storage";
 import { preload } from "./rendering/atlas";
 import { gallery } from "./rendering/gallery";
-if (new URLSearchParams(location.search).has("sprites")) gallery();
+import { terrainGallery } from "./rendering/terrain-gallery";
+if (new URLSearchParams(location.search).has("terrain")) terrainGallery();
+else if (new URLSearchParams(location.search).has("sprites")) gallery();
 else startGame();
 function startGame() {
   const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
