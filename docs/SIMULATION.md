@@ -30,3 +30,13 @@ Construction prices and primary balancing parameters are in src/core/config.ts. 
 Version 2 snapshots add an optional integer appearance (0–3) to Homes and Shops for monthly land-value hysteresis. Version 1 imports discard any such field and derive the initial finish from the centre tile. This cosmetic field does not affect population, jobs, demand, tax, pollution, network allocation or growth. Older clients cannot open v2 exports. Keep a v1 export before switching back to an earlier build. See [sprite system](SPRITE-SYSTEM.md).
 
 Older v2 saves without commercial finishes initialise them from current land value. Earlier residential-only builds reject commercial appearance fields. Export a backup before switching builds if rollback is needed.
+
+## Education and industrial development
+
+**Future proposal.** Start with a citywide measure of workforce education. Sustained access to education would improve it gradually, with a delay between opening a school and graduates entering employment.
+
+When a new industrial site first develops, use the current education level to weight the choice of industry. Higher education should increase the chance of high-tech manufacturing while leaving room for logistics, light manufacturing, food processing, heavy manufacturing and chemicals. Keep this choice separate from density and local land value. A refinery's own pollution should never change its industry type.
+
+Use the city seed and lot position to make the weighted choice reproducible. Save the selected family and retain it through growth, decline and reload. Decide when a cleared or vacant site qualifies for a fresh choice before implementing redevelopment.
+
+Test matched cities with identical seeds and different education histories. Across many new sites, better-educated cities should attract a higher proportion of high-tech firms. Established factories should retain their identity. The current employment, tax, power and pollution rules remain unchanged.

@@ -52,3 +52,11 @@ The four house designs and two intermediate and dense designs per land-value ban
 ### Commercial integration
 
 Both commercial designs per stage and land-value band are live. [Compare the 24 sprites](https://rjrandell79.github.io/riverward/commercial.html). The commercial H marks a rooftop landing circle. Future healthcare signage should be clearly distinguishable. Review industrial sprites in isolation before connecting them to live zones.
+
+## Future feature · Education and industrial development
+
+Give the player a long-term reason to invest in education. As more residents gain skills, a larger share of new industrial sites should develop into high-tech businesses. A city could start with engineering works and warehouses, then attract electronics manufacturers while its original factories continue operating.
+
+Explore schools, technical colleges and universities as ways to build skills over time. Show the workforce education trend alongside the mix of newly opened industries so players can see the effect of investment. Facility types, costs, coverage, training time and the strength of the effect remain open for balancing.
+
+See the [proposed simulation rules](SIMULATION.md#education-and-industrial-development). This is deferred beyond the sprite work.
