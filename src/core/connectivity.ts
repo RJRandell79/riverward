@@ -28,3 +28,11 @@ export function infrastructureMasks(c: City, id: number) {
 export function perpendicularCrossing(road: number, wire: number) {
   return (road === 5 && wire === 10) || (road === 10 && wire === 5);
 }
+
+// A zone footprint is an electrical endpoint, not a visual wire tile.
+// Actual energisation and relay remain the responsibility of networks().
+export function crossingMasks(id: number, kindAt: (id: number) => Kind | undefined, buildingAt: (id: number) => boolean) {
+  const m = masksFor(id, kindAt);
+  const axis = m.road === 5 ? 10 : m.road === 10 ? 5 : 0;
+  return { road: m.road, wire: m.wire | (axis & neighbourMask(id, buildingAt)) };
+}

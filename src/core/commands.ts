@@ -1,6 +1,6 @@
 import { index, point, near, type Point } from "./grid";
 import type { City, Kind } from "./world";
-import { masksFor, perpendicularCrossing } from "./connectivity";
+import { crossingMasks, perpendicularCrossing } from "./connectivity";
 import { price } from "./config";
 export type Tool = keyof typeof price;
 export type Command = { tool: Tool; a: Point; b: Point };
@@ -77,6 +77,12 @@ function planConstruction(c: City, map: string[], { tool, a, b }: Command, legac
     // Evaluate the complete proposed drag, including neighbouring existing crossings.
     const after = (id: number) => changes.has(id) ? changes.get(id) ?? undefined : c.lots[id]?.kind;
     const before = (id: number) => c.lots[id]?.kind;
+    const buildingAt = (id: number) => {
+      const owner = owners.get(id);
+      if (owner === undefined) return false;
+      const kind = after(owner);
+      return kind !== undefined && !road(kind) && !wire(kind);
+    };
     const affected = new Set<number>();
     for (const id of changes.keys()) {
       affected.add(id);
@@ -84,9 +90,9 @@ function planConstruction(c: City, map: string[], { tool, a, b }: Command, legac
     }
     for (const id of affected) {
       if (after(id) !== "Crossing") continue;
-      const next = masksFor(id, after);
+      const next = crossingMasks(id, after, buildingAt);
       if (perpendicularCrossing(next.road,next.wire)) continue;
-      const old = masksFor(id,before);
+      const old = crossingMasks(id,before,buildingAt);
       // An unchanged legacy or demolished crossing may remain; don't worsen it.
       if (before(id)==="Crossing" && old.road===next.road && old.wire===next.wire) continue;
       bad.add(id);

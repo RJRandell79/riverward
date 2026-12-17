@@ -3,6 +3,7 @@ import { city, type City } from "../src/core/world";
 import { index, N } from "../src/core/grid";
 import { commit, preview, ConstructionHistory, type Tool } from "../src/core/commands";
 import { ConnectivityCache, infrastructureMasks, shorelineMasks } from "../src/rendering/connectivity";
+import { networks } from "../src/core/networks";
 import { encode, decode } from "../src/core/save";
 const map=Array<string>(N*N).fill("Grass");
 const cmd=(tool:Tool,x:number,y:number,u=x,v=y)=>({tool,a:{x,y},b:{x:u,y:v}});
@@ -44,4 +45,31 @@ test("cache follows construction, demolition, undo, load and terrain replacement
   const cleared=h.apply(next,map,cmd("Clear",34,31));check(cleared,map);
   check(h.undo(cleared),map);check(h.undo(next),map);
   const altered=map.slice();altered[0]="Water";check(decode(encode(next)),altered);
+});
+
+test("single crossing connects opposing zone footprints, without changing visual wire masks",()=>{
+  let c=city();
+  c=commit(c,map,cmd("Road",34,28,34,36));
+  c=commit(c,map,cmd("Coal",32,32));
+  c=commit(c,map,cmd("Homes",36,32));
+  const id=index({x:34,y:31}), home=index({x:36,y:32});
+  expect(networks(c).powered.has(home)).toBe(false);
+  const next=commit(c,map,cmd("Line",34,31));
+  expect(next.lots[id]?.kind).toBe("Crossing");
+  expect(infrastructureMasks(next,id)).toEqual({road:5,wire:0});
+  expect(networks(next).powered.has(home)).toBe(true);
+  expect(commit(next,map,cmd("Clear",34,31)).lots[id]).toBeUndefined();
+});
+test("a line and a zone may terminate a perpendicular crossing, but one endpoint is insufficient",()=>{
+  let c=commit(city(),map,cmd("Road",34,28,34,36));
+  c=commit(c,map,cmd("Homes",36,32));
+  expect(commit(c,map,cmd("Line",34,32))).toBe(c);
+  const next=commit(c,map,cmd("Line",31,32,34,32));
+  expect(next.lots[index({x:34,y:32})]?.kind).toBe("Crossing");
+});
+test("horizontal road also accepts a single cable between opposite zones",()=>{
+  let c=commit(city(),map,cmd("Road",30,32,38,32));
+  c=commit(c,map,cmd("Homes",34,30));
+  c=commit(c,map,cmd("Shops",34,34));
+  expect(commit(c,map,cmd("Line",34,32)).lots[index({x:34,y:32})]?.kind).toBe("Crossing");
 });

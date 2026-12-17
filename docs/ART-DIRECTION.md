@@ -81,3 +81,6 @@ of growth and land value. The twin cooling towers and roof bolt identify it
 at low zoom. The conveyor connects the stockpile to the turbine hall.
 The map uses the approved static sprite. The chimney attachment at (156, 12)
 in source pixels is reserved for future smoke animation.
+
+## Road/power crossings (Phase 2.3)
+Draw a single continuous overhead cable perpendicular to the road, with no pole, foundation or pole shadow on the crossing tile. A zone footprint may be an endpoint. Never paint cable routes through building artwork. Ordinary line tiles retain their poles. Production artwork remains subject to explicit review.

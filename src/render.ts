@@ -190,11 +190,18 @@ export function render(
       }
       if (k && wire(k)) {
         const u = box(x, y, 24);
+        // Crossings span the full road without a pole or its shadow.
+        const axis = connectivity.road[i] === 5 ? 10 : connectivity.road[i] === 10 ? 5 : 0;
+        if (k === "Crossing" && axis) {
+          if (axis === 10) u(0, 7, 24, 1, ink);
+          else u(11, 0, 1, 24, ink);
+        } else {
         for (const [dx,dy,bit] of CARDINAL)
           if (connectivity.wire[i] & bit) {
             u(dx < 0 ? 0 : 11, dy < 0 ? 0 : 7, dx ? 13 : 2, dy ? 17 : 1, ink);
           }
-        pole(u);
+        if (k !== "Crossing") pole(u);
+        }
       }
       if (!isBuilding && cam.z >= 15) {
         g.fillStyle = "#21443426";
