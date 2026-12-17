@@ -71,3 +71,13 @@ The game embeds the same PNG used by the online commercial gallery. The accepted
 | High-tech manufacturing | White assembly halls, blue solar arrays, glazed links and landscaped grounds |
 
 Run `node scripts/industrial.mjs` to regenerate the original pixel artwork. Run `python scripts/industrial-smoke.py` against a local production preview to verify the online gallery. The same pixels appear on the map and in the gallery. Industrial families currently affect appearance and the inspector label only. Education, animation and family-specific economics remain future work.
+
+## Coal power station (gallery review)
+
+Run `node scripts/coal.mjs` to regenerate `public/coal.png`. Compare it with
+stage 3 heavy manufacturing at four zoom levels in `public/coal.html`.
+The station uses one 192 × 192 sprite across its 3 × 3 footprint, independent
+of growth and land value. The twin cooling towers and roof bolt identify it
+at low zoom. The conveyor connects the stockpile to the turbine hall.
+Reserve (156, 12) in source pixels for future chimney smoke. The preview
+is static and the map still uses its existing power station graphic.

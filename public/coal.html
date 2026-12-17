@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Riverward · Coal power station</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0d2030;
+      color: #fff3d3;
+      font: 15px/1.4 system-ui;
+    }
+    main {
+      max-width: 860px;
+      padding: 16px;
+      margin: auto;
+    }
+    a,
+    h2,
+    small {
+      color: #99e4bf;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 16px 0 4px;
+    }
+    p {
+      max-width: 630px;
+      color: #c3d6df;
+      margin: 6px 0 14px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 21px 0 6px;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+      font-size: 12px;
+      text-align: center;
+      min-width: 60px;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      margin: 0 auto 4px;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    a {
+      padding: 10px 0;
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="./industrial.html">← Industrial gallery</a
+      ><a href="./coal.png">Original PNG</a>
+    </nav>
+    <h1>Coal power station</h1>
+    <p>Art review · 3 × 3 tiles · 192 × 192 pixels</p>
+    <img
+      alt="Two concrete cooling towers and a striped chimney behind a turbine hall, coal conveyor and transformer yard"
+      src="./coal.png"
+      width="192"
+      height="192"
+    />
+    <h2>Map scale comparison</h2>
+    <p>Compare the station with a fully developed heavy manufacturing site.</p>
+    <div id="scales"></div>
+  </main>
+  <script>
+    const coal = document.querySelector("img"),
+      atlas = new Image();
+    atlas.src = "./industrial.png";
+    Promise.all([coal.decode(), atlas.decode()])
+      .then(() => {
+        const scales = document.querySelector("#scales");
+        for (const scale of [19, 26, 64, 80]) {
+          const title = document.createElement("h2"),
+            row = document.createElement("section");
+          title.textContent = scale + " px per tile";
+          scales.append(title, row);
+          for (const source of [coal, atlas]) {
+            const figure = document.createElement("figure"),
+              canvas = document.createElement("canvas"),
+              label = document.createElement("figcaption");
+            const size = 3 * scale,
+              pixels = Math.round(devicePixelRatio * size);
+            canvas.width = canvas.height = pixels;
+            canvas.style.width = canvas.style.height = size + "px";
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingEnabled = pixels < 144;
+            ctx.imageSmoothingQuality = "medium";
+            const station = source === coal;
+            ctx.drawImage(
+              source,
+              station ? 0 : 4 * 192,
+              station ? 0 : 3 * 192,
+              192,
+              192,
+              0,
+              0,
+              pixels,
+              pixels,
+            );
+            label.textContent = station ? "Coal plant" : "Heavy industry";
+            figure.append(canvas, label);
+            row.append(figure);
+          }
+        }
+      })
+      .catch(() => {
+        document.querySelector("#scales").textContent =
+          "Comparison unavailable. Reload to try again.";
+      });
+  </script>
+</html>
