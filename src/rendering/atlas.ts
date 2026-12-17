@@ -3,6 +3,8 @@ import industrialUrl from "/industrial.png?url";
 import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
 export const TILE = 64;
+export type EnvironmentCategory = "Grass" | "Forest" | "Rock" | "Water" | "Shoreline" | "Road" | "Line" | "Crossing";
+export type EnvironmentLayer = "terrain" | "transition" | "detail" | "road" | "electricity";
 export interface Sprite {
   id: string;
   category: string;
@@ -19,6 +21,9 @@ export interface Sprite {
   family?: number;
   variant: number;
   connectivity?: number;
+  environment?: EnvironmentCategory;
+  layer?: EnvironmentLayer;
+  transitionMask?: { cardinal: number; diagonal: number };
   frames?: string[];
   attachments?: Record<string, [number, number]>;
 }
@@ -180,6 +185,21 @@ export function validate(entries: Sprite[]) {
       s.y + s.height > atlas.height
     )
       throw Error("Invalid sprite " + s.id);
+    const validMask = (n: number) => Number.isInteger(n) && n >= 0 && n <= 15;
+    if (s.connectivity !== undefined && !validMask(s.connectivity))
+      throw Error("Invalid connectivity " + s.id);
+    if (s.transitionMask && (!validMask(s.transitionMask.cardinal) || !validMask(s.transitionMask.diagonal)))
+      throw Error("Invalid transition " + s.id);
+    if (s.environment) {
+      const layers: Record<EnvironmentCategory, EnvironmentLayer[]> = {
+        Grass: ["terrain", "detail"], Forest: ["terrain", "detail"], Rock: ["terrain", "detail"],
+        Water: ["terrain", "detail"], Shoreline: ["transition"], Road: ["road"],
+        Line: ["electricity"], Crossing: ["road", "electricity"],
+      };
+      if (s.columns !== 1 || s.rows !== 1 || !s.layer || !layers[s.environment]?.includes(s.layer) ||
+          !Number.isInteger(s.variant) || s.variant < 0)
+        throw Error("Invalid environment sprite " + s.id);
+    } else if (s.layer || s.transitionMask) throw Error("Missing environment category " + s.id);
     ids.add(s.id);
   }
   for (const s of entries)
