@@ -44,3 +44,11 @@ Evaluate two ways to meet demand.
 2. Unlock a healthcare option in the residential tools when population warrants it. Show unmet need and prospective coverage, then let the player place and confirm a hospital through precision construction.
 
 Compare automatic provision with player choice on growing and shrinking towns, disconnected districts and constrained sites. Decide the population increment, first unlock, demand buffer and treatment of surplus capacity after testing. Avoid duplicate demand after a reload or automatic demolition when population briefly dips. No hospital art, thresholds, service rules or UI are included in PR #4.
+
+### Residential variety after the first commercial and industrial collections
+
+The four house designs and two intermediate and dense designs per land-value band are accepted. Retain the 32 developed residential sprites. Reassess repetition on a large city with adjacent same-value blocks once residential, commercial and industrial artwork can be viewed together. If repetition is visible, trial an enclosed courtyard block and a slender tower with low wings as third variants across all four bands. This would add eight sprites, bringing the total to 40. Preserve existing assignments when expanding the variant pool. The separate hospital option above remains independent of this count and of density and land value.
+
+### Commercial art review before integration
+
+[Open the standalone commercial sheet](https://rjrandell79.github.io/riverward/commercial.html). Review two designs per stage per land-value band at phone scale. Seek approval before introducing commercial sprite selection, live rendering or any commercial simulation changes. Check that the stepped tower and twin towers are distinguishable from offices, and that the helipad reads as a rooftop feature. The commercial H should be visually distinct from future healthcare signage. These proposals are outside the game atlas and save format.

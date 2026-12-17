@@ -48,3 +48,11 @@ Keep condition independent of density, location value and architectural variant.
 | Derelict | Further sustained disuse | Roof damage and heavier overgrowth |
 
 Keep the last occupied structure visible during any future vacancy period. Define recovery, clearance, redevelopment, transition delays and save migration with the simulation before introducing artwork. Use independently composited, seeded damage layers registered to window, roof and garden locations. Keep warning flags and previews above them. Verify that a low-value occupied terrace stays intact and a vacant luxury tower retains its original identity through save and reload. No condition states, damage graphics or abandonment behaviour ship here.
+
+## Commercial sheet for review
+
+Run `node scripts/commercial.mjs` to draw the original [commercial sheet](../public/commercial.png) from pixel primitives. The standalone [review page](https://rjrandell79.github.io/riverward/commercial.html) displays 24 square 192px proposals. Read each row left to right from low through very high value. Rows pair shop parades and café courts, department stores and office courtyards, then stepped and twin towers. These are visual concepts for 3 × 3 sites. They impose no zoning or occupancy rules.
+
+Distinguish commercial properties from homes through canopies, display windows, wide curtain walls, public entrances and roof equipment. At the low end use crowded tarmac yards, crates, skips, exposed plant and faded parking markings while retaining active shopfronts. Move through brick and paving to reflective glazing and planted squares. Reserve gold trim, reflecting pools and the rooftop helipad for the highest band. Flags are static details. A future hospital can use a standalone medical sign away from the roof landing circle.
+
+The sheet is a separate online preview. Normal gameplay does not load the commercial image. Portable and offline gameplay keep the existing commercial graphics. The accepted residential PNG is unchanged. Run `python scripts/commercial-smoke.py` against a local production preview to check distinct cells, scaling, controls and isolation.
