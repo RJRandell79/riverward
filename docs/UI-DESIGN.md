@@ -16,7 +16,7 @@ Use 14px system text with tabular numbers, 12px secondary text, short uppercase 
 
 ## Components and behaviour
 
-- Header buttons open accounts and demand. Each bar displays the city's 0–100 score above a zero baseline. Do not subtract 50 or derive trends. Show annual net as an estimate. Running, Paused and Build pause describe the clock.
+- Header buttons open accounts and demand. Plot raw scores on a −100 to +100 scale. Zero is the centre line. Positive values grow up on the dashboard and right in the budget. Negative values extend down and left. The model currently emits only 0–100. Show annual net as an estimate. Running, Paused and Build pause describe the clock.
 - Draw tool symbols in src/ui.ts on a 24-unit SVG grid with rounded joins, currentColor and consistent strokes. Use visible labels and pressed states. Do not reuse the toolbar SVGs as building sprites.
 - During construction keep the purchase row in flow at fixed height. Use preview changes for chargeable paths, footprint length for blocks and the engine error for blocked commands. Never enable purchase on an invalid plan. Keep the action outside the canvas and guard active pointers.
 - Inspection is non-modal. Present the tile type, relevant network facts and the supplied outlook. Preserve the highlight. Keep the map available and return focus to Inspect on dismissal.
@@ -41,3 +41,9 @@ Chromium emulation measured the following idle canvas heights with zero safe ins
 | 1440 × 900 | 84.6% |
 
 For new tools, extend the labelled set and state handling, test touch cancellation and keyboard focus, then repeat the seven viewport checks. Profile on a real phone before making performance claims.
+
+## Tool expansion
+
+Keep all eight current tools directly accessible. Use Residential, Commercial and Industrial throughout the interface. The simulation and save keys remain Homes, Shops and Industry. Pair the play icon with Play, Pause or disabled Paused during construction. Keep Speed visible beneath the current multiplier.
+
+When additional tools exist, retain Inspect, the three zones and Bulldoze. Group roads, railways, docks and airports under Transport. Put power lines, coal and nuclear generation under Utilities. Group police, fire and parks under Civic. Open a contextual row above the toolbar and keep selection within two taps. Consider remembering the last tool per group. Selecting a tool must never approve a purchase.

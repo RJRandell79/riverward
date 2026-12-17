@@ -30,9 +30,36 @@ with sync_playwright() as pw:
             assert page.evaluate("document.body.scrollWidth<=innerWidth")
     page.set_viewport_size(dict(width=390,height=844))
     assert loc("#pause").evaluate("e=>getComputedStyle(e).transitionDuration")=="0s"
-    assert loc("#rci i").evaluate_all("es=>es.map(e=>e.style.height)")==["64%","100%","100%"]
+    assert loc("#rci i").evaluate_all("es=>es.map(e=>e.style.getPropertyValue('--size'))")==["32%","50%","50%"]
+    assert "Play" in text("#pause") and "Speed" in text("#speed")
+    tap("#speed")
+    assert "4×" in text("#speed")
+    tap("#speed")
+    assert "1×" in text("#speed")
+    tap("#speed")
     tap("#rci")
     assert "64" in text("#demand")
+    for zone in ["Residential","Commercial","Industrial"]:
+        assert zone in text("#demand") and zone in text("#tools")
+    # Exercise both CSS axes with synthetic bars in an isolated copy of each track.
+    for selector,vertical in [("#bars i",True),("#demand i",False)]:
+        assert loc(selector).first.evaluate("""(bar, vertical) => {
+            const copy=bar.parentNode.cloneNode(true)
+            bar.parentNode.after(copy)
+            const sample=copy.firstElementChild
+            const bounds=copy.getBoundingClientRect()
+            const axis=vertical?'y':'x', length=vertical?'height':'width'
+            const pass=[-100,0,100].every(score=>{
+                sample.dataset.direction=score<0?'negative':score>0?'positive':'zero'
+                sample.style.setProperty('--size',Math.abs(score)/2+'%')
+                const rect=sample.getBoundingClientRect()
+                const start=(rect[axis]-bounds[axis])/bounds[length]
+                return Math.abs(rect[length]/bounds[length]-Math.abs(score)/200)<.01 &&
+                    (!score || Math.abs(start-((score>0)===vertical?0:.5))<.01)
+            })
+            copy.remove()
+            return pass
+        }""",vertical)
     page.keyboard.press("Escape")
     for i in range(1,5):
         tap("#layers")
@@ -41,7 +68,7 @@ with sync_playwright() as pw:
         tap("#normal")
         assert not loc("#legend").is_visible()
     page.touchscreen.tap(195,414)
-    assert "Homes" in text("#text")
+    assert "Residential" in text("#text")
     tap("#cancel")
     tap("#Road")
     page.touchscreen.tap(195,360)
@@ -55,6 +82,7 @@ with sync_playwright() as pw:
         tap("#"+key)
         page.wait_for_selector("#plus:disabled")
         assert text("#state")=="Build pause"
+        assert text("#pause")=="Paused" and loc("#pause").is_disabled()
         page.touchscreen.tap(195,360)
         assert text("#confirm")==f"Build £{price:,}"
         assert f"After £{12000-price:,}" in text("#text")
@@ -96,11 +124,15 @@ with sync_playwright() as pw:
     page.wait_for_selector("#plus:enabled")
     tap("#cancel")
     touch("Start",(120,320))
-    touch("Move",(200,320))
+    for x in range(130,201,10):
+        touch("Move",(x,320))
+        page.wait_for_timeout(25)
     touch("End")
     assert not loc("#plan").is_visible()
-    tap("#speed")
+    # Let Chromium finish the synthetic fling before tapping a control.
+    page.wait_for_timeout(400)
     tap("#pause")
+    assert text("#pause")=="Pause"
     page.wait_for_function("document.querySelector('#date').textContent !== 'Jan 2000'")
     tap("#pause")
     assert text("#state")=="Paused"
@@ -121,6 +153,6 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#name')?.textContent==='Rivermere'")
     page.click("#menu")
     assert not loc("#autoZoom").is_checked()
-    assert "v0.1.2" in text("#build")
+    assert "v0.1.3" in text("#build")
     assert not errors,errors
     print("Smoke checks passed")

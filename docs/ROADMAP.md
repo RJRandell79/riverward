@@ -15,7 +15,7 @@ Phase 1 includes seeded 64×64 terrain, a worked town, confirmed purchases and s
 2. Run long seeded balance trials for viable opening layouts, brownouts, taxation and recovery. Consider monthly accrual and a budget history.
 3. Improve road catchments, bottleneck feedback and explanations for stalled development before adding services.
 
-## Phase 2.1 · v0.1.2
+## Phase 2.1 · v0.1.3
 
 UI implementation and automated checks complete on the feature branch. Physical iPhone approval pending. The simulation, camera, JSON format and map art are unchanged. A future simulation improvement could expose the precise cause of a power failure and individual workplace occupancy. The inspector currently reports the engine's reason and the budget shows citywide employment.
 
@@ -30,3 +30,8 @@ Residential artwork must support growth and decline through three reversible sta
 3. Draw one dense high-rise development across the same 3×3 footprint.
 
 Provide land-value variants at each stage, with more affluent detailing at higher values. Use the existing land-value field. Agree how to map the model's discrete levels and progress to the eight initial homes, and whether to retain a centre marker over the two larger sprites, before implementing artwork. Avoid changing simulation rules to suit the visuals.
+
+## Later simulation work
+
+- Define signed RCI demand and its relationship to out-migration, business closures and falling development levels. Decide how long vacant buildings remain, whether to show dilapidation or a return to an empty zone, and what triggers redevelopment. The current UI accepts signed scores, while the model still emits 0–100.
+- Plan the distinct costs, effects and siting rules for police and fire stations, docks, airports, parks and nuclear power plants before adding tools. See UI-DESIGN.md for the proposed grouping.

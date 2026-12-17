@@ -7,7 +7,17 @@ import { index } from "./core/grid";
 import { analyse, tick } from "./core/simulation";
 import { encode, decode } from "./core/save";
 import { starter } from "./core/starter";
-import { icon, svg, inspect, legend, options, money } from "./ui";
+import {
+  zones,
+  zoneNames,
+  demandBar,
+  icon,
+  svg,
+  inspect,
+  legend,
+  options,
+  money,
+} from "./ui";
 import { render, type Mode, type Layer } from "./render";
 import { slot } from "./storage";
 const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
@@ -54,7 +64,7 @@ ${btn("pause", "Play", "")}${btn("speed", "Simulation speed", "1×")}
 <section id="stats">
 <button id="info" title="City budget"><span><small>Treasury</small><b id="cash"></b><small id="net"></small></span>
 <span><small>Population</small><b id="pop"></b></span></button>
-<button id="rci" title="Zone demand"><small>Demand</small><span aria-hidden="true">${["R", "C", "I"].map((k) => `<span class="${k}"><i></i>${k}</span>`).join("")}</span></button>
+<button id="rci" title="Zone demand"><small>Demand</small><span id="bars" aria-hidden="true"></span></button>
 </section>`;
 $("main").insertAdjacentHTML(
   "beforeend",
@@ -81,9 +91,7 @@ const modes: Mode[] = [
 ];
 const labels = [
   "Inspect",
-  "Housing",
-  "Shops",
-  "Industry",
+  ...zones.map((k) => zoneNames[k]),
   "Road",
   "Power line",
   "Coal plant",
@@ -168,19 +176,25 @@ function bar() {
   $("#net").textContent =
     "Est. " + (s.net >= 0 ? "+" : "−") + money(Math.abs(s.net)) + "/yr";
   $("#net").className = s.net >= 0 ? "good" : "low";
-  const demand = [s.demand.Homes, s.demand.Shops, s.demand.Industry];
-  document
-    .querySelectorAll<HTMLElement>("#rci i")
-    .forEach((el, i) => (el.style.height = demand[i] + "%"));
-  $("#rci").ariaLabel =
-    `Demand out of 100. Residential ${demand[0]}, commercial ${demand[1]}, industrial ${demand[2]}`;
+  const summary = zones.map((k) => zoneNames[k] + " " + s.demand[k]).join(", ");
+  if ($("#rci").ariaLabel !== "Demand. " + summary) {
+    $("#rci").ariaLabel = "Demand. " + summary;
+    $("#bars").innerHTML = zones
+      .map((k) => {
+        const letter = zoneNames[k][0];
+        return `<span class="${letter}">${demandBar(s.demand[k])}${letter}</span>`;
+      })
+      .join("");
+  }
+  const building = mode !== "Inspect";
+  const label = building ? "Paused" : playing ? "Pause" : "Play";
   $("#pause").innerHTML =
-    playing && mode === "Inspect"
-      ? svg("M8 5V19M16 5V19")
-      : svg("M7 4L19 12L7 20Z");
-  $("#pause").ariaLabel = $("#pause").title =
-    playing && mode === "Inspect" ? "Pause" : "Play";
-  $("#speed").textContent = speed + "×";
+    svg(building || playing ? "M8 5V19M16 5V19" : "M7 4L19 12L7 20Z") +
+    "<span>" +
+    label +
+    "</span>";
+  $("#pause").ariaLabel = $("#pause").title = label;
+  $("#speed").innerHTML = "<b>" + speed + "×</b><span>Speed</span>";
   $("#speed").ariaLabel = "Simulation speed " + speed + "×";
   $("#pause").toggleAttribute("disabled", mode !== "Inspect");
   if (mode !== "Inspect")
@@ -394,24 +408,19 @@ function budget() {
   function update() {
     $("#numbers").innerHTML = rows();
     $("#rate").textContent = c.tax + "%";
-    $("#demand").innerHTML = Object.entries(s.demand)
-      .map(
-        ([k, v]) =>
-          "<section>" +
-          k +
-          '<meter max="100" value="' +
-          v +
-          '"></meter>' +
-          v +
-          "</section>",
-      )
+    $("#demand").innerHTML = zones
+      .map((k) => {
+        const label = zoneNames[k],
+          score = s.demand[k];
+        return `<section><span class="${label[0]}">${label}</span>${demandBar(score)}<b>${score}</b></section>`;
+      })
       .join("");
   }
   panel(
     "City budget",
     '<div id="numbers"></div><label>Tax rate <b id="rate"></b><input id="tax" type="range" min="0" max="20" value="' +
       c.tax +
-      '"></label><h3>Zone demand</h3><div id="demand"></div><p>R · Housing, C · Shops, I · Industry. Higher scores (0–100) favour growth. Local conditions vary.</p><p>Accounts settle in December. High taxes slow growth. Each district needs homes and jobs on connected roads.</p>',
+      '"></label><h3>Zone demand</h3><div id="demand"></div><p>The centre line marks zero. Higher scores favour growth. Local conditions vary.</p><p>Accounts settle in December. High taxes slow growth. Each district needs homes and jobs on connected roads.</p>',
   );
   $("#tax").oninput = (e) => {
     c = { ...c, tax: +(e.target as HTMLInputElement).value };
@@ -521,7 +530,7 @@ function files() {
   click("guide", () =>
     panel(
       "How to play",
-      "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it. Construction zooms in automatically. Adjust the zoom with a pinch or the zoom buttons. Confirm or cancel to return to your previous scale. You can switch off auto-zoom in the menu.</p><p>Start with a coal plant. Drag a road and place 3×3 housing and industry against its edges. Run a power line from the plant to the blocks. Developed buildings pass power onwards.</p><p>Confirm each purchase, then press ▶. Add shops once residents arrive. Red marks mean missing power or road access. Tap Treasury for demand and tax. Aim for a green annual balance.</p>",
+      "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it. Construction zooms in automatically. Adjust the zoom with a pinch or the zoom buttons. Confirm or cancel to return to your previous scale. You can switch off auto-zoom in the menu.</p><p>Start with a coal plant. Drag a road and place 3×3 residential and industrial zones against its edges. Run a power line from the plant to the blocks. Developed buildings pass power onwards.</p><p>Confirm each purchase, then press Play. Tap Speed to switch between 1× and 4×. Add commercial zones once residents arrive. Red marks mean missing power or road access. Tap Treasury for demand and tax. Aim for a green annual balance.</p>",
     ),
   );
   click("new", () => {

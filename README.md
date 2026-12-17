@@ -5,15 +5,15 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 ## First district
 
 1. Place a coal plant in the central meadow. Every block occupies the tapped tile and its eight neighbours.
-2. Drag a road. Place housing and industry against the same road with their edges touching it. Keep homes away from smoke when space permits.
+2. Drag a road. Place residential and industrial zones against the same road with their edges touching it. Keep homes away from smoke when space permits.
 3. Drag a power line from beside the station to the edge of each block. A line can cross a road. A developed block also carries power.
-4. Confirm each preview. Press Play and wait four months for the first buildings. Add shops once people move in.
+4. Confirm each preview. Press Play and wait four months for the first buildings. Add commercial zones once people move in.
 5. Tap Treasury or Demand for demand, electricity and finances. Aim for a positive annual balance. Taxes settle at the end of December.
 
 ## Controls and storage
 
 - Inspect by tapping. Drag to pan in Inspect. Use two fingers to pan or pinch in any tool, or use the wheel and zoom buttons.
-- Construction suspends the clock. Drag to reposition a block or trace a path. Cancel is free. Confirm returns to Inspect and resumes the previous clock setting. Switch between 1× and 4×.
+- Construction suspends the clock. Drag to reposition a block or trace a path. Cancel is free. Confirm returns to Inspect and resumes the previous clock setting. Tap Speed to switch between 1× and 4×. Play changes to Pause while running and Paused during construction.
 - The curved arrow restores the full city immediately before a purchase, including time and tax. Up to 30 transactions are held in memory. Loading clears history.
 - Red flags indicate missing access or power. Tap for details. Layers show power, land value, pollution and traffic.
 - Menu includes three manual slots labelled by city and date. Autosave runs after builds, tax changes, every six months and on hiding the page where supported. Cities reopen paused. IndexedDB falls back to localStorage if the database cannot open. Quotas, private browsing and eviction can prevent persistence. Export JSON before clearing data, changing browsers or switching hosts.
@@ -40,6 +40,6 @@ Tap **Treasury** for tax and accounts or **Demand** for the three scores. The da
 
 | Previous | Dashboard | Inspection | Purchase |
 | --- | --- | --- | --- |
-| ![Previous dashboard](docs/screens/before.webp) | ![Dashboard](docs/screens/after.webp) | ![Inspecting shops](docs/screens/sheet.webp) | ![Five road tiles](docs/screens/purchase.webp) |
+| ![Previous dashboard](docs/screens/before.webp) | ![Dashboard](docs/screens/after.webp) | ![Inspecting a commercial zone](docs/screens/sheet.webp) | ![Five road tiles](docs/screens/purchase.webp) |
 
 See [UI conventions](docs/UI-DESIGN.md). Optional browser regression checks require Python Playwright with Chromium. Run `npm run build`, start `npm run preview` and run `python scripts/ui-smoke.py http://127.0.0.1:4173/` from another terminal against the local preview. Set CHROMIUM for a custom executable. The test uses an isolated browser context.

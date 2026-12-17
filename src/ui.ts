@@ -4,6 +4,16 @@ import type { analyse } from "./core/simulation";
 import { rules } from "./core/config";
 import { road } from "./core/commands";
 
+export const zones = ["Homes", "Shops", "Industry"] as const;
+export const zoneNames = {
+  Homes: "Residential",
+  Shops: "Commercial",
+  Industry: "Industrial",
+} as const;
+export function demandBar(score: number) {
+  const direction = score < 0 ? "negative" : score > 0 ? "positive" : "zero";
+  return `<span class="track" aria-hidden="true"><i data-direction="${direction}" style="--size:${Math.min(100, Math.abs(score)) / 2}%"></i></span>`;
+}
 export const svg = (path: string) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 const paths: Record<Mode | Layer, string> = {
@@ -48,7 +58,12 @@ export function inspect(c: City, s: Stats, terrain: string, i: number) {
       ? "Coal plant"
       : lot?.kind === "Line"
         ? "Power line"
-        : (lot?.kind ?? terrain);
+        : lot &&
+            (lot.kind === "Homes" ||
+              lot.kind === "Shops" ||
+              lot.kind === "Industry")
+          ? zoneNames[lot.kind]
+          : (lot?.kind ?? terrain);
   return `<strong>${title}</strong> · ${facts.join(" · ")}${out ? "<div>" + out.reason + "</div>" : ""}`;
 }
 export const options: Layer[] = [

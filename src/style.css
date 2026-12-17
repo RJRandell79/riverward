@@ -182,6 +182,10 @@ form button,
   background: var(--accent);
   border-color: transparent;
 }
+#pause > *,
+#speed > * {
+  pointer-events: none;
+}
 #pause svg {
   fill: currentColor;
   stroke-width: 3;
@@ -224,37 +228,66 @@ h3 {
   flex-direction: column;
   gap: 0;
 }
-#rci > span {
-  display: flex;
-  gap: 5px;
+#pause,
+#speed {
+  flex-direction: column;
+  gap: 0;
+  padding: 1px 3px;
+  width: 46px;
+  height: 44px;
+  font-size: 11px;
+  line-height: 1.15;
 }
-#rci span span {
+#speed b {
+  font-size: 17px;
+  line-height: 22px;
+}
+#pause:disabled {
+  opacity: 1;
+  background: var(--face);
+  color: var(--muted);
+}
+#bars {
+  line-height: 15px;
+  display: flex;
   position: relative;
-  width: 14px;
-  height: 39px;
-  padding-top: 24px;
+  gap: 5px;
   font-size: 12px;
 }
-#rci span span:before {
+.track {
+  display: block;
+  position: relative;
+  background: var(--base);
+}
+#bars .track {
+  width: 14px;
+  height: 24px;
+}
+#bars:after,
+#demand .track:after {
   content: "";
   position: absolute;
-  top: 0;
+  background: var(--muted);
+}
+#bars:after {
+  top: 12px;
   left: 0;
   right: 0;
-  height: 22px;
-  background: var(--base);
-  border-bottom: 1px solid var(--muted);
+  height: 1px;
 }
-#rci i {
-  display: block;
+.track i {
   position: absolute;
-  bottom: 17px;
+  background: currentColor;
+}
+#bars i {
   left: 2px;
   right: 2px;
-  max-height: 100%;
-  background: currentColor;
-  transform: scaleY(0.56);
-  transform-origin: bottom;
+  height: var(--size);
+  bottom: 50%;
+}
+#bars i[data-direction="negative"] {
+  top: 50%;
+  bottom: auto;
 }
 .R,
 #Homes svg {
@@ -493,9 +526,7 @@ input[type="file"] {
   opacity: 0;
   cursor: pointer;
 }
-meter {
-  width: 45%;
-}
+
 @media (max-width: 360px) {
   #top {
     gap: 3px;
@@ -685,9 +716,42 @@ meter {
 }
 #demand section {
   display: grid;
-  grid-template-columns: 5em 1fr 3em;
+  grid-template-columns: 6.6em 1fr 2.7em;
+}
+#demand b {
   text-align: right;
 }
-#demand meter {
-  width: 100%;
+#demand .track {
+  height: 16px;
+}
+#demand .track:after {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  left: 50%;
+}
+#demand i {
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: var(--size);
+}
+#demand i[data-direction="negative"] {
+  left: auto;
+  right: 50%;
+}
+#demand section:nth-child(1) i {
+  color: var(--housing);
+}
+#demand section:nth-child(2) i {
+  color: var(--trade);
+}
+#demand section:nth-child(3) i {
+  color: var(--works);
+}
+@media (max-height: 410px) and (min-width: 720px) and (max-width: 940px) {
+  #tools button {
+    flex-direction: column;
+    gap: 0;
+  }
 }
