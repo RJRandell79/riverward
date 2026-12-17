@@ -56,3 +56,18 @@ Run `node scripts/commercial.mjs` to draw the original [commercial sheet](../pub
 Distinguish commercial properties from homes through canopies, display windows, wide curtain walls, public entrances and roof equipment. At the low end use crowded tarmac yards, crates, skips, exposed plant and faded parking markings while retaining active shopfronts. Move through brick and paving to reflective glazing and planted squares. Reserve gold trim, reflecting pools and the rooftop helipad for the highest band. Flags are static details. A future hospital can use a standalone medical sign away from the roof landing circle.
 
 The game embeds the same PNG used by the online commercial gallery. The accepted residential PNG is unchanged. Run `python scripts/commercial-smoke.py` against a local production preview to check map drawing, offline reload, distinct cells, scaling and controls. Set PORTABLE=dist/Riverward.html after npm run portable to include a file-based check.
+
+## Industrial review sheet
+
+[Compare the six families](https://rjrandell79.github.io/riverward/industrial.html) or [open the PNG](../public/industrial.png). Each row of the 1152 × 1152 sheet is one family. Columns run 1A, 1B, 2A, 2B, 3A, 3B. The gallery groups the stages by variant so a reviewer can follow the same site through development. Each cell occupies a 192 × 192 square. Neither axis represents land value.
+
+| Family | Visual cues |
+|---|---|
+| Warehousing and logistics | Loading bays, articulated lorries and stacked containers |
+| Light manufacturing | Terracotta sawtooth roof ridges, machine shops and extraction fans |
+| Food processing | Pale silos, green packing halls and planted boundaries |
+| Heavy manufacturing | Striped stacks, hot furnace openings, steel stock and overhead cranes |
+| Chemical processing | Circular tank farms, connecting pipes and process towers |
+| High-tech manufacturing | White assembly halls, blue solar arrays, glazed links and landscaped grounds |
+
+Run `node scripts/industrial.mjs` to regenerate the original pixel artwork. Run `python scripts/industrial-smoke.py` against a local production preview to verify the online gallery. The static sheet remains outside the map, sprite manifest and simulation pending review. No industrial type assignment, animation, education rules or changes to pollution are included.
