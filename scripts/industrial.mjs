@@ -1,4 +1,4 @@
-// Original Riverward industrial review sprites. Raster helpers follow the commercial sheet.
+// Original Riverward industrial sprites. Raster helpers follow the commercial sheet.
 import { deflateSync, crc32 } from "node:zlib";
 import { writeFileSync } from "node:fs";
 const S = 192,

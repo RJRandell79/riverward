@@ -1,4 +1,4 @@
-import { commercialId, sprite } from "./rendering/atlas";
+import { commercialId, industrialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
 import { bandFor } from "./core/appearance";
 import { point, index, N, near } from "./core/grid";
@@ -231,6 +231,12 @@ export function render(
         X,
         Y,
       )
+    )
+      continue;
+    if (
+      k === "Industry" &&
+      l > 0 &&
+      sprite(g, industrialId(c.seed, i, l), p.x, p.y, X, Y)
     )
       continue;
     // Existing procedural buildings double as the atlas failure fallback.

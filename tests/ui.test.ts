@@ -40,3 +40,17 @@ it.each([
   expect(bar).toContain(`data-direction="${direction}"`);
   expect(bar).toContain(`--size:${size}%`);
 });
+it("identifies a developed industry from any tile and hides the family on an empty zone", () => {
+  const c = starter(),
+    id = index({ x: 40, y: 32 });
+  c.lots[id].level = 1;
+  for (const dx of [-1, 0, 1])
+    for (const dy of [-1, 0, 1])
+      expect(
+        inspect(c, analyse(c), "Grass", index({ x: 40 + dx, y: 32 + dy })),
+      ).toContain("Warehousing and logistics");
+  c.lots[id].level = 0;
+  expect(inspect(c, analyse(c), "Grass", id)).not.toContain(
+    "Warehousing and logistics",
+  );
+});

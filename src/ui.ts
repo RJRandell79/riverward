@@ -1,3 +1,4 @@
+import { industrialFamilies, industrialSite } from "./rendering/atlas";
 import type { Mode, Layer } from "./render";
 import type { City } from "./core/world";
 import type { analyse } from "./core/simulation";
@@ -44,6 +45,8 @@ export function inspect(c: City, s: Stats, terrain: string, i: number) {
   const facts: string[] = [];
   if (lot && id !== undefined) {
     if (out) {
+      if (lot.kind === "Industry" && lot.level > 0)
+        facts.push(industrialFamilies[industrialSite(c.seed, id).family]);
       facts.push("Level " + lot.level);
       if (lot.kind === "Homes")
         facts.push(lot.level * rules.residents + " residents");

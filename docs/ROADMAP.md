@@ -51,7 +51,11 @@ The four house designs and two intermediate and dense designs per land-value ban
 
 ### Commercial integration
 
-Both commercial designs per stage and land-value band are live. [Compare the 24 sprites](https://rjrandell79.github.io/riverward/commercial.html). The commercial H marks a rooftop landing circle. Future healthcare signage should be clearly distinguishable. Review industrial sprites in isolation before connecting them to live zones.
+Both commercial designs per stage and land-value band are live. [Compare the 24 sprites](https://rjrandell79.github.io/riverward/commercial.html). The commercial H marks a rooftop landing circle. Future healthcare signage should be clearly distinguishable. The industrial gallery is linked from the commercial gallery.
+
+### Industrial integration
+
+All 36 industrial designs are live. The city seed and site location determine a stable visual family and variant. Review neighbouring sites at phone scale and keep the current mapping for established sites when introducing education.
 
 ## Future feature · Education and industrial development
 

@@ -2,11 +2,11 @@
 
 ## Drawing
 
-src/rendering/atlas.ts builds a typed manifest of 58 records across two atlases. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB.
+src/rendering/atlas.ts builds a typed manifest of 94 records across three atlases. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB and the industrial atlas adds 5.0625 MiB.
 
 Register each atlas URL and expected size in atlases. Add records with unique IDs, atlas name, source x/y and dimensions in pixels, footprint columns/rows and a zero-based anchor in tiles. The renderer subtracts the anchor from the supplied map cell, then rounds both destination edges with the camera transforms. A house anchors at (0,0), a tower at (1,1). Repeated sprite calls composite transparent layers. Optional frames reference sprite IDs, connectivity can identify a neighbour mask and attachments can name source-pixel coordinates. Playback and terrain rules are future work.
 
-Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines both PNGs in the hashed JS bundle for both the offline worker and portable HTML. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
+Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines housing and commerce in the hashed JS bundle. The map and gallery share the external industrial PNG. The offline worker caches it and includes its bytes in the cache version. The portable build embeds it as a data URL. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
 
 The renderer traverses visible terrain, roads and wires. It deduplicates the owners of visible tiles, including clipped lots, before drawing zoning and buildings. Heat maps or zoning then precede warning flags, the construction grid and finally previews or focus. The zoning layer follows ownership across all nine cells. Below 48 device pixels per tile filtering reduces aliasing. Near native size and above, use nearest neighbour. Existing animation-frame scheduling coalesces redraws.
 
@@ -23,6 +23,12 @@ The centre tile determines the finish. Starter home values at month 13 were 20, 
 An empty commercial zone retains its blue C. Levels 1, 2 and 3 each draw one full 3 × 3 anchored sprite. The commercial PNG has four columns for the same land-value bands and six rows pairing the two designs at each level. Choose column by the same centre-tile sampling and monthly hysteresis as housing. The low bit of the stable plot hash selects A or B through growth, decline and changes in finish. The source row is twice the zero-based development index plus that bit. If decoding fails, use the existing procedural commercial drawing.
 
 The online gallery reads public/commercial.png directly. The inline build setting ensures the identical source is included in the offline map and standalone game without a second network request.
+
+## Industrial development
+
+Vacant sites retain the yellow I. Each developed industrial zone draws one centre-anchored 192px sprite. The six rows correspond to logistics, light manufacturing, food, heavy manufacturing, chemicals and high-tech. The source column is twice the zero-based development stage plus the variant bit.
+
+The stable plot hash modulo 12 selects one of six families and two variants. The inspector uses the same mapping for every tile in the footprint. No land-value field, time, simulation randomness or extra save data is needed. A cleared and rebuilt site at the same coordinates in the same city also retains its design family. Changing this mapping would change the appearance of existing saves.
 
 ## Review and profiling
 

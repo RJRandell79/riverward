@@ -1,3 +1,4 @@
+import industrialUrl from "/industrial.png?url";
 import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
 export const TILE = 64;
@@ -13,13 +14,15 @@ export interface Sprite {
   rows: number;
   anchor: [number, number];
   stage: number;
-  band: number;
+  band?: number;
+  family?: number;
   variant: number;
   connectivity?: number;
   frames?: string[];
   attachments?: Record<string, [number, number]>;
 }
 export const atlases = {
+  industrial: { url: industrialUrl, width: 1152, height: 1152 },
   commercial: { url: commercialUrl, width: 768, height: 1152 },
   residential: { url, width: 768, height: 896 },
 };
@@ -42,6 +45,25 @@ export function commercialId(
 ) {
   return commercialKey(stage, band, plotHash(seed, id) & 1);
 }
+// The row order matches the approved sheet. Keep this mapping stable for old cities.
+export const industrialFamilies = [
+  "Warehousing and logistics",
+  "Light manufacturing",
+  "Food processing",
+  "Heavy manufacturing",
+  "Chemical processing",
+  "High-tech manufacturing",
+] as const;
+export function industrialSite(seed: string, id: number) {
+  const choice = plotHash(seed, id) % (industrialFamilies.length * 2);
+  return { family: choice >> 1, variant: choice & 1 };
+}
+export const industrialKey = (stage: number, family: number, variant: number) =>
+  `industrial-${stage}-${family}-${variant}`;
+export function industrialId(seed: string, id: number, stage: number) {
+  const { family, variant } = industrialSite(seed, id);
+  return industrialKey(stage, family, variant);
+}
 export const bands = ["Low", "Moderate", "High", "Very high"];
 export const manifest: Sprite[] = [];
 function add(
@@ -51,7 +73,7 @@ function add(
   stage = 0,
   band = 0,
   variant = 0,
-  atlas: keyof typeof atlases = "residential",
+  atlas: "commercial" | "residential" = "residential",
 ) {
   const n = atlas === "commercial" || stage > 1 ? 3 : 1;
   manifest.push({
@@ -100,6 +122,27 @@ for (let band = 0; band < 4; band++) {
       v = row % 2;
     add(key(stage, band, v), band * 192, 128 + row * 192, stage, band, v);
   }
+}
+for (let family = 0; family < industrialFamilies.length; family++) {
+  for (let stage = 1; stage <= 3; stage++)
+    for (let variant = 0; variant < 2; variant++) {
+      const size = TILE * 3;
+      manifest.push({
+        id: industrialKey(stage, family, variant),
+        category: "Industry",
+        atlas: "industrial",
+        x: ((stage - 1) * 2 + variant) * size,
+        y: family * size,
+        width: size,
+        height: size,
+        columns: 3,
+        rows: 3,
+        anchor: [1, 1],
+        stage,
+        family,
+        variant,
+      });
+    }
 }
 export function validate(entries: Sprite[]) {
   const ids = new Set<string>();

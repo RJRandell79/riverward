@@ -57,7 +57,7 @@ Distinguish commercial properties from homes through canopies, display windows, 
 
 The game embeds the same PNG used by the online commercial gallery. The accepted residential PNG is unchanged. Run `python scripts/commercial-smoke.py` against a local production preview to check map drawing, offline reload, distinct cells, scaling and controls. Set PORTABLE=dist/Riverward.html after npm run portable to include a file-based check.
 
-## Industrial review sheet
+## Industrial buildings
 
 [Compare the six families](https://rjrandell79.github.io/riverward/industrial.html) or [open the PNG](../public/industrial.png). Each row of the 1152 × 1152 sheet is one family. Columns run 1A, 1B, 2A, 2B, 3A, 3B. The gallery groups the stages by variant so a reviewer can follow the same site through development. Each cell occupies a 192 × 192 square. Neither axis represents land value.
 
@@ -70,4 +70,4 @@ The game embeds the same PNG used by the online commercial gallery. The accepted
 | Chemical processing | Circular tank farms, connecting pipes and process towers |
 | High-tech manufacturing | White assembly halls, blue solar arrays, glazed links and landscaped grounds |
 
-Run `node scripts/industrial.mjs` to regenerate the original pixel artwork. Run `python scripts/industrial-smoke.py` against a local production preview to verify the online gallery. The static sheet remains outside the map, sprite manifest and simulation pending review. No industrial type assignment, animation, education rules or changes to pollution are included.
+Run `node scripts/industrial.mjs` to regenerate the original pixel artwork. Run `python scripts/industrial-smoke.py` against a local production preview to verify the online gallery. The same pixels appear on the map and in the gallery. Industrial families currently affect appearance and the inspector label only. Education, animation and family-specific economics remain future work.

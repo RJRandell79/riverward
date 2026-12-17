@@ -2,6 +2,10 @@ import { expect, it, vi } from "vitest";
 import {
   manifest,
   atlases,
+  industrialId,
+  industrialKey,
+  industrialSite,
+  industrialFamilies,
   commercialId,
   commercialKey,
   key,
@@ -119,7 +123,9 @@ it("paints the whole 3×3 when only one corner is visible, with zoning below war
       naturalWidth = 768;
       naturalHeight = 896;
       set src(url: string) {
-        this.naturalHeight = url === atlases.commercial.url ? 1152 : 896;
+        const atlas = Object.values(atlases).find((a) => a.url === url)!;
+        this.naturalHeight = atlas.height;
+        this.naturalWidth = atlas.width;
       }
       async decode() {}
     },
@@ -163,6 +169,34 @@ it("paints the whole 3×3 when only one corner is visible, with zoning below war
     render(canvas, cam, c, Array(4096).fill("Grass"), analyse(c), "Map");
     expect(g.drawImage).not.toHaveBeenCalled();
     expect(fillText.mock.calls[0][0]).toBe("C");
+    c.lots[65] = { kind: "Industry", level: 0, progress: 0 };
+    const { family, variant } = industrialSite(c.seed, 65);
+    for (const level of [0, 1, 2, 3, 2, 1, 0]) {
+      c.lots[65].level = level;
+      g.drawImage.mockClear();
+      fillText.mockClear();
+      const stats = analyse(c);
+      stats.value[65] = level % 2 ? 0 : 80;
+      render(canvas, cam, c, Array(4096).fill("Grass"), stats, "Zoning");
+      if (!level) {
+        expect(g.drawImage).not.toHaveBeenCalled();
+        expect(fillText.mock.calls[0][0]).toBe("I");
+      } else {
+        expect(g.drawImage).toHaveBeenCalledTimes(1);
+        const [image, ...dims] = g.drawImage.mock.calls[0];
+        expect(image.naturalWidth).toBe(1152);
+        expect(dims).toEqual([
+          ((level - 1) * 2 + variant) * 192,
+          family * 192,
+          192,
+          192,
+          -480,
+          -480,
+          720,
+          720,
+        ]);
+      }
+    }
   } finally {
     vi.unstubAllGlobals();
   }
@@ -227,4 +261,50 @@ it("leaves employment, tax and commercial promotion independent of land-value ar
     expect(analyse(a)).toEqual(analyse(b));
     expect(a.cash).toBe(b.cash);
   }
+});
+it("covers all industrial families, stages and variants without land-value bands", () => {
+  const cells = manifest.filter((m) => m.category === "Industry");
+  expect(cells).toHaveLength(36);
+  expect(industrialFamilies).toHaveLength(6);
+  const selected = new Set();
+  for (let i = 0; i < 4096; i++)
+    for (let stage = 1; stage <= 3; stage++)
+      selected.add(industrialId("Alder", i, stage));
+  expect(selected).toEqual(new Set(cells.map((m) => m.id)));
+  for (let family = 0; family < 6; family++)
+    for (let stage = 1; stage <= 3; stage++)
+      for (let v = 0; v < 2; v++) {
+        const cell = cells.find(
+          (m) => m.id === industrialKey(stage, family, v),
+        );
+        expect(cell?.band).toBeUndefined();
+        expect(cell).toMatchObject({
+          family,
+          stage,
+          variant: v,
+          atlas: "industrial",
+          x: ((stage - 1) * 2 + v) * 192,
+          y: family * 192,
+          width: 192,
+          height: 192,
+          anchor: [1, 1],
+        });
+      }
+});
+it("reconstructs industrial sites in v1 and v2 without altering pollution, jobs or saves", () => {
+  const c = starter(),
+    before = encode(c),
+    stats = analyse(c);
+  for (const version of [1, 2]) {
+    const restored = decode(JSON.stringify({ version, city: c }));
+    for (const id of stats.zones)
+      if (c.lots[id].kind === "Industry") {
+        expect(industrialSite(restored.seed, id)).toEqual(
+          industrialSite(c.seed, id),
+        );
+        expect(restored.lots[id].appearance).toBeUndefined();
+      }
+    expect(analyse(restored)).toEqual(stats);
+  }
+  expect(encode(c)).toBe(before);
 });

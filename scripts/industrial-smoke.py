@@ -10,9 +10,27 @@ with sync_playwright() as pw:
     errors,requests = [],[]
     p.on("pageerror",lambda e: errors.append(str(e)))
     p.on("request",lambda r: requests.append(r.url))
+    p.add_init_script("""{
+      const draw=CanvasRenderingContext2D.prototype.drawImage;
+      window.industrialCells=new Set();
+      CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+        if(this.canvas.closest('main') && image.naturalWidth===1152 &&
+           image.naturalHeight===1152 && args[2]===192 && args[3]===192)
+          window.industrialCells.add(args[0]+","+args[1])
+        return draw.call(this,image,...args)
+      }
+    }""")
     p.goto(url)
+    p.wait_for_function("window.industrialCells.size===3")
+    if os.getenv("SHOTS"):
+        p.screenshot(path=os.environ["SHOTS"]+"/industrial-map.png")
+    p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+    p.context.set_offline(True)
+    p.reload()
+    p.wait_for_function("window.industrialCells.size===3")
+    p.context.set_offline(False)
     p.wait_for_selector("#menu")
-    assert not any("industrial.png" in r for r in requests)
+    assert any("industrial.png" in r for r in requests)
     p.goto(url+"commercial.html")
     p.tap("a[href='./industrial.html']")
     p.wait_for_selector("canvas")
@@ -32,5 +50,10 @@ with sync_playwright() as pw:
     assert p.locator("h2").first.inner_text()=="Site 1"
     p.tap("button")
     assert sorted(h.split(" · ")[1] for h in p.locator("h2").all_text_contents())==sorted(names)
+    if os.getenv("PORTABLE"):
+        from pathlib import Path
+        p.context.set_offline(True)
+        p.goto(Path(os.environ["PORTABLE"]).absolute().as_uri())
+        p.wait_for_function("window.industrialCells.size===3")
     assert not errors,errors
-    print("36 distinct sprites, four scales, six families, reveal and map isolation passed.")
+    print("36 distinct sprites, four scales, six families, reveal, map rendering and offline reload passed.")
