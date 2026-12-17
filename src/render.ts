@@ -1,3 +1,6 @@
+import { commercialId, industrialId, sprite } from "./rendering/atlas";
+import { layout, paint } from "./rendering/residential";
+import { bandFor } from "./core/appearance";
 import { point, index, N, near } from "./core/grid";
 import { road, wire, type Tool, type preview } from "./core/commands";
 import type { City, Kind } from "./core/world";
@@ -10,7 +13,7 @@ export const colours = {
   Industry: "#ffca58",
 };
 export type Layer =
-  "Map" | "Electricity" | "Land value" | "Pollution" | "Traffic";
+  "Map" | "Electricity" | "Land value" | "Pollution" | "Traffic" | "Zoning";
 const ink = "#243849",
   white = "#fff3d3";
 type Box = (x: number, y: number, w: number, h: number, color: string) => void;
@@ -195,12 +198,49 @@ export function render(
         g.fillRect(X(x), Y(y), Math.ceil(z), 1);
       }
     }
+  // Resolve owners from every visible cell, including clipped buildings.
+  const warnings: number[] = [];
   for (const i of new Set(visible.map((i) => s.owners.get(i)))) {
     if (i === undefined) continue;
     const { kind: k, level: l } = c.lots[i];
     if (k === "Road" || k === "Line" || k === "Crossing") continue;
     const p = point(i),
       b = box(p.x - 1, p.y - 1, 8);
+    if (!s.powered.has(i) || (k !== "Coal" && !s.access.has(i)))
+      warnings.push(i);
+    if (
+      k === "Homes" &&
+      paint(
+        g,
+        layout(c.seed, i, l, c.lots[i].appearance ?? bandFor(s.value[i])),
+        p.x,
+        p.y,
+        X,
+        Y,
+      )
+    )
+      continue;
+    if (
+      k === "Shops" &&
+      l > 0 &&
+      sprite(
+        g,
+        commercialId(c.seed, i, l, c.lots[i].appearance ?? bandFor(s.value[i])),
+        p.x,
+        p.y,
+        X,
+        Y,
+      )
+    )
+      continue;
+    if (
+      k === "Industry" &&
+      l > 0 &&
+      sprite(g, industrialId(c.seed, i, l), p.x, p.y, X, Y)
+    )
+      continue;
+    if (k === "Coal" && sprite(g, "coal", p.x, p.y, X, Y)) continue;
+    // Existing procedural buildings double as the atlas failure fallback.
     b(0, 0, 24, 24, ink);
     b(0.5, 0.5, 23, 23, k === "Coal" ? "#bbb7a6" : colours[k]);
     building(b, k, l);
@@ -214,16 +254,17 @@ export function render(
         Y(p.y + 0.83),
       );
     }
-    if (!s.powered.has(i) || (k !== "Coal" && !s.access.has(i))) {
-      b(17, 0, 7, 7, "#bd4029");
-      b(20, 1, 1, 3, white);
-      b(20, 5, 1, 1, white);
-    }
   }
   if (layer !== "Map")
     for (const i of visible) {
       const { x, y } = point(i),
         id = s.owners.get(i);
+      if (layer === "Zoning") {
+        const k = id === undefined ? undefined : c.lots[id].kind;
+        if (k === "Homes" || k === "Shops" || k === "Industry")
+          box(x, y, 1)(0, 0, 1, 1, colours[k] + "bc");
+        continue;
+      }
       const v =
         layer === "Traffic"
           ? s.traffic[i]
@@ -244,6 +285,13 @@ export function render(
               ",90%,45%,.62)";
       box(x, y, 1)(0, 0, 1, 1, col);
     }
+  for (const i of warnings) {
+    const p = point(i),
+      b = box(p.x - 1, p.y - 1, 8);
+    b(17, 0, 7, 7, "#bd4029");
+    b(20, 1, 1, 3, white);
+    b(20, 5, 1, 1, white);
+  }
   if (isBuilding) {
     g.beginPath();
     for (let x = Math.ceil(left); x <= Math.min(N, left + cam.w / cam.z); x++) {

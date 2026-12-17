@@ -61,7 +61,7 @@ with sync_playwright() as pw:
             return pass
         }""",vertical)
     page.keyboard.press("Escape")
-    for i in range(1,5):
+    for i in range(1,6):
         tap("#layers")
         tap("#l"+str(i))
         assert loc("#legend").is_visible()
@@ -153,6 +153,22 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#name')?.textContent==='Rivermere'")
     page.click("#menu")
     assert not loc("#autoZoom").is_checked()
-    assert "v0.1.3" in text("#build")
+    assert "v0.1.4" in text("#build")
+    # The gallery can compare every band offline without touching the current city.
+    page.goto(url + "?sprites")
+    page.wait_for_selector("figure")
+    assert loc("figure").count() == 50
+    tap(".blind input")
+    assert loc("#samples canvas").count() == 1
+    assert not loc("details p").first.is_visible()
+    tap("summary")
+    assert loc("details p").count() == 3
+    for answer in loc("details p").all_inner_texts():
+        assert sorted(answer.split(" · ")[1].split(" / ")) == ["High","Low","Moderate","Very high"]
+    for scale in ["26","64","80","19"]:
+        page.select_option("select",scale)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    tap(".blind input")
+    assert loc("figure").count() == 50
     assert not errors,errors
     print("Smoke checks passed")

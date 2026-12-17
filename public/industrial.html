@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Riverward · Industrial gallery</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0d2030;
+      color: #fff3d3;
+      font: 15px/1.4 system-ui;
+    }
+    main {
+      max-width: 860px;
+      padding: 16px;
+      margin: auto;
+    }
+    a,
+    h2,
+    small {
+      color: #99e4bf;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 16px 0 4px;
+    }
+    p {
+      max-width: 630px;
+      color: #c3d6df;
+      margin: 6px 0 14px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 21px 0 6px;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    select {
+      font: inherit;
+      padding: 10px;
+      border-radius: 8px;
+      background: #1c384b;
+      color: white;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-right: 14px;
+    }
+    input {
+      width: 20px;
+      height: 20px;
+      accent-color: #99e4bf;
+    }
+    section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+      font-size: 12px;
+      text-align: center;
+      min-width: 60px;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      margin: 0 auto 4px;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    a {
+      padding: 10px 0;
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="./commercial.html">← Commercial gallery</a
+      ><a href="./coal.html">Coal plant →</a>
+    </nav>
+    <h1>Industrial districts</h1>
+    <p>
+      Compare two designs per family as each 3 × 3 site develops. The six
+      families are independent of land value. Tap a developed industrial site in
+      Inspect mode to identify its family.
+    </p>
+    <label
+      >Tile scale
+      <select>
+        <option value="19">Phone · 19px</option>
+        <option value="26">26px</option>
+        <option value="64">Native · 64px</option>
+        <option value="80">Build · 80px</option>
+      </select></label
+    >
+    <label><input type="checkbox" />Hide family names and mix sites</label>
+    <div id="sheet" aria-live="polite">Loading artwork…</div>
+    <a href="./industrial.png">Open the full 1152 × 1152 sheet</a>
+  </main>
+  <script>
+    const names = [
+      "Warehousing and logistics",
+      "Light manufacturing",
+      "Food processing",
+      "Heavy manufacturing",
+      "Chemical processing",
+      "High-tech manufacturing",
+    ];
+    const sheet = document.querySelector("#sheet"),
+      scale = document.querySelector("select"),
+      blind = document.querySelector("input"),
+      atlas = new Image();
+    function draw() {
+      if (!atlas.naturalWidth) return;
+      const size = 3 * Number(scale.value),
+        pixels = Math.round(devicePixelRatio * size);
+      sheet.replaceChildren();
+      const order = blind.checked ? [4, 1, 5, 2, 0, 3] : [0, 1, 2, 3, 4, 5];
+      order.forEach((row, index) => {
+        const title = document.createElement("h2");
+        title.textContent = blind.checked ? "Site " + (index + 1) : names[row];
+        sheet.append(title);
+        for (let v = 0; v < 2; v++) {
+          const line = document.createElement("section");
+          line.style.marginBottom = "12px";
+          sheet.append(line);
+          for (let stage = 0; stage < 3; stage++) {
+            const cell = document.createElement("figure"),
+              canvas = document.createElement("canvas"),
+              caption = document.createElement("figcaption");
+            canvas.width = canvas.height = pixels;
+            canvas.style.width = canvas.style.height = size + "px";
+            const g = canvas.getContext("2d");
+            g.imageSmoothingEnabled = pixels < 144;
+            g.imageSmoothingQuality = "medium";
+            g.drawImage(
+              atlas,
+              (2 * stage + v) * 192,
+              row * 192,
+              192,
+              192,
+              0,
+              0,
+              pixels,
+              pixels,
+            );
+            caption.textContent = (v ? "B" : "A") + " · Stage " + (stage + 1);
+            cell.append(canvas, caption);
+            line.append(cell);
+          }
+        }
+      });
+      if (blind.checked) {
+        const reveal = document.createElement("button");
+        reveal.textContent = "Reveal families";
+        reveal.style.cssText =
+          "padding:12px;background:#99e4bf;border:none;border-radius:6px;font:inherit;margin-bottom:16px";
+        reveal.onclick = () => {
+          sheet
+            .querySelectorAll("h2")
+            .forEach(
+              (heading, i) =>
+                (heading.textContent = i + 1 + " · " + names[order[i]]),
+            );
+          reveal.remove();
+        };
+        sheet.prepend(reveal);
+      }
+    }
+    blind.onchange = scale.onchange = draw;
+    atlas.onerror = () =>
+      (sheet.textContent =
+        "Could not load the industrial sheet. Reload to retry.");
+    atlas.onload = () => {
+      if (atlas.naturalWidth === 1152 && atlas.naturalHeight === 1152) draw();
+      else atlas.onerror();
+    };
+    atlas.src = "./industrial.png";
+  </script>
+</html>

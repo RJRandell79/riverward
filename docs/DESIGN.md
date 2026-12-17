@@ -12,3 +12,7 @@ The city keeps centre stage. A dark municipal dashboard puts the city, clock, fu
 A fixed-height review area opens on tool selection, before the first construction gesture. A preview reads the validated command cost and shows the treasury after a valid purchase. Only confirmation applies the transaction. Camera scale, two-finger navigation, pointer capture and undo keep their existing semantics.
 
 Phone tools use two rows. Tablets and wide screens combine the two header rows and use a single tool row. Short views reduce vertical spacing. Keep focus visible, label icons and provide textual equivalents for colour and status. See [UI design](UI-DESIGN.md).
+
+## Residential buildings
+
+Use the approved combination of stepped roof shadows and visible south façades inside the square grid. A 64px source tile and 192px block both use the existing camera and hit testing. Zoning reveals complete R/C/I footprints and Inspect retains access to classification. See [art direction](ART-DIRECTION.md) and [sprite system](SPRITE-SYSTEM.md).

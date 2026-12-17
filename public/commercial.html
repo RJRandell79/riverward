@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Riverward · Commercial gallery</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0d2030;
+      color: #fff3d3;
+      font: 15px/1.4 system-ui;
+    }
+    main {
+      max-width: 1090px;
+      padding: 16px;
+      margin: auto;
+    }
+    a,
+    h2,
+    small {
+      color: #99e4bf;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 16px 0 4px;
+    }
+    p {
+      max-width: 630px;
+      color: #c3d6df;
+      margin: 6px 0 14px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 21px 0 6px;
+    }
+    small {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    select {
+      font: inherit;
+      padding: 10px;
+      border-radius: 8px;
+      background: #1c384b;
+      color: white;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-right: 14px;
+    }
+    input {
+      width: 20px;
+      height: 20px;
+      accent-color: #99e4bf;
+    }
+    section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+      font-size: 12px;
+      text-align: center;
+      min-width: 60px;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      margin: 0 auto 4px;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    a {
+      padding: 10px 0;
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="./?sprites">← Residential gallery</a
+      ><a href="./industrial.html">Industrial gallery →</a>
+    </nav>
+    <h1>Commercial districts</h1>
+    <p>
+      Each row shows one commercial design across four land values. All 24
+      buildings occupy a 3 × 3 plot in Riverward.
+    </p>
+    <label
+      >Tile scale
+      <select>
+        <option value="19">Phone · 19px</option>
+        <option value="26">26px</option>
+        <option value="64">Native · 64px</option>
+        <option value="80">Build · 80px</option>
+      </select></label
+    >
+    <label><input type="checkbox" />Hide values and mix plots</label>
+    <div id="sheet">Loading the commercial sheet…</div>
+    <p><a href="./commercial.png">View the full 768 × 1152 sprite sheet</a></p>
+  </main>
+  <script>
+    const sheet = document.querySelector("#sheet"),
+      zoom = document.querySelector("select"),
+      mix = document.querySelector("input"),
+      img = new Image();
+    const names = [
+      "Shop parade",
+      "Café court",
+      "Department store",
+      "Office courtyard",
+      "Stepped tower",
+      "Twin towers",
+    ];
+    const values = ["Low", "Moderate", "High", "Very high"];
+    const orders = [
+      [1, 3, 2, 0],
+      [3, 0, 1, 2],
+      [2, 0, 3, 1],
+      [0, 2, 1, 3],
+      [2, 1, 0, 3],
+      [1, 0, 3, 2],
+    ];
+    function draw() {
+      if (!img.naturalWidth) return;
+      const size = 3 * Number(zoom.value),
+        pixels = Math.round(size * devicePixelRatio);
+      sheet.replaceChildren();
+      names.forEach((name, row) => {
+        const title = document.createElement("h2"),
+          line = document.createElement("section");
+        title.textContent =
+          ["Low-rise", "Mid-rise", "High-rise"][row >> 1] +
+          " " +
+          (row % 2 ? "B" : "A") +
+          " · " +
+          name;
+        sheet.append(title, line);
+        const columns = mix.checked ? orders[row] : [0, 1, 2, 3];
+        for (const b of columns) {
+          const cell = document.createElement("figure"),
+            c = document.createElement("canvas"),
+            caption = document.createElement("figcaption");
+          c.width = c.height = pixels;
+          c.style.width = c.style.height = size + "px";
+          const g = c.getContext("2d");
+          g.imageSmoothingEnabled = pixels < 144;
+          g.imageSmoothingQuality = "medium";
+          g.drawImage(img, b * 192, row * 192, 192, 192, 0, 0, pixels, pixels);
+          caption.textContent = values[b];
+          caption.hidden = mix.checked;
+          cell.append(c, caption);
+          line.append(cell);
+        }
+      });
+      if (mix.checked) {
+        const button = document.createElement("button");
+        button.textContent = "Reveal values";
+        button.style.cssText =
+          "margin:20px 0;padding:12px;border:0;border-radius:6px;background:#99e4bf;font:inherit";
+        button.onclick = () => {
+          sheet
+            .querySelectorAll("figcaption")
+            .forEach((el) => (el.hidden = false));
+          button.remove();
+        };
+        sheet.append(button);
+      }
+    }
+    zoom.onchange = mix.onchange = draw;
+    img.onload = () => {
+      if (img.naturalWidth === 768 && img.naturalHeight === 1152) draw();
+      else img.onerror();
+    };
+    img.onerror = () => {
+      sheet.textContent =
+        "Could not load the commercial sheet. Reload to retry.";
+    };
+    img.src = "./commercial.png";
+  </script>
+</html>

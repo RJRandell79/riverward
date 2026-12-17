@@ -19,19 +19,48 @@ Phase 1 includes seeded 64×64 terrain, a worked town, confirmed purchases and s
 
 UI implementation and automated checks complete on the feature branch. Physical iPhone approval pending. The simulation, camera, JSON format and map art are unchanged. A future simulation improvement could expose the precise cause of a power failure and individual workplace occupancy. The inspector currently reports the engine's reason and the budget shows citywide employment.
 
-## Proposed PR #4 · Sprite rendering architecture
+## Phase 2.2 · v0.1.4
 
-Separate tile art from canvas traversal and test deterministic footprint rendering at ordinary and precision scales. Retain the existing ownership grid, previews and overlays. Consider a zoning overlay here.
+Residential sprites, zoning and the isolated gallery are ready for phone review. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
 
-Residential artwork must support growth and decline through three reversible stages.
-
-1. Draw up to eight separate one-tile homes around the centre R. Keep the R visible as the plot fills.
-2. Draw one intermediate development across the 3×3 footprint.
-3. Draw one dense high-rise development across the same 3×3 footprint.
-
-Provide land-value variants at each stage, with more affluent detailing at higher values. Use the existing land-value field. Agree how to map the model's discrete levels and progress to the eight initial homes, and whether to retain a centre marker over the two larger sprites, before implementing artwork. Avoid changing simulation rules to suit the visuals.
+Commercial buildings joined PR #4 after gallery approval. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
 
 ## Later simulation work
 
 - Define signed RCI demand and its relationship to out-migration, business closures and falling development levels. Decide how long vacant buildings remain, whether to show dilapidation or a return to an empty zone, and what triggers redevelopment. The current UI accepts signed scores, while the model still emits 0–100.
 - Plan the distinct costs, effects and siting rules for police and fire stations, docks, airports, parks and nuclear power plants before adding tools. See UI-DESIGN.md for the proposed grouping.
+
+## Future residential services and condition
+
+The [condition proposal](ART-DIRECTION.md#building-condition-deferred) depends on actual occupancy and vacancy duration. Schedule abandonment rules and deterioration sprites together in a later PR.
+
+### Hospital (deferred design decision)
+
+Create one dedicated hospital graphic associated with residential demand. It should be recognisable across the city and selected independently of residential density, land value and house variants. Give it its own service identity so residential promotion or a change in local value cannot replace it. Consider a 3 × 3 footprint with an ambulance entrance and a prominent H. Size, operating cost and capacity remain open.
+
+Evaluate two ways to meet demand.
+
+1. Provide one hospital per agreed population increment. At each threshold, compare required capacity with existing and pending hospitals. Rank vacant, buildable, powered sites with road access by the unserved residents reachable nearby. Use stable tie-breaking and report unmet need if no suitable site exists. Protect occupied housing and player infrastructure.
+2. Unlock a healthcare option in the residential tools when population warrants it. Show unmet need and prospective coverage, then let the player place and confirm a hospital through precision construction.
+
+Compare automatic provision with player choice on growing and shrinking towns, disconnected districts and constrained sites. Decide the population increment, first unlock, demand buffer and treatment of surplus capacity after testing. Avoid duplicate demand after a reload or automatic demolition when population briefly dips. No hospital art, thresholds, service rules or UI are included in PR #4.
+
+### Residential variety after the first commercial and industrial collections
+
+The four house designs and two intermediate and dense designs per land-value band are accepted. Retain the 32 developed residential sprites. Reassess repetition on a large city with adjacent same-value blocks once residential, commercial and industrial artwork can be viewed together. If repetition is visible, trial an enclosed courtyard block and a slender tower with low wings as third variants across all four bands. This would add eight sprites, bringing the total to 40. Preserve existing assignments when expanding the variant pool. The separate hospital option above remains independent of this count and of density and land value.
+
+### Commercial integration
+
+Both commercial designs per stage and land-value band are live. [Compare the 24 sprites](https://rjrandell79.github.io/riverward/commercial.html). The commercial H marks a rooftop landing circle. Future healthcare signage should be clearly distinguishable. The industrial gallery is linked from the commercial gallery.
+
+### Industrial integration
+
+All 36 industrial designs are live. The city seed and site location determine a stable visual family and variant. Review neighbouring sites at phone scale and keep the current mapping for established sites when introducing education.
+
+## Future feature · Education and industrial development
+
+Give the player a long-term reason to invest in education. As more residents gain skills, a larger share of new industrial sites should develop into high-tech businesses. A city could start with engineering works and warehouses, then attract electronics manufacturers while its original factories continue operating.
+
+Explore schools, technical colleges and universities as ways to build skills over time. Show the workforce education trend alongside the mix of newly opened industries so players can see the effect of investment. Facility types, costs, coverage, training time and the strength of the effect remain open for balancing.
+
+See the [proposed simulation rules](SIMULATION.md#education-and-industrial-development). This is deferred beyond the sprite work.

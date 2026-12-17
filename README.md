@@ -15,10 +15,20 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 - Inspect by tapping. Drag to pan in Inspect. Use two fingers to pan or pinch in any tool, or use the wheel and zoom buttons.
 - Construction suspends the clock. Drag to reposition a block or trace a path. Cancel is free. Confirm returns to Inspect and resumes the previous clock setting. Tap Speed to switch between 1× and 4×. Play changes to Pause while running and Paused during construction.
 - The curved arrow restores the full city immediately before a purchase, including time and tax. Up to 30 transactions are held in memory. Loading clears history.
-- Red flags indicate missing access or power. Tap for details. Layers show power, land value, pollution and traffic.
+- Red flags indicate missing access or power. Tap for details. Layers show power, land value, pollution, traffic and zoning.
 - Menu includes three manual slots labelled by city and date. Autosave runs after builds, tax changes, every six months and on hiding the page where supported. Cities reopen paused. IndexedDB falls back to localStorage if the database cannot open. Quotas, private browsing and eviction can prevent persistence. Export JSON before clearing data, changing browsers or switching hosts.
 
 **Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
+
+## Zone artwork · v0.1.4
+
+[Open the sprite gallery](https://rjrandell79.github.io/riverward/?sprites) or append `?sprites` to the local URL. Compare all four land-value bands and scales without opening a saved city. Use Map layers → Zoning to see full footprints in town. Level one adds eight homes together. The partial examples are fixtures. [Art direction](docs/ART-DIRECTION.md) · [Sprite system](docs/SPRITE-SYSTEM.md).
+
+[Commercial gallery](https://rjrandell79.github.io/riverward/commercial.html) shows both designs for every stage and land value. Empty commercial sites show C, then develop into shopfronts, offices and towers. The approved sprites are embedded for offline and portable gameplay.
+
+[Industrial gallery](https://rjrandell79.github.io/riverward/industrial.html) shows 36 designs. Tap a developed industrial block in Inspect mode to identify its family. Each site keeps the same family through growth and decline regardless of land value. All families use the same jobs, power and pollution rules.
+
+Existing v1 and earlier v2 cities load automatically. New saves use v2 to retain finishes. Keep a backup from the previous build if you plan to roll back. Earlier v0.1.4 previews cannot read saved commercial finishes.
 
 ## Development
 
