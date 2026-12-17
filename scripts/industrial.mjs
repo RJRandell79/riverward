@@ -216,17 +216,57 @@ function depot(s, v) {
   }
 }
 function saw(x, y, w, n) {
-  hall(x, y, w, n * 17, "b86f49", stone);
-  for (let j = 0; j < n; j++) {
-    const t = y + j * 17;
-    box(x, t, w, 16, "ac5437");
-    box(x, t, w, 2, "efac6b");
-    box(x, t + 5, w, 3, "c77142");
-    box(x, t + 9, w, 7, ink);
-    for (let i = 3; i < w - 6; i += 9) box(x + i, t + 10, 7, 4, "87bbc0");
+  const depth = n * 15,
+    eaves = y + depth,
+    bays = Math.max(2, Math.round(w / 32));
+  // The teeth run north–south. Their stepped ends continue into the brick wall.
+  shadow(x, y, w, depth + 25, 9);
+  box(x, eaves, w, 25, "8b442c");
+  box(x, eaves + 21, w, 4, ink);
+  for (let i = 0; i < bays; i++) {
+    const left = x + Math.floor((w * i) / bays),
+      span = x + Math.floor((w * (i + 1)) / bays) - left;
+    const peak = span - 8;
+    for (let j = 0; j < span; j++) {
+      const lift = Math.round(14 * (j < peak ? j / peak : (span - j) / 8));
+      const top = y - lift;
+      box(
+        left + j,
+        top,
+        1,
+        depth,
+        j >= peak
+          ? "234153"
+          : j < 4
+            ? "9b4b32"
+            : j % 5 === 0
+              ? "bd5931"
+              : "de7541",
+      );
+      box(left + j, top, 1, 2, j < peak ? "ffbd76" : ink);
+      if (j >= peak + 1 && j < span - 2) {
+        for (let v = 4; v < depth - 7; v += 11)
+          box(left + j, top + v, 1, 8, "94cfda");
+      }
+      box(left + j, eaves - lift, 1, lift + 2, "75321f");
+      box(left + j, eaves - lift + 2, 1, lift, "b9542d");
+      box(left + j, eaves - lift - 2, 1, 2, "ffc581");
+    }
+    box(left + peak - 2, y - 14, 2, depth, "ffb16b");
+    box(left, eaves, 3, 22, "e48751");
+    // Recessed shutter or tall mullioned factory windows under each gable.
+    const u = left + 5;
+    box(u, eaves + 3, span - 9, 19, ink);
+    if (i === 0) {
+      for (let k = 0; k < 6; k++)
+        box(u + 2, eaves + 5 + k * 2, span - 13, 1, "98a2a5");
+      box(u - 1, eaves + 2, span - 7, 2, yellow);
+    } else {
+      for (let k = 2; k < span - 12; k += 5)
+        box(u + k, eaves + 5, 3, 13, "81b8c0");
+      box(u, eaves + 10, span - 9, 2, ink);
+    }
   }
-  box(x + 6, y + n * 17 + 5, 18, 15, ink);
-  for (let j = 0; j < 5; j++) box(x + 8, y + n * 17 + 6 + j * 2, 14, 1, stone);
 }
 function workshop(s, v) {
   for (let j = 0; j < 2; j++)
@@ -409,15 +449,62 @@ function chemical(s, v) {
   }
   if (s > 0) pipe(20, 141, 172, 117, yellow);
 }
+function solar(x, y, w) {
+  // Two pitched panel banks with exposed feet, aluminium rails and cast shadows.
+  shadow(x, y, w, 12, 4);
+  for (const u of [x + 3, x + w - 6]) box(u, y + 10, 3, 5, steel);
+  box(x, y, w, 12, ink);
+  box(x + 1, y + 1, w - 2, 9, "252864");
+  for (let j = 2; j < w - 2; j += 7) {
+    box(x + j, y + 1, 1, 9, "646aa5");
+  }
+  box(x + 1, y + 5, w - 2, 1, "55578c");
+  box(x, y, w, 1, "9aa9d8");
+  box(x, y + 11, w, 2, steel);
+}
 function lab(x, y, w, h) {
-  hall(x, y, w, h, "e4eef1", "e1ecef", 22);
-  box(x + 2, y + h + 4, w - 4, 13, "195678");
-  for (let u = 4; u < w - 7; u += 7) box(x + u, y + h + 5, 4, 10, "54bbc6");
-  box(x + 5, y + 5, w - 10, h - 10, "285076");
-  for (let j = 8; j < h - 8; j += 9)
-    for (let u = 7; u < w - 9; u += 10) box(x + u, y + j, 8, 6, "497bb6");
-  box(x, y + h - 2, w, 4, aqua);
-  box(x, y + h + 19, w, 2, white);
+  const front = y + h;
+  shadow(x, y, w, h + 24, 10);
+  box(x, front, w, 24, ink);
+  // Continuous cyan curtain wall below a bright, projecting parapet.
+  box(x + 2, front + 3, w - 4, 17, "126377");
+  for (let u = 4; u < w - 10; u += 12) {
+    box(x + u, front + 6, 10, 13, "38afba");
+    box(x + u, front + 7, 4, 11, "82e0df");
+  }
+  box(x, front + 19, w, 3, white);
+  for (let u of [x, x + w - 5]) box(u, front, 5, 22, light);
+  const mid = x + (w >> 1);
+  box(mid - 8, front + 8, 16, 16, ink);
+  box(mid - 6, front + 11, 12, 12, blue);
+  box(mid, front + 11, 1, 12, light);
+  shadow(mid - 12, front + 5, 24, 5, 3);
+  box(mid - 12, front + 5, 24, 5, white);
+  box(mid - 12, front + 8, 24, 2, aqua);
+  box(x, y, w, h, "b5c9ce");
+  rim(x, y, w, h, white, steel, 3);
+  rim(x + 3, y + 3, w - 6, h - 6, "849ba5", "eaf4ed", 2);
+  box(x, front - 4, w, 4, white);
+  box(x, front, w, 3, "shade");
+  if (h < 30) {
+    // Smaller connector wings have a plain service roof with a raised duct.
+    shadow(x + 9, y + 6, w - 18, 7, 3);
+    box(x + 9, y + 6, w - 18, 7, white);
+    box(x + 9, y + 10, w - 18, 3, steel);
+    return;
+  }
+  const rackWidth = w > 80 ? Math.floor((w - 49) / 2) : w - 19;
+  for (let j = 0; j < (h >= 50 ? 2 : 1); j++) {
+    const t = y + 8 + 19 * j;
+    solar(x + 8, t, rackWidth);
+    if (w > 80) solar(x + w - rackWidth - 9, t, rackWidth);
+  }
+  if (w > 80) {
+    shadow(mid - 11, y + 4, 22, h - 13, 4);
+    box(mid - 11, y + 4, 22, h - 13, white);
+    fan(mid, y + 15);
+    if (h > 49) fan(mid, y + 34);
+  }
 }
 function campus(s, v) {
   for (let x of [30, 126]) {
@@ -425,8 +512,9 @@ function campus(s, v) {
     for (let i = 0; i < 3; i++) tree(x + 5 + i * 11, 169, 5);
   }
   if (v) {
-    lab(27, 26, 55, 40 + s * 14);
-    lab(106, 26, 55, 40 + s * 14);
+    lab(27, 26 - s * 4, 55, 40 + s * 14);
+    lab(106, 26 - s * 4, 55, 40 + s * 14);
+    shadow(82, 46, 24, 16, 6);
     box(82, 46, 24, 16, white);
     box(82, 49, 24, 10, blue);
     if (s) lab(45, 108, 100, 22);
@@ -442,10 +530,13 @@ function campus(s, v) {
       fan(95, 21);
       fan(95, 38);
     }
-    for (let x of [40, 149]) {
-      hall(x - 11, 48, 24, 40, light, white, 7);
-      fan(x, 58);
-      fan(x, 77);
+    // A raised pair of cooling units occupies the clear strip below each rack.
+    for (let x of v ? [53, 133] : [56, 133]) {
+      const t = v ? 60 : 59;
+      shadow(x - 20, t, 40, 17, 4);
+      box(x - 20, t, 40, 17, white);
+      fan(x - 10, t + 8);
+      fan(x + 9, t + 8);
     }
   }
   for (let x of [26, 152]) {
