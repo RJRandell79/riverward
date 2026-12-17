@@ -1,0 +1,25 @@
+# Sprite system
+
+## Drawing
+
+src/rendering/atlas.ts builds a typed manifest of 34 records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. Decoded RGBA takes 2.625 MiB.
+
+Register each atlas URL and expected size in atlases. Add records with unique IDs, atlas name, source x/y and dimensions in pixels, footprint columns/rows and a zero-based anchor in tiles. The renderer subtracts the anchor from the supplied map cell, then rounds both destination edges with the camera transforms. A house anchors at (0,0), a tower at (1,1). Repeated sprite calls composite transparent layers. Optional frames reference sprite IDs, connectivity can identify a neighbour mask and attachments can name source-pixel coordinates. Playback and terrain rules are future work.
+
+Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines the PNG in the hashed JS bundle for both the offline worker and portable HTML. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
+
+The renderer traverses visible terrain, roads and wires. It deduplicates the owners of visible tiles, including clipped lots, before drawing zoning and buildings. Heat maps or zoning then precede warning flags, the construction grid and finally previews or focus. The zoning layer follows ownership across all nine cells. Below 48 device pixels per tile filtering reduces aliasing. Near native size and above, use nearest neighbour. Existing animation-frame scheduling coalesces redraws.
+
+## Residential data
+
+The layout hashes the city seed and anchor index. Stable bit slices select plot variants and a starting point on the eight-cell ring. Striding three places visits all eight once. The same variant index persists when a finish changes. No simulation RNG is involved.
+
+Level zero shows plots and R. At level one, draw ceil(8 × population / 40), clamped to 0–8. The simulation awards the entire 40 at promotion. Progress measures months of pressure and cannot indicate occupancy. Consequently live play shows all eight together and removes them together on a downgrade to zero. Only fixtures use partial populations. At levels two and three draw one whole-zone image. Demotion restores the prior layout.
+
+The centre tile determines the finish. Starter home values at month 13 were 20, 53, 57, 65 and 74 (twice). The formula caps value at 80. Initial bands are 0–39, 40–54, 55–68 and 69–80. src/core/appearance.ts controls these boundaries. Each month uses the pre-tick field, moving up at boundary + 2 and down below boundary − 2, allowing a jump across several bands. Until the first sample, derive a band from the current field. The inspector reports the exact tapped tile. It can differ from the centre. See SIMULATION.md for persistence.
+
+## Review and profiling
+
+Open ?sprites at the game root. The isolated entry skips game startup, the clock and all save operations. Use 19, 26, 64 and 80 CSS pixels per tile. It includes 6 progression examples, 12 comparisons and 32 developed variants.
+
+With Python Playwright and Chromium, run `npm run dev -- --host 127.0.0.1` and `python scripts/dense.py` in another terminal. Set CHROMIUM to a browser executable if needed. This synthetic stress scene fills a grass grid with 441 zones, cycling all stages and finishes, with warning flags. It bypasses city construction constraints. Camera panning at 390/21 CSS pixels per tile covers a 390 × 591 canvas at DPR 3. Headless desktop Chromium 158, 20 warm-up and 120 measured frames, gave median/p95 drawing submission of 1.5/2.2 ms and frame intervals of 16.7/16.7 ms. These timings exclude simulation and do not isolate GPU completion. Physical Safari testing remains open.

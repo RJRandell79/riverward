@@ -19,17 +19,11 @@ Phase 1 includes seeded 64×64 terrain, a worked town, confirmed purchases and s
 
 UI implementation and automated checks complete on the feature branch. Physical iPhone approval pending. The simulation, camera, JSON format and map art are unchanged. A future simulation improvement could expose the precise cause of a power failure and individual workplace occupancy. The inspector currently reports the engine's reason and the budget shows citywide employment.
 
-## Proposed PR #4 · Sprite rendering architecture
+## Phase 2.2 · v0.1.4
 
-Separate tile art from canvas traversal and test deterministic footprint rendering at ordinary and precision scales. Retain the existing ownership grid, previews and overlays. Consider a zoning overlay here.
+Residential sprites, zoning and the isolated gallery are ready for phone review. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
 
-Residential artwork must support growth and decline through three reversible stages.
-
-1. Draw up to eight separate one-tile homes around the centre R. Keep the R visible as the plot fills.
-2. Draw one intermediate development across the 3×3 footprint.
-3. Draw one dense high-rise development across the same 3×3 footprint.
-
-Provide land-value variants at each stage, with more affluent detailing at higher values. Use the existing land-value field. Agree how to map the model's discrete levels and progress to the eight initial homes, and whether to retain a centre marker over the two larger sprites, before implementing artwork. Avoid changing simulation rules to suit the visuals.
+Suggested PR #5 covers commercial architecture, shopfronts, offices and roofs using the same projection. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
 
 ## Later simulation work
 
