@@ -22,3 +22,29 @@ The original pixel artwork is drawn by the geometric and seeded planting routine
 Review at 19px per tile before inspecting at 64 and 80. The hierarchy should survive loss of the fine detail. Review adjacent streets as well as isolated plots.
 
 [Phone comparison](screens/residential.png) · [Starter district](screens/alderwick.png) · [Interactive gallery](https://rjrandell79.github.io/riverward/?sprites)
+
+## Land value at street scale
+
+| Band | Hardstanding | Greenery | House | Shared space and skyline |
+|---|---:|---:|---|---|
+| Low | 85% | 15% | Compact slate roofs and service yards | Marked tarmac parking, concrete façades and exposed roof equipment |
+| Moderate | 55% | 45% | Clay tiles, drives and small gardens | Paved courts, benches, planted beds and warm brick |
+| High | 30% | 70% | Large gabled houses with clipped hedges | Tree-lined walks, flower borders, skylights and planted balconies |
+| Very high | 15% | 85% | Limestone villas, glass lanterns, copper wings and pools | Formal fountains, gated gardens, projecting entrances, gilded vertical details and glazed penthouses |
+
+The generator measures ground visible outside each building silhouette. It ranks pixels by distance to entrances, drives and paths and paves the target fraction rounded to the nearest pixel. Greenery is the remaining landscaped ground. These percentages apply before shadows, planting, water features, boundary treatments and street furniture. Roof lawns and roof pools have no influence on them. The generator checks all 32 allocations within 0.1 percentage points.
+
+Open the gallery at 19px and choose **Hide values and mix plots**. Each row shows a single density with the same architectural variant across four different values. Compare the rows before opening **Reveal street values**. The order is fixed for repeatable reviews. [Phone street test](screens/streets.png).
+
+## Building condition (deferred)
+
+Keep condition independent of density, location value and architectural variant. Future work requires a real vacancy signal and a record of how long vacancy has lasted. A fall in land value or a single missed month of power must never imply abandonment.
+
+| Proposed condition | Evidence required | Potential treatment |
+|---|---|---|
+| Occupied | Active residents | Clean base sprite at any land value |
+| Partially vacant | Sustained partial occupancy | Fewer balcony furnishings and less active windows |
+| Abandoned | Prolonged complete vacancy | Smashed panes, boarding, weeds or an empty pool |
+| Derelict | Further sustained disuse | Roof damage and heavier overgrowth |
+
+Keep the last occupied structure visible during any future vacancy period. Define recovery, clearance, redevelopment, transition delays and save migration with the simulation before introducing artwork. Use independently composited, seeded damage layers registered to window, roof and garden locations. Keep warning flags and previews above them. Verify that a low-value occupied terrace stays intact and a vacant luxury tower retains its original identity through save and reload. No condition states, damage graphics or abandonment behaviour ship here.

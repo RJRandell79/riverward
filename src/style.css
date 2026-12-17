@@ -808,3 +808,21 @@ body.gallery {
   margin: 0 auto 6px;
   touch-action: auto;
 }
+.study .blind,
+.study summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  color: #99e4bf;
+}
+.study summary {
+  display: list-item;
+  padding: 12px 0;
+}
+.study .blind input {
+  width: 20px;
+  height: 20px;
+  accent-color: #99e4bf;
+}

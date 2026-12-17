@@ -29,3 +29,18 @@ Suggested PR #5 covers commercial architecture, shopfronts, offices and roofs us
 
 - Define signed RCI demand and its relationship to out-migration, business closures and falling development levels. Decide how long vacant buildings remain, whether to show dilapidation or a return to an empty zone, and what triggers redevelopment. The current UI accepts signed scores, while the model still emits 0–100.
 - Plan the distinct costs, effects and siting rules for police and fire stations, docks, airports, parks and nuclear power plants before adding tools. See UI-DESIGN.md for the proposed grouping.
+
+## Future residential services and condition
+
+The [condition proposal](ART-DIRECTION.md#building-condition-deferred) depends on actual occupancy and vacancy duration. Schedule abandonment rules and deterioration sprites together in a later PR.
+
+### Hospital (deferred design decision)
+
+Create one dedicated hospital graphic associated with residential demand. It should be recognisable across the city and selected independently of residential density, land value and house variants. Give it its own service identity so residential promotion or a change in local value cannot replace it. Consider a 3 × 3 footprint with an ambulance entrance and a prominent H. Size, operating cost and capacity remain open.
+
+Evaluate two ways to meet demand.
+
+1. Provide one hospital per agreed population increment. At each threshold, compare required capacity with existing and pending hospitals. Rank vacant, buildable, powered sites with road access by the unserved residents reachable nearby. Use stable tie-breaking and report unmet need if no suitable site exists. Protect occupied housing and player infrastructure.
+2. Unlock a healthcare option in the residential tools when population warrants it. Show unmet need and prospective coverage, then let the player place and confirm a hospital through precision construction.
+
+Compare automatic provision with player choice on growing and shrinking towns, disconnected districts and constrained sites. Decide the population increment, first unlock, demand buffer and treatment of surplus capacity after testing. Avoid duplicate demand after a reload or automatic demolition when population briefly dips. No hospital art, thresholds, service rules or UI are included in PR #4.
