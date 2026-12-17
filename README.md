@@ -8,7 +8,7 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 2. Drag a road. Place housing and industry against the same road with their edges touching it. Keep homes away from smoke when space permits.
 3. Drag a power line from beside the station to the edge of each block. A line can cross a road. A developed block also carries power.
 4. Confirm each preview. Press Play and wait four months for the first buildings. Add shops once people move in.
-5. Check the chart for demand, electricity and finances. Aim for a positive annual balance. Taxes settle at the end of December.
+5. Tap Treasury or Demand for demand, electricity and finances. Aim for a positive annual balance. Taxes settle at the end of December.
 
 ## Controls and storage
 
@@ -18,7 +18,7 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 - Red flags indicate missing access or power. Tap for details. Layers show power, land value, pollution and traffic.
 - Menu includes three manual slots labelled by city and date. Autosave runs after builds, tax changes, every six months and on hiding the page where supported. Cities reopen paused. IndexedDB falls back to localStorage if the database cannot open. Quotas, private browsing and eviction can prevent persistence. Export JSON before clearing data, changing browsers or switching hosts.
 
-**Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Cities and saves. The setting stays on this device.
+**Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
 
 ## Development
 
@@ -28,8 +28,18 @@ The browser-independent model lives in src/core. Grid and world define the map, 
 
 ## GitHub Pages
 
-Choose **Settings → Pages → Build and deployment → GitHub Actions**. Allow `feature/*` and `fix/*` in the github-pages environment. Pushes to these branches run checks and publish `dist` to one shared preview URL. Check the version and seven-character commit ID in Cities and saves before testing. Local builds show `local`.
+Choose **Settings → Pages → Build and deployment → GitHub Actions**. Allow `feature/*` and `fix/*` in the github-pages environment. Pushes to these branches run checks and publish `dist` to one shared preview URL. Check the version and seven-character commit ID in Menu → About Riverward before testing. Local builds show `local`.
 
 Keep `main` protected with a required PR and the `verify` check. Merge only after explicit mobile acceptance. Merges into `main` do not publish automatically. Manual dispatch still requires an allowed branch.
 
 Expected address after deployment is [Riverward on Pages](https://rjrandell79.github.io/riverward/). Vite generates relative asset URLs. The production service worker caches the app after a successful online load on HTTPS or localhost. Close old tabs to activate a new build.
+
+## Phase 2.1 controls
+
+Tap **Treasury** for tax and accounts or **Demand** for the three scores. The date shows when construction suspends the clock. Select a tool, preview on the map and check the remaining balance before buying. The path price counts only changed tiles. Press Escape or Cancel to leave construction. Tap a tile in Inspect for a live report. The layer button opens the map list and the adjacent × returns to normal.
+
+| Previous | Dashboard | Inspection | Purchase |
+| --- | --- | --- | --- |
+| ![Previous dashboard](docs/screens/before.webp) | ![Dashboard](docs/screens/after.webp) | ![Inspecting shops](docs/screens/sheet.webp) | ![Five road tiles](docs/screens/purchase.webp) |
+
+See [UI conventions](docs/UI-DESIGN.md). Optional browser regression checks require Python Playwright with Chromium. Run `npm run build`, start `npm run preview` and run `python scripts/ui-smoke.py http://127.0.0.1:4173/` from another terminal against the local preview. Set CHROMIUM for a custom executable. The test uses an isolated browser context.
