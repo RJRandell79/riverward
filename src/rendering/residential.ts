@@ -1,13 +1,5 @@
 import { key, sprite } from "./atlas";
 import { rules } from "../core/config";
-export const thresholds = [40, 55, 69];
-export function bandFor(value: number, previous?: number) {
-  let b = previous ?? 0;
-  const margin = previous === undefined ? 0 : 2;
-  while (b < 3 && value >= thresholds[b] + margin) b++;
-  while (b > 0 && value < thresholds[b - 1] - margin) b--;
-  return b;
-}
 export const occupied = (population: number) =>
   Math.min(8, Math.max(0, Math.ceil((population * 8) / rules.residents)));
 function hash(seed: string, id: number) {
@@ -45,7 +37,9 @@ export function paint(
   X: (x: number) => number,
   Y: (y: number) => number,
 ) {
-  g.imageSmoothingEnabled = false;
+  // Filter when reducing heavily, keep the original pixel edges near native size.
+  g.imageSmoothingEnabled = X(1) - X(0) < 48;
+  if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "medium";
   if (plots.length === 1) return sprite(g, plots[0], x, y, X, Y);
   for (let i = 0; i < 9; i++) {
     const u = x + (i % 3) - 1,

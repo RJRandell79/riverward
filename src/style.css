@@ -755,3 +755,56 @@ input[type="file"] {
     gap: 0;
   }
 }
+body.gallery {
+  display: block;
+  overflow: auto;
+  height: auto;
+  min-height: 100dvh;
+  background: #0d2030;
+  color: #fff3d3;
+  padding: 16px var(--safe);
+}
+.study {
+  margin: auto;
+  max-width: 1080px;
+  padding: 12px;
+}
+.study a,
+.study h2 {
+  color: #99e4bf;
+}
+.study h1 {
+  font-size: 24px;
+  margin: 16px 0 4px;
+}
+.study p {
+  font-size: 14px;
+  color: #c5d3df;
+}
+.study select {
+  font: inherit;
+  padding: 10px;
+  border-radius: 8px;
+}
+.study h2 {
+  font-size: 16px;
+  margin: 24px 0 10px;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.examples figure {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+}
+.examples canvas {
+  display: block;
+  position: static;
+  image-rendering: pixelated;
+  margin: 0 auto 6px;
+  touch-action: auto;
+}

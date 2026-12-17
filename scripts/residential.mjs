@@ -233,6 +233,12 @@ function tower(x, y, w, b, f) {
   shade(x, y, w, f * 10 + 48, 14);
   front(x, y + 46, w, f, b);
   deck(x, y, w, 47, b);
+  if (b === 3) {
+    rect(x + 6, y + 6, w - 12, 34, "62945a");
+    rect(x + 9, y + 30, w - 18, 10, cream);
+    rect(x + 11, y + 31, w - 22, 7, "48b9c0");
+    rect(x + 12, y + 32, w - 25, 1, "84ebdf");
+  }
   if (b >= 2)
     for (let j of [10, w - 11])
       for (let k of [11, 32]) bush(x + j, y + k, 5, b === 3);
@@ -273,6 +279,10 @@ function block(b, v, dense) {
         deck(x, y, w, 30, b);
         vent(x + 10, y + 9);
         vent(x + w - 29, y + 9);
+        if (b === 3) {
+          rect(x + 32, y + 6, w - 64, 18, "71954b");
+          for (let i = 39; i < w - 32; i += 16) bush(x + i, y + 13, 6, true);
+        }
       }
     };
     rect(32, 70, 127, 14, pave);

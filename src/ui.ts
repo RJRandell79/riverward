@@ -31,6 +31,7 @@ const paths: Record<Mode | Layer, string> = {
   Electricity: "M14 2 4 14h7l-1 8 10-12h-7Z",
   "Land value": "M3 20h18M5 16v-3m6 3v-6m6 6V8 M3 9l6-5 5 1 6-3",
   Pollution: "M5 17a4 4 0 0 1 0-8 6 6 0 0 1 12-1 5 5 0 0 1 1 10 M8 15h7m-9 5h7",
+  Zoning: "M3 3h18v18H3z M3 12h18M12 3v18",
   Traffic: "M3 17V9l3-5h12l3 5v8Z M3 9h18 M6 17v3m12-3v3 M6 13h2m8 0h2",
 };
 export const icon = (key: keyof typeof paths) => svg(paths[key]);
@@ -72,8 +73,11 @@ export const options: Layer[] = [
   "Land value",
   "Pollution",
   "Traffic",
+  "Zoning",
 ];
 export function legend(layer: Layer) {
+  if (layer === "Zoning")
+    return '<i style="background:#63ce83"></i>R <i style="background:#66bafa"></i>C <i style="background:#ffca58"></i>I';
   if (layer === "Map") return "";
   if (layer === "Electricity")
     return '<i class="on"></i>Powered <i class="off"></i>Off <i class="empty"></i>Empty';

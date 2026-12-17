@@ -1,3 +1,4 @@
+import { bandFor } from "./appearance";
 import { index, N, point } from "./grid";
 import { networks } from "./networks";
 import { wire } from "./commands";
@@ -152,7 +153,11 @@ export function tick(c: City, s = analyse(c)) {
       level += dir;
       progress = 0;
     }
-    lots[id] = { level, progress, kind };
+    const appearance =
+      kind === "Homes"
+        ? { appearance: bandFor(s.value[id], lots[id].appearance) }
+        : {};
+    lots[id] = { level, progress, kind, ...appearance };
   }
   const month = c.month + 1;
   return { ...c, lots, month, cash: c.cash + (month % 12 === 0 ? s.net : 0) };
