@@ -43,9 +43,9 @@ The shared Sprite record now accepts environment, layer and transitionMask metad
 
 src/rendering/connectivity.ts provides pure cardinal masks (N=1, E=2, S=4, W=8), diagonal masks (NE=1, SE=2, SW=4, NW=8), shoreline classification relative to the centre tile, and independent road and wire visual masks. Out-of-map neighbours do not contribute. Electrical relay through buildings is not a visual cable connection. terrainVariant hashes seed, tile, category and mask independently of simulation RNG.
 
-The perpendicular crossing predicate recognises road/wire pairs 5/10 and 10/5. It is diagnostic only: the existing construction and network rules are unchanged. A later explicitly scoped construction amendment must validate proposed changes and neighbouring crossings, preserve legacy saves, and cover demolition and undo.
+The perpendicular crossing predicate recognises road/wire pairs 5/10 and 10/5. The construction preview validates the proposed drag and neighbouring crossings, preserves legacy saves, and allows demolition and undo. The historical built-in Alderwick fixture retains its original layout. See SIMULATION.md.
 
-public/terrain.html is an isolated static diagnostic gallery with 19/26/64/80 CSS pixel scales, grid and mask labels. Its diagrams are placeholders, not approved sprites. It does not run the simulation or access persistence. Production atlases, shared gallery sprite drawing, complete asset coverage validation, connectivity caches and renderer integration remain outstanding. Tests have been added; passing status must be verified independently.
+public/terrain.html forwards to an isolated diagnostic and shared-atlas gallery with 19/26/64/80 CSS pixel scales, grid and mask labels. Its diagrams are placeholders, not approved sprites. It does not run the simulation or access persistence. Production atlases, complete asset coverage validation and new artwork integration remain outstanding. Tests have been added; passing status must be verified independently.
 
 Before integrating each collection obtain explicit approval of its exact PNG. Extend offline and portable builds when external atlases are registered. Retain procedural fallbacks and all existing building assets.
 
