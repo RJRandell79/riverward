@@ -27,4 +27,6 @@ Construction prices and primary balancing parameters are in src/core/config.ts. 
 
 ## Appearance in v0.1.4
 
-Version 2 snapshots add an optional integer appearance (0–3) to Homes for monthly land-value hysteresis. Version 1 imports discard any such field and derive the initial finish from the centre tile. This cosmetic field does not affect population, jobs, demand, tax, pollution, network allocation or growth. Older clients cannot open v2 exports. Keep a v1 export before switching back to an earlier build. See [sprite system](SPRITE-SYSTEM.md).
+Version 2 snapshots add an optional integer appearance (0–3) to Homes and Shops for monthly land-value hysteresis. Version 1 imports discard any such field and derive the initial finish from the centre tile. This cosmetic field does not affect population, jobs, demand, tax, pollution, network allocation or growth. Older clients cannot open v2 exports. Keep a v1 export before switching back to an earlier build. See [sprite system](SPRITE-SYSTEM.md).
+
+Older v2 saves without commercial finishes initialise them from current land value. Earlier residential-only builds reject commercial appearance fields. Export a backup before switching builds if rollback is needed.

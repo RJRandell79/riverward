@@ -1,14 +1,7 @@
-import { key, sprite } from "./atlas";
+import { key, sprite, plotHash } from "./atlas";
 import { rules } from "../core/config";
 export const occupied = (population: number) =>
   Math.min(8, Math.max(0, Math.ceil((population * 8) / rules.residents)));
-function hash(seed: string, id: number) {
-  let n = id;
-  for (let i = 0; i < seed.length; i++)
-    n = Math.imul(n ^ seed.charCodeAt(i), 16777619);
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-  return (n ^ (n >>> 16)) >>> 0;
-}
 const ring = [0, 1, 2, 5, 8, 7, 6, 3];
 export function layout(
   seed: string,
@@ -18,7 +11,7 @@ export function layout(
   population = stage * rules.residents,
   variant?: number,
 ) {
-  const h = hash(seed, id);
+  const h = plotHash(seed, id);
   if (stage > 1) return [key(stage, band, variant ?? h & 1)];
   const plots = Array<string>(9).fill("plot");
   plots[4] = "marker";
@@ -37,9 +30,6 @@ export function paint(
   X: (x: number) => number,
   Y: (y: number) => number,
 ) {
-  // Filter when reducing heavily, keep the original pixel edges near native size.
-  g.imageSmoothingEnabled = X(1) - X(0) < 48;
-  if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "medium";
   if (plots.length === 1) return sprite(g, plots[0], x, y, X, Y);
   for (let i = 0; i < 9; i++) {
     const u = x + (i % 3) - 1,

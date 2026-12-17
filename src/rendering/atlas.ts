@@ -1,3 +1,4 @@
+import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
 export const TILE = 64;
 export interface Sprite {
@@ -18,9 +19,29 @@ export interface Sprite {
   frames?: string[];
   attachments?: Record<string, [number, number]>;
 }
-export const atlases = { residential: { url, width: 768, height: 896 } };
+export const atlases = {
+  commercial: { url: commercialUrl, width: 768, height: 1152 },
+  residential: { url, width: 768, height: 896 },
+};
 export const key = (stage: number, band: number, v: number) =>
   `home-${stage}-${band}-${v}`;
+export function plotHash(seed: string, id: number) {
+  let n = id;
+  for (let i = 0; i < seed.length; i++)
+    n = Math.imul(n ^ seed.charCodeAt(i), 16777619);
+  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+  return (n ^ (n >>> 16)) >>> 0;
+}
+export const commercialKey = (stage: number, band: number, variant: number) =>
+  `commercial-${stage}-${band}-${variant}`;
+export function commercialId(
+  seed: string,
+  id: number,
+  stage: number,
+  band: number,
+) {
+  return commercialKey(stage, band, plotHash(seed, id) & 1);
+}
 export const bands = ["Low", "Moderate", "High", "Very high"];
 export const manifest: Sprite[] = [];
 function add(
@@ -30,12 +51,13 @@ function add(
   stage = 0,
   band = 0,
   variant = 0,
+  atlas: keyof typeof atlases = "residential",
 ) {
-  const n = stage > 1 ? 3 : 1;
+  const n = atlas === "commercial" || stage > 1 ? 3 : 1;
   manifest.push({
     id,
-    category: "Homes",
-    atlas: "residential",
+    category: atlas === "commercial" ? "Shops" : "Homes",
+    atlas,
     x,
     y,
     width: n * TILE,
@@ -51,6 +73,19 @@ function add(
 add("plot", 512, 0);
 add("marker", 576, 0);
 for (let band = 0; band < 4; band++) {
+  for (let row = 0; row < 6; row++) {
+    const stage = 1 + (row >> 1),
+      variant = row % 2;
+    add(
+      commercialKey(stage, band, variant),
+      band * 192,
+      row * 192,
+      stage,
+      band,
+      variant,
+      "commercial",
+    );
+  }
   for (let v = 0; v < 4; v++)
     add(
       key(1, band, v),
@@ -94,9 +129,10 @@ export function validate(entries: Sprite[]) {
 validate(manifest);
 const sprites = new Map(manifest.map((s) => [s.id, s]));
 const images = new Map<string, HTMLImageElement>();
-export async function preload() {
+export async function preload(only?: keyof typeof atlases) {
   await Promise.all(
     Object.entries(atlases).map(async ([id, a]) => {
+      if (only && id !== only) return;
       const image = new Image();
       image.src = a.url;
       try {
@@ -109,7 +145,7 @@ export async function preload() {
       }
     }),
   );
-  return images.size === Object.keys(atlases).length;
+  return only ? images.has(only) : images.size === Object.keys(atlases).length;
 }
 export function sprite(
   g: CanvasRenderingContext2D,
@@ -122,6 +158,9 @@ export function sprite(
   const s = sprites.get(id),
     image = s && images.get(s.atlas);
   if (!s || !image) return false;
+  // Filter when reducing heavily, keep the original pixel edges near native size.
+  g.imageSmoothingEnabled = X(1) - X(0) < 48;
+  if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "medium";
   const u = x - s.anchor[0],
     v = y - s.anchor[1];
   g.drawImage(

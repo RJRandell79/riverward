@@ -1,6 +1,9 @@
 import { expect, it, vi } from "vitest";
 import {
   manifest,
+  atlases,
+  commercialId,
+  commercialKey,
   key,
   validate,
   preload,
@@ -16,7 +19,7 @@ import { Camera } from "../src/camera";
 import { city } from "../src/core/world";
 it("covers every band and variant with correctly anchored cells", () => {
   validate(manifest);
-  expect(manifest.length).toBe(34);
+  expect(manifest.filter((m) => m.category === "Homes")).toHaveLength(34);
   for (let b = 0; b < 4; b++)
     for (let s = 1; s <= 3; s++)
       for (let v = 0; v < (s === 1 ? 4 : 2); v++) {
@@ -115,11 +118,14 @@ it("paints the whole 3×3 when only one corner is visible, with zoning below war
     class {
       naturalWidth = 768;
       naturalHeight = 896;
+      set src(url: string) {
+        this.naturalHeight = url === atlases.commercial.url ? 1152 : 896;
+      }
       async decode() {}
     },
   );
   try {
-    await preload();
+    expect(await preload()).toBe(true);
     const c = city(),
       cam = new Camera();
     c.lots[65] = { kind: "Homes", level: 3, progress: 0 };
@@ -136,7 +142,89 @@ it("paints the whole 3×3 when only one corner is visible, with zoning below war
       192, 192, -480, -480, 720, 720,
     ]);
     expect(g.fillRect.mock.calls.at(-4)).toEqual([0, 0, 240, 240]);
+    c.lots[65].kind = "Shops";
+    for (const stage of [1, 2, 3, 2, 1])
+      for (let band = 0; band < 4; band++) {
+        c.lots[65].level = stage;
+        c.lots[65].appearance = band;
+        g.drawImage.mockClear();
+        render(canvas, cam, c, Array(4096).fill("Grass"), analyse(c), "Zoning");
+        expect(g.drawImage).toHaveBeenCalledTimes(1);
+        const [image, sx, sy, ...dims] = g.drawImage.mock.calls[0];
+        expect(image.naturalHeight).toBe(1152);
+        expect(sx).toBe(band * 192);
+        expect(Math.floor(sy / 384)).toBe(stage - 1);
+        expect(dims).toEqual([192, 192, -480, -480, 720, 720]);
+      }
+    c.lots[65].level = 0;
+    const fillText = vi.fn();
+    Object.assign(g, { fillText });
+    g.drawImage.mockClear();
+    render(canvas, cam, c, Array(4096).fill("Grass"), analyse(c), "Map");
+    expect(g.drawImage).not.toHaveBeenCalled();
+    expect(fillText.mock.calls[0][0]).toBe("C");
   } finally {
     vi.unstubAllGlobals();
+  }
+});
+it("maps the 24 approved commercial cells and preserves each plot's variant", () => {
+  expect(manifest.filter((m) => m.category === "Shops")).toHaveLength(24);
+  const variants = new Set();
+  for (let id = 0; id < 64; id++) {
+    const variant = Number(commercialId("Alder", id, 1, 0).slice(-1));
+    variants.add(variant);
+    for (let stage = 1; stage <= 3; stage++)
+      for (let band = 0; band < 4; band++) {
+        const name = commercialId("Alder", id, stage, band);
+        expect(name).toBe(commercialKey(stage, band, variant));
+        expect(manifest.find((m) => m.id === name)).toMatchObject({
+          category: "Shops",
+          atlas: "commercial",
+          x: band * 192,
+          y: ((stage - 1) * 2 + variant) * 192,
+          width: 192,
+          height: 192,
+          anchor: [1, 1],
+          stage,
+          band,
+          variant,
+        });
+      }
+  }
+  expect(variants).toEqual(new Set([0, 1]));
+});
+it("loads older commercial lots, retains finishes through monthly changes and rejects invalid bands", () => {
+  const c = starter(),
+    id = 28 * 64 + 35;
+  delete c.lots[id].appearance;
+  const old = decode(encode(c));
+  expect(old.lots[id].appearance).toBeUndefined();
+  const stats = analyse(old);
+  const next = tick(old, stats);
+  expect(next.lots[id].appearance).toBe(bandFor(stats.value[id]));
+  next.lots[id].appearance = 2;
+  const saved = decode(encode(next));
+  const s = analyse(saved);
+  s.value[id] = 69;
+  expect(tick(saved, s).lots[id].appearance).toBe(2);
+  s.value[id] = 71;
+  expect(tick(saved, s).lots[id].appearance).toBe(3);
+  saved.lots[id].appearance = -1;
+  expect(() => decode(encode(saved))).toThrow();
+});
+it("leaves employment, tax and commercial promotion independent of land-value artwork", () => {
+  let a = starter(),
+    b = starter();
+  for (let i = 0; i < 16; i++) {
+    for (const [id, lot] of Object.entries(a.lots))
+      if (lot.kind === "Shops") {
+        lot.appearance = 0;
+        b.lots[+id].appearance = 3;
+      }
+    if (i === 4) a.tax = b.tax = 20;
+    a = tick(a);
+    b = tick(b);
+    expect(analyse(a)).toEqual(analyse(b));
+    expect(a.cash).toBe(b.cash);
   }
 });

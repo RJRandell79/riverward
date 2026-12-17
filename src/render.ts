@@ -1,3 +1,4 @@
+import { commercialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
 import { bandFor } from "./core/appearance";
 import { point, index, N, near } from "./core/grid";
@@ -212,6 +213,19 @@ export function render(
       paint(
         g,
         layout(c.seed, i, l, c.lots[i].appearance ?? bandFor(s.value[i])),
+        p.x,
+        p.y,
+        X,
+        Y,
+      )
+    )
+      continue;
+    if (
+      k === "Shops" &&
+      l > 0 &&
+      sprite(
+        g,
+        commercialId(c.seed, i, l, c.lots[i].appearance ?? bandFor(s.value[i])),
         p.x,
         p.y,
         X,

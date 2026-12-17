@@ -27,7 +27,8 @@ export function decode(raw: string): City {
     if (version === 1) delete l.appearance;
     if (
       (l.appearance !== undefined &&
-        (l.kind !== "Homes" || !range(l.appearance, 0, 3))) ||
+        ((l.kind !== "Homes" && l.kind !== "Shops") ||
+          !range(l.appearance, 0, 3))) ||
       String(+key) !== key ||
       !range(+key, 0, 4095) ||
       ![

@@ -2,7 +2,7 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Riverward · Commercial review</title>
+  <title>Riverward · Commercial gallery</title>
   <style>
     * {
       box-sizing: border-box;
@@ -86,12 +86,13 @@
   </style>
   <main>
     <nav>
-      <a href="./?sprites">← Residential gallery</a><small>ART REVIEW</small>
+      <a href="./?sprites">← Residential gallery</a
+      ><small>SPRITE GALLERY</small>
     </nav>
     <h1>Commercial districts</h1>
     <p>
-      24 proposals for the same 3 × 3 plot. Each row shows one design across
-      four land values. These buildings appear only in this preview.
+      Each row shows one commercial design across four land values. All 24
+      buildings occupy a 3 × 3 plot in Riverward.
     </p>
     <label
       >Tile scale
@@ -180,7 +181,8 @@
       else img.onerror();
     };
     img.onerror = () => {
-      sheet.textContent = "Could not load the review sheet. Reload to retry.";
+      sheet.textContent =
+        "Could not load the commercial sheet. Reload to retry.";
     };
     img.src = "./commercial.png";
   </script>

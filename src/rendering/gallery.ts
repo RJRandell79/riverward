@@ -6,7 +6,7 @@ export async function gallery() {
   document.body.className = "gallery";
   document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a>
  <h1>Residential gallery</h1>
- ${location.protocol === "file:" ? "" : '<a href="./commercial.html">Review commercial sprites →</a>'}<p>Isolated plots · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
+ ${location.protocol === "file:" ? "" : '<a href="./commercial.html">Commercial gallery →</a>'}<p>Isolated plots · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
  <label>Tile scale <select><option value="19">Phone · 19px</option><option value="26">26px</option><option value="64">Native · 64px</option><option value="80">Build · 80px</option></select></label>
  <label class="blind"><input type="checkbox"> Hide values and mix plots</label>
  <p role="status">Loading artwork…</p><div id="samples"></div></div>`;
@@ -14,7 +14,7 @@ export async function gallery() {
     blind = document.querySelector<HTMLInputElement>(".blind input")!,
     samples = document.querySelector("#samples")!,
     status = document.querySelector("[role=status]")!;
-  if (!(await preload())) {
+  if (!(await preload("residential"))) {
     status.textContent = "Atlas unavailable. Reload to retry.";
     return;
   }
@@ -146,7 +146,9 @@ export async function gallery() {
     }
     for (const [b, band] of bands.entries()) {
       const example = group(band + " · all variants");
-      for (const s of manifest.filter((s) => s.stage && s.band === b)) {
+      for (const s of manifest.filter(
+        (s) => s.category === "Homes" && s.stage && s.band === b,
+      )) {
         const g = example(
           ["", "House", "Block", "Tower"][s.stage] + " " + (s.variant + 1),
           s.columns,

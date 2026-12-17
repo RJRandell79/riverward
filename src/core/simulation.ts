@@ -154,7 +154,7 @@ export function tick(c: City, s = analyse(c)) {
       progress = 0;
     }
     const appearance =
-      kind === "Homes"
+      kind === "Homes" || kind === "Shops"
         ? { appearance: bandFor(s.value[id], lots[id].appearance) }
         : {};
     lots[id] = { level, progress, kind, ...appearance };

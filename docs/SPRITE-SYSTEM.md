@@ -2,11 +2,11 @@
 
 ## Drawing
 
-src/rendering/atlas.ts builds a typed manifest of 34 records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. Decoded RGBA takes 2.625 MiB.
+src/rendering/atlas.ts builds a typed manifest of 58 records across two atlases. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB.
 
 Register each atlas URL and expected size in atlases. Add records with unique IDs, atlas name, source x/y and dimensions in pixels, footprint columns/rows and a zero-based anchor in tiles. The renderer subtracts the anchor from the supplied map cell, then rounds both destination edges with the camera transforms. A house anchors at (0,0), a tower at (1,1). Repeated sprite calls composite transparent layers. Optional frames reference sprite IDs, connectivity can identify a neighbour mask and attachments can name source-pixel coordinates. Playback and terrain rules are future work.
 
-Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines the PNG in the hashed JS bundle for both the offline worker and portable HTML. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
+Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines both PNGs in the hashed JS bundle for both the offline worker and portable HTML. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
 
 The renderer traverses visible terrain, roads and wires. It deduplicates the owners of visible tiles, including clipped lots, before drawing zoning and buildings. Heat maps or zoning then precede warning flags, the construction grid and finally previews or focus. The zoning layer follows ownership across all nine cells. Below 48 device pixels per tile filtering reduces aliasing. Near native size and above, use nearest neighbour. Existing animation-frame scheduling coalesces redraws.
 
@@ -17,6 +17,12 @@ The layout hashes the city seed and anchor index. Stable bit slices select plot 
 Level zero shows plots and R. At level one, draw ceil(8 × population / 40), clamped to 0–8. The simulation awards the entire 40 at promotion. Progress measures months of pressure and cannot indicate occupancy. Consequently live play shows all eight together and removes them together on a downgrade to zero. Only fixtures use partial populations. At levels two and three draw one whole-zone image. Demotion restores the prior layout.
 
 The centre tile determines the finish. Starter home values at month 13 were 20, 53, 57, 65 and 74 (twice). The formula caps value at 80. Initial bands are 0–39, 40–54, 55–68 and 69–80. src/core/appearance.ts controls these boundaries. Each month uses the pre-tick field, moving up at boundary + 2 and down below boundary − 2, allowing a jump across several bands. Until the first sample, derive a band from the current field. The inspector reports the exact tapped tile. It can differ from the centre. See SIMULATION.md for persistence.
+
+## Commercial development
+
+An empty commercial zone retains its blue C. Levels 1, 2 and 3 each draw one full 3 × 3 anchored sprite. The commercial PNG has four columns for the same land-value bands and six rows pairing the two designs at each level. Choose column by the same centre-tile sampling and monthly hysteresis as housing. The low bit of the stable plot hash selects A or B through growth, decline and changes in finish. The source row is twice the zero-based development index plus that bit. If decoding fails, use the existing procedural commercial drawing.
+
+The online gallery reads public/commercial.png directly. The inline build setting ensures the identical source is included in the offline map and standalone game without a second network request.
 
 ## Review and profiling
 

@@ -23,7 +23,7 @@ UI implementation and automated checks complete on the feature branch. Physical 
 
 Residential sprites, zoning and the isolated gallery are ready for phone review. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
 
-Suggested PR #5 covers commercial architecture, shopfronts, offices and roofs using the same projection. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
+Commercial buildings joined PR #4 after gallery approval. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
 
 ## Later simulation work
 
@@ -49,6 +49,6 @@ Compare automatic provision with player choice on growing and shrinking towns, d
 
 The four house designs and two intermediate and dense designs per land-value band are accepted. Retain the 32 developed residential sprites. Reassess repetition on a large city with adjacent same-value blocks once residential, commercial and industrial artwork can be viewed together. If repetition is visible, trial an enclosed courtyard block and a slender tower with low wings as third variants across all four bands. This would add eight sprites, bringing the total to 40. Preserve existing assignments when expanding the variant pool. The separate hospital option above remains independent of this count and of density and land value.
 
-### Commercial art review before integration
+### Commercial integration
 
-[Open the standalone commercial sheet](https://rjrandell79.github.io/riverward/commercial.html). Review two designs per stage per land-value band at phone scale. Seek approval before introducing commercial sprite selection, live rendering or any commercial simulation changes. Check that the stepped tower and twin towers are distinguishable from offices, and that the helipad reads as a rooftop feature. The commercial H should be visually distinct from future healthcare signage. These proposals are outside the game atlas and save format.
+Both commercial designs per stage and land-value band are live. [Compare the 24 sprites](https://rjrandell79.github.io/riverward/commercial.html). The commercial H marks a rooftop landing circle. Future healthcare signage should be clearly distinguishable. Review industrial sprites in isolation before connecting them to live zones.
