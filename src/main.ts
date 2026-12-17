@@ -7,7 +7,18 @@ import { index } from "./core/grid";
 import { analyse, tick } from "./core/simulation";
 import { encode, decode } from "./core/save";
 import { starter } from "./core/starter";
-import { icon, render, type Mode, type Layer } from "./render";
+import {
+  zones,
+  zoneNames,
+  demandBar,
+  icon,
+  svg,
+  inspect,
+  legend,
+  options,
+  money,
+} from "./ui";
+import { render, type Mode, type Layer } from "./render";
 import { slot } from "./storage";
 const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
 const canvas = document.querySelector("canvas")!,
@@ -31,14 +42,8 @@ function updateZoom() {
 }
 canvas.addEventListener("pointerdown", () => buildZoom.stop());
 canvas.addEventListener("wheel", () => buildZoom.stop());
-const svg = (path: string) =>
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
 const layers = svg("M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17");
-const chart = svg("M4 19V11H7V19Z M11 19V4H14V19Z M18 19V8H21V19Z");
 const undoIcon = svg("M4 10H15A6 6 0 0 1 15 22H11 M10 4L4 10L10 16");
-const people = svg(
-  "M5 21V18Q5 13 12 13T19 18V21 M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7",
-);
 const btn = (id: string, label: string, content = label) =>
   '<button id="' +
   id +
@@ -49,31 +54,31 @@ const btn = (id: string, label: string, content = label) =>
   '">' +
   content +
   "</button>";
-$("header").innerHTML =
-  "<section>" +
-  btn("menu", "Cities and saves", svg("M3 5H21M3 12H21M3 19H21")) +
-  '<strong id="name"></strong><span id="date"></span>' +
-  btn("pause", "Play", "▶") +
-  btn("speed", "Simulation speed", "1×") +
-  '</section><section id="stats"><span>' +
-  people +
-  '<b id="pop"></b></span><span><em>£</em><b id="cash"></b></span><small id="net"></small>' +
-  btn("info", "City budget", chart) +
-  "</section>";
+$("header").innerHTML = `
+<section id="top">
+${btn("menu", "City menu", svg("M3 5H21M3 12H21M3 19H21"))}
+<strong id="name"></strong>
+<div id="clock"><b id="date"></b><small id="state"></small></div>
+${btn("pause", "Play", "")}${btn("speed", "Simulation speed", "1×")}
+</section>
+<section id="stats">
+<button id="info" title="City budget"><span><small>Treasury</small><b id="cash"></b><small id="net"></small></span>
+<span><small>Population</small><b id="pop"></b></span></button>
+<button id="rci" title="Zone demand"><small>Demand</small><span id="bars" aria-hidden="true"></span></button>
+</section>`;
 $("main").insertAdjacentHTML(
   "beforeend",
-  "<aside>" +
-    btn("layers", "Map layers", layers + '<span id="layer"></span>') +
-    '</aside><div id="zoom">' +
-    btn("plus", "Zoom in", "+") +
-    btn("minus", "Zoom out", "−") +
-    '</div><div id="notice" role="status"></div>',
+  `
+<aside>${btn("layers", "Map layers", layers + '<span id="layer"></span>')}${btn("normal", "Return to normal map", svg("M6 6l12 12M18 6 6 18"))}</aside>
+<div id="legend"></div>
+<div id="zoom">${btn("plus", "Zoom in", "+")}${btn("minus", "Zoom out", "−")}</div>
+<div id="notice" role="status"></div>`,
 );
-$("footer").innerHTML =
-  '<div id="plan"><div id="text"></div>' +
-  btn("cancel", "Cancel", "✕") +
-  btn("confirm", "Confirm") +
-  '</div><div id="tools"></div>';
+$("footer").innerHTML = `
+<div id="plan" role="region" aria-label="Selection" hidden>
+<div id="text" role="status" aria-atomic="true"></div>
+${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
+</div><div id="tools" role="group" aria-label="City tools"></div>`;
 const modes: Mode[] = [
   "Inspect",
   "Homes",
@@ -86,9 +91,7 @@ const modes: Mode[] = [
 ];
 const labels = [
   "Inspect",
-  "Housing",
-  "Shops",
-  "Industry",
+  ...zones.map((k) => zoneNames[k]),
   "Road",
   "Power line",
   "Coal plant",
@@ -98,7 +101,7 @@ for (const [j, m] of modes.entries()) {
   const b = document.createElement("button");
   b.id = m;
   b.textContent = labels[j];
-  b.prepend(icon(m));
+  b.insertAdjacentHTML("afterbegin", icon(m));
   b.onclick = () => select(m);
   $("#tools").append(b);
 }
@@ -117,7 +120,6 @@ let c = starter(),
   plan: ReturnType<typeof preview> | undefined,
   focus: number | undefined;
 const history = new ConstructionHistory();
-const money = (v: number) => "£" + v.toLocaleString("en-GB");
 const date = (v: number) =>
   "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[v % 12] +
   " " +
@@ -148,72 +150,106 @@ function resize() {
   cam.move({ x: 0, y: 0 }, { x: 0, y: 0 });
   draw();
 }
-function notice(msg: string) {
-  $("#notice").textContent = msg;
+function notice(
+  msg: string,
+  tone: "info" | "success" | "warning" | "error" = "info",
+) {
+  const el = $("#notice");
+  el.dataset.tone = tone;
+  el.textContent = msg;
   clearTimeout(timer);
-  timer = window.setTimeout(() => ($("#notice").textContent = ""), 3400);
+  timer = window.setTimeout(
+    () => (el.textContent = ""),
+    tone === "error" ? 6000 : 3400,
+  );
 }
 function bar() {
   $("#name").textContent = c.name;
+  $("#name").title = c.name;
   $("#date").textContent = date(c.month);
-  $("#pop").textContent = s.pop.toLocaleString();
-  $("#cash").textContent = c.cash.toLocaleString("en-GB");
+  $("#state").textContent =
+    mode !== "Inspect" ? "Build pause" : playing ? "Running" : "Paused";
+  $("#pop").textContent = s.pop.toLocaleString("en-GB");
+  $("#cash").textContent = money(c.cash);
+  $("#info").ariaLabel =
+    `Budget. Treasury ${money(c.cash)}, estimated annual balance ${money(s.net)}, population ${s.pop}`;
   $("#net").textContent =
-    (s.net >= 0 ? "+" : "−") + money(Math.abs(s.net)) + "/yr";
+    "Est. " + (s.net >= 0 ? "+" : "−") + money(Math.abs(s.net)) + "/yr";
   $("#net").className = s.net >= 0 ? "good" : "low";
+  const summary = zones.map((k) => zoneNames[k] + " " + s.demand[k]).join(", ");
+  if ($("#rci").ariaLabel !== "Demand. " + summary) {
+    $("#rci").ariaLabel = "Demand. " + summary;
+    $("#bars").innerHTML = zones
+      .map((k) => {
+        const letter = zoneNames[k][0];
+        return `<span class="${letter}">${demandBar(s.demand[k])}${letter}</span>`;
+      })
+      .join("");
+  }
+  const building = mode !== "Inspect";
+  const label = building ? "Paused" : playing ? "Pause" : "Play";
   $("#pause").innerHTML =
-    playing && mode === "Inspect"
-      ? svg("M8 5V19M16 5V19")
-      : svg("M7 4L19 12L7 20Z");
-  $("#pause").ariaLabel = $("#pause").title =
-    playing && mode === "Inspect" ? "Pause" : "Play";
-  $("#speed").textContent = speed + "×";
+    svg(building || playing ? "M8 5V19M16 5V19" : "M7 4L19 12L7 20Z") +
+    "<span>" +
+    label +
+    "</span>";
+  $("#pause").ariaLabel = $("#pause").title = label;
+  $("#speed").innerHTML = "<b>" + speed + "×</b><span>Speed</span>";
+  $("#speed").ariaLabel = "Simulation speed " + speed + "×";
+  $("#pause").toggleAttribute("disabled", mode !== "Inspect");
+  if (mode !== "Inspect")
+    $("#pause").ariaLabel = $("#pause").title = "Paused for construction";
   $("#layer").textContent = layer === "Map" ? "" : layer;
+  $("#layers").ariaLabel = "Map layers, current " + layer;
+  $("#normal").hidden = layer === "Map";
+  $("#legend").innerHTML = legend(layer);
   $("#undo").toggleAttribute("disabled", !history.length);
   for (const k of modes)
     $("#" + k).setAttribute("aria-pressed", String(k === mode));
-  const show = mode !== "Inspect" || focus !== undefined;
-  $("#plan").hidden = !show;
+  contextPanel();
+}
+function contextPanel() {
+  $("#plan").hidden = mode === "Inspect" && focus === undefined;
+  $("#plan").className = mode === "Inspect" ? "sheet" : "purchase";
+  $("#cancel").textContent =
+    $("#cancel").ariaLabel =
+    $("#cancel").title =
+      mode === "Inspect" ? "Close" : "Cancel";
   $("#confirm").hidden = !cmd;
-  $("#confirm").toggleAttribute("disabled", !!plan?.error);
+  $("#confirm").toggleAttribute("disabled", !plan || !!plan.error);
+  const text = $("#text");
+  text.className = plan?.error ? "low" : "";
   if (mode !== "Inspect") {
     const line = mode === "Road" || mode === "Line";
-    $("#text").textContent = plan
-      ? (plan.error ||
-          labels[modes.indexOf(mode)] + " · " + plan.tiles.length + " tiles") +
-        "  ·  " +
-        money(plan.cost)
-      : labels[modes.indexOf(mode)] +
-        " · " +
-        money(price[mode]) +
-        (line
-          ? "/tile · Drag a path"
-          : mode === "Clear"
-            ? " · Tap to remove"
-            : " · Tap centre of 3×3");
+    const label = labels[modes.indexOf(mode)];
+    const action = mode === "Clear" ? "Clear" : "Build";
+    if (plan) {
+      const n = plan.changes.size;
+      const count =
+        line && !plan.error
+          ? n + " new tile" + (n === 1 ? "" : "s")
+          : plan.tiles.length + " tile" + (plan.tiles.length === 1 ? "" : "s");
+      const status = plan.error || "Ready";
+      const details = `<strong>${label} · ${count}</strong> · ${status}<div>Cost ${money(plan.cost)}${!plan.error || plan.error === "Insufficient funds" ? " · After " + money(c.cash - plan.cost) : ""}</div>`;
+      if (details !== text.dataset.preview) {
+        text.innerHTML = details;
+        text.dataset.preview = details;
+      }
+      $("#confirm").textContent =
+        $("#confirm").ariaLabel =
+        $("#confirm").title =
+          plan.error ? "Unavailable" : action + " " + money(plan.cost);
+    } else {
+      text.innerHTML = `<strong>${label} · ${money(price[mode])}${line ? "/tile" : ""}</strong><div>${line ? "Drag a path" : mode === "Clear" ? "Tap to preview removal" : "Tap centre of 3×3"}</div>`;
+    }
   } else if (focus !== undefined) {
-    const i = focus,
-      id = s.owners.get(i),
-      l = id === undefined ? undefined : c.lots[id],
-      out = id === undefined ? undefined : s.outlook.get(id);
-    $("#text").textContent =
-      (l
-        ? l.kind +
-          (out ? " L" + l.level : "") +
-          (s.powered.has(id!) ? " ⚡" : "")
-        : map[i]) +
-      " · Value " +
-      s.value[i] +
-      " · Pollution " +
-      s.pollution[i] +
-      " · Traffic " +
-      s.traffic[i] +
-      (out ? " — " + out.reason : "");
-  }
+    text.innerHTML = inspect(c, s, map[focus], focus);
+  } else text.textContent = "";
   draw();
 }
 function clear() {
   plan = cmd = focus = undefined;
+  delete $("#text").dataset.preview;
   bar();
 }
 function select(m: Mode) {
@@ -229,7 +265,7 @@ function refresh() {
 }
 function save(key = "auto") {
   return slot(key, encode(c)).catch(() => {
-    notice("Storage unavailable. Export a backup.");
+    notice("Storage unavailable. Export a backup.", "error");
     return undefined;
   });
 }
@@ -245,23 +281,33 @@ function load(next: City) {
   centre();
 }
 function click(id: string, fn: () => void) {
-  $("#" + id).onclick = fn;
+  $("#" + id).onclick = () => {
+    if (!canvas.dataset.active) fn();
+  };
 }
-click("cancel", () => select("Inspect"));
+function dismiss() {
+  if (canvas.dataset.active) return;
+  if (mode !== "Inspect") notice("Construction cancelled · No charge");
+  select("Inspect");
+  $("#Inspect").focus({ preventScroll: true });
+}
+click("cancel", dismiss);
 click("confirm", () => {
-  if (!cmd || canvas.dataset.active) return;
+  if (!cmd || !plan || plan.error || canvas.dataset.active) return;
   const next = history.apply(c, map, cmd);
   if (next === c) return;
+  notice(
+    (mode === "Clear" ? "Cleared" : "Built") + " · Spent " + money(plan.cost),
+    "success",
+  );
   c = next;
   refresh();
+  $("#Inspect").focus({ preventScroll: true });
   save();
 });
 click("pause", () => {
-  if (mode !== "Inspect") {
-    notice("Finish or cancel construction first");
-    return;
-  }
   playing = !playing;
+  notice(playing ? "Running at " + speed + "×" : "Simulation paused");
   last = performance.now();
   bar();
 });
@@ -281,21 +327,33 @@ for (const [id, k] of [
   });
 function panel(title: string, html: string) {
   dialog.innerHTML =
-    "<section><h2>" +
+    "<section>" +
+    (dialog.open ? btn("back", "Back to menu", svg("M15 5l-7 7 7 7")) : "") +
+    "<h2 id=heading>" +
     title +
     "</h2>" +
     btn("close", "Close", "✕") +
     "</section>" +
     html;
+  if ($("#back"))
+    click("back", () => {
+      dialog.close();
+      files();
+    });
   click("close", () => dialog.close());
+  dialog.setAttribute("aria-labelledby", "heading");
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  $("#close").focus();
 }
 dialog.onclose = () => (last = performance.now());
 click("undo", () => {
+  if (canvas.dataset.active) return;
   const prev = history.previous;
   if (!prev) return;
   function undo() {
     c = history.undo(c);
+    notice("Construction undone · " + money(c.cash) + " remaining", "success");
     dialog.close();
     refresh();
     save();
@@ -312,45 +370,29 @@ click("undo", () => {
     click("restore", undo);
   }
 });
+function choose(k: Layer) {
+  layer = k;
+  dialog.close();
+  bar();
+  $("#layers").focus();
+}
+click("normal", () => choose("Map"));
 click("layers", () => {
-  const options: Layer[] = [
-    "Map",
-    "Electricity",
-    "Land value",
-    "Pollution",
-    "Traffic",
-  ];
-  const hints = [
-    "Terrain and buildings",
-    "Cyan powered · red off",
-    "Green high · red low",
-    "Red heavy · green clean",
-    "Red busy · green quiet",
-  ];
   panel(
     "Map layers",
     options
-      .map((k, i) =>
-        btn(
-          "l" + i,
-          k,
-          (layer === k ? "✓ " : "") + k + "<small>" + hints[i] + "</small>",
-        ),
-      )
+      .map((k, i) => btn("l" + i, k, icon(k) + k + (layer === k ? " ✓" : "")))
       .join(""),
   );
-  options.forEach((k, i) =>
-    click("l" + i, () => {
-      layer = k;
-      dialog.close();
-      bar();
-    }),
-  );
+  options.forEach((k, i) => {
+    $("#l" + i).setAttribute("aria-pressed", String(layer === k));
+    click("l" + i, () => choose(k));
+  });
 });
-click("info", () => {
+function budget() {
   const rows = () =>
     [
-      ["Population", s.pop],
+      ["Population", s.pop.toLocaleString("en-GB")],
       ["Employed / jobs", s.employed + " / " + s.jobs],
       [
         "Power used / capacity",
@@ -359,31 +401,26 @@ click("info", () => {
       ["Treasury", money(c.cash)],
       ["Annual income", money(s.income)],
       ["Annual costs", money(s.expense)],
-      ["Annual balance", money(s.net)],
+      ["Est. annual balance", money(s.net)],
     ]
       .map(([a, b]) => "<section>" + a + "<b>" + b + "</b></section>")
       .join("");
   function update() {
     $("#numbers").innerHTML = rows();
     $("#rate").textContent = c.tax + "%";
-    $("#demand").innerHTML = Object.entries(s.demand)
-      .map(
-        ([k, v]) =>
-          "<section>" +
-          k +
-          '<meter max="100" value="' +
-          v +
-          '"></meter>' +
-          v +
-          "</section>",
-      )
+    $("#demand").innerHTML = zones
+      .map((k) => {
+        const label = zoneNames[k],
+          score = s.demand[k];
+        return `<section><span class="${label[0]}">${label}</span>${demandBar(score)}<b>${score}</b></section>`;
+      })
       .join("");
   }
   panel(
     "City budget",
     '<div id="numbers"></div><label>Tax rate <b id="rate"></b><input id="tax" type="range" min="0" max="20" value="' +
       c.tax +
-      '"></label><h3>Demand</h3><div id="demand"></div><p>Accounts settle in December. High taxes slow growth. Each district needs homes and jobs on connected roads.</p>',
+      '"></label><h3>Zone demand</h3><div id="demand"></div><p>The centre line marks zero. Higher scores favour growth. Local conditions vary.</p><p>Accounts settle in December. High taxes slow growth. Each district needs homes and jobs on connected roads.</p>',
   );
   $("#tax").oninput = (e) => {
     c = { ...c, tax: +(e.target as HTMLInputElement).value };
@@ -393,18 +430,22 @@ click("info", () => {
   };
   $("#tax").onchange = () => save();
   update();
-});
+}
+click("info", budget);
+click("rci", budget);
 function files() {
   panel(
     "Riverward",
-    '<small id="build"></small><p id="seed"></p>' +
-      '<label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label>' +
-      btn("new", "New city") +
+    btn("budget", "City budget & tax") +
       btn("guide", "How to play") +
-      '<h3>Saved cities</h3><div id="slots"></div><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
+      '<h3>City management</h3><p id="seed"></p>' +
+      btn("new", "New city") +
+      '<div id="slots"></div><p id="saved" role="status"></p><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
       btn("export", "Export JSON") +
-      '<label class="file">Import JSON<input id="import" type="file" accept=".json,application/json"></label><p id="error" role="alert"></p>',
+      '<label class="file">Import JSON<input id="import" type="file" accept=".json,application/json"></label><p id="error" role="alert"></p>' +
+      '<h3>Preferences</h3><label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label><h3>About Riverward</h3><small id="build"></small>',
   );
+  click("budget", budget);
   $("#build").textContent =
     "v" +
     import.meta.env.VITE_VERSION +
@@ -421,7 +462,7 @@ function files() {
       $("#error").textContent = "Zoom preference applies to this session only.";
     }
   };
-  $("#seed").textContent = "Map seed · " + c.seed;
+  $("#seed").textContent = c.name + " · Map seed " + c.seed;
   const list = $("#slots");
   for (const key of ["auto", "1", "2", "3"]) {
     const row = document.createElement("section");
@@ -444,6 +485,7 @@ function files() {
           label.textContent += " · " + data.name + " · " + date(data.month);
           action("Load", () => {
             load(data);
+            notice("City loaded", "success");
             save();
           });
         } catch {
@@ -452,8 +494,11 @@ function files() {
       if (key !== "auto")
         action("Save", async () => {
           if (raw && !confirm("Replace slot " + key + "?")) return;
-          if (await save(key)) display();
-          else $("#error").textContent = "Could not save";
+          if (await save(key)) {
+            display();
+            if ($("#saved"))
+              $("#saved").textContent = "City saved to slot " + key;
+          } else $("#error").textContent = "Could not save";
         });
     }
     display();
@@ -475,6 +520,7 @@ function files() {
       const next = decode(await f.text());
       if (confirm("Replace current city with " + next.name + "?")) {
         load(next);
+        notice("City imported", "success");
         save();
       }
     } catch {
@@ -484,7 +530,7 @@ function files() {
   click("guide", () =>
     panel(
       "How to play",
-      "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it. Construction zooms in automatically. Adjust the zoom with a pinch or the zoom buttons. Confirm or cancel to return to your previous scale. You can switch off auto-zoom in the menu.</p><p>Start with a coal plant. Drag a road and place 3×3 housing and industry against its edges. Run a power line from the plant to the blocks. Developed buildings pass power onwards.</p><p>Confirm each purchase, then press ▶. Add shops once residents arrive. Red marks mean missing power or road access. Check the chart for demand and tax. Aim for a green annual balance.</p>",
+      "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it. Construction zooms in automatically. Adjust the zoom with a pinch or the zoom buttons. Confirm or cancel to return to your previous scale. You can switch off auto-zoom in the menu.</p><p>Start with a coal plant. Drag a road and place 3×3 residential and industrial zones against its edges. Run a power line from the plant to the blocks. Developed buildings pass power onwards.</p><p>Confirm each purchase, then press Play. Tap Speed to switch between 1× and 4×. Add commercial zones once residents arrive. Red marks mean missing power or road access. Tap Treasury for demand and tax. Aim for a green annual balance.</p>",
     ),
   );
   click("new", () => {
@@ -521,12 +567,15 @@ gestures(
       cmd = { tool: mode, a, b };
       plan = preview(c, map, cmd);
     }
-    bar();
+    contextPanel();
   },
-  clear,
+  () => {
+    if (cmd) notice("Preview cancelled", "warning");
+    clear();
+  },
 );
 window.onkeydown = (e) => {
-  if (e.key === "Escape" && !dialog.open) select("Inspect");
+  if (e.key === "Escape" && !dialog.open && !$("#plan").hidden) dismiss();
 };
 document.onvisibilitychange = () => {
   last = performance.now();
@@ -563,7 +612,7 @@ slot("auto")
   .then((raw) => {
     if (raw && c === initial && !playing && !cmd) load(decode(raw));
   })
-  .catch(() => notice("Autosave unavailable. Check saved cities."));
+  .catch(() => notice("Autosave unavailable. Check saved cities.", "error"));
 if (
   import.meta.env.PROD &&
   "serviceWorker" in navigator &&
@@ -571,5 +620,5 @@ if (
 ) {
   navigator.serviceWorker
     .register(import.meta.env.BASE_URL + "sw.js")
-    .catch(() => notice("Offline reload unavailable"));
+    .catch(() => notice("Offline reload unavailable", "error"));
 }

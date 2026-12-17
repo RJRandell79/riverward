@@ -88,39 +88,6 @@ function pole(b: Box) {
   b(6, 4, 3, 1, white);
   b(15, 4, 3, 1, white);
 }
-export function icon(k: Mode) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 24;
-  const g = c.getContext("2d")!,
-    b: Box = (x, y, w, h, col) => {
-      g.fillStyle = col;
-      g.fillRect(x, y, w, h);
-    };
-  if (k === "Inspect") {
-    for (let i = 0; i < 5; i++) b(13 + i, 13 + i, 4, 4, ink);
-    b(3, 5, 13, 9, ink);
-    b(5, 3, 9, 13, ink);
-    b(5, 5, 9, 9, "#83cdee");
-    b(6, 6, 3, 2, white);
-  } else if (k === "Road") {
-    b(6, 2, 12, 20, ink);
-    b(7, 2, 10, 20, "#636c77");
-    for (let i = 3; i < 22; i += 7) b(11, i, 2, 4, "#ffe097");
-  } else if (k === "Line") {
-    b(10, 3, 4, 20, white);
-    b(5, 6, 14, 4, white);
-    pole(b);
-  } else if (k === "Clear") {
-    b(2, 15, 16, 6, ink);
-    b(4, 17, 12, 2, "#889595");
-    b(4, 4, 10, 12, ink);
-    b(6, 6, 6, 6, "#9cdae6");
-    b(2, 11, 16, 4, "#f59c27");
-    b(18, 10, 3, 11, ink);
-    b(19, 11, 2, 9, "#f59c27");
-  } else building(b, k, 3);
-  return c;
-}
 export function render(
   canvas: HTMLCanvasElement,
   cam: Camera,

@@ -1,5 +1,11 @@
 self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(cacheName).then((c) => c.addAll(files))),
+  event.waitUntil(
+    caches
+      .open(cacheName)
+      .then((c) =>
+        c.addAll(files.map((path) => new Request(path, { cache: "reload" }))),
+      ),
+  ),
 );
 self.addEventListener("activate", (event) =>
   event.waitUntil(
