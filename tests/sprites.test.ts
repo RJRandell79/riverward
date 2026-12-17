@@ -148,6 +148,21 @@ it("paints the whole 3×3 when only one corner is visible, with zoning below war
       192, 192, -480, -480, 720, 720,
     ]);
     expect(g.fillRect.mock.calls.at(-4)).toEqual([0, 0, 240, 240]);
+    c.lots[65] = { kind: "Coal", level: 0, progress: 0 };
+    g.drawImage.mockClear();
+    render(canvas, cam, c, Array(4096).fill("Grass"), analyse(c), "Map");
+    expect(g.drawImage).toHaveBeenCalledTimes(1);
+    expect(g.drawImage).toHaveBeenCalledWith(
+      expect.objectContaining({ naturalWidth: 192, naturalHeight: 192 }),
+      0,
+      0,
+      192,
+      192,
+      -480,
+      -480,
+      720,
+      720,
+    );
     c.lots[65].kind = "Shops";
     for (const stage of [1, 2, 3, 2, 1])
       for (let band = 0; band < 4; band++) {

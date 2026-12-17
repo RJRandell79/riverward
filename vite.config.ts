@@ -3,7 +3,9 @@ export default {
   build: {
     target: "es2020",
     assetsInlineLimit: (path: string) =>
-      path.endsWith("/commercial.png") ? true : undefined,
+      path.endsWith("/commercial.png") || path.endsWith("/coal.png")
+        ? true
+        : undefined,
   },
   define: {
     "import.meta.env.VITE_VERSION": JSON.stringify(

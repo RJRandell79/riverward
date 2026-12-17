@@ -1,3 +1,4 @@
+import coalUrl from "/coal.png?url&inline";
 import industrialUrl from "/industrial.png?url";
 import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
@@ -22,6 +23,7 @@ export interface Sprite {
   attachments?: Record<string, [number, number]>;
 }
 export const atlases = {
+  coal: { url: coalUrl, width: 3 * TILE, height: 3 * TILE },
   industrial: { url: industrialUrl, width: 1152, height: 1152 },
   commercial: { url: commercialUrl, width: 768, height: 1152 },
   residential: { url, width: 768, height: 896 },
@@ -144,6 +146,21 @@ for (let family = 0; family < industrialFamilies.length; family++) {
       });
     }
 }
+manifest.push({
+  id: "coal",
+  category: "Coal",
+  atlas: "coal",
+  x: 0,
+  y: 0,
+  width: 3 * TILE,
+  height: 3 * TILE,
+  columns: 3,
+  rows: 3,
+  anchor: [1, 1],
+  stage: 0,
+  variant: 0,
+  attachments: { chimney: [156, 12] },
+});
 export function validate(entries: Sprite[]) {
   const ids = new Set<string>();
   for (const s of entries) {
