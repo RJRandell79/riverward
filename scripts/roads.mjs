@@ -114,7 +114,7 @@ function pole(x, y, h) {
   rect(x - 1, y - h, 3, h + 1, 0x344652);
   rect(x - 1, y - h, 1, h, 0x9caaab);
 }
-function lamp(x, y, dir) {
+function eastWestArm(x, y, dir) {
   pole(x, y, 9);
   const a = dir > 0 ? x : x - 6;
   rect(a, y - 10, 7, 2, 0x384b55);
@@ -123,6 +123,20 @@ function lamp(x, y, dir) {
   rect(l, y - 11, 6, 4, 0x33454e);
   rect(l + 1, y - 11, 4, 1, 0xe5e4cf);
   rect(l + 1, y - 10, 4, 2, 0xffe4a1);
+}
+// On east-west streets, foreshorten the shaft and point the lantern
+// across the kerb. Keep the light and shadow in world space.
+function northSouthArm(x, y, dir) {
+  const h = dir < 0 ? 5 : 3;
+  pole(x, y, h);
+  const top = y - h;
+  const arm = dir < 0 ? top - 6 : top;
+  rect(x - 1, arm, 2, 7, 0x384b55);
+  rect(x - 1, arm, 1, 7, 0xbcc8c1);
+  const head = dir < 0 ? top - 9 : top + 4;
+  rect(x - 2, head, 4, 6, 0x33454e);
+  rect(x - 2, head + 1, 1, 4, 0xe5e4cf);
+  rect(x - 1, head + 1, 2, 4, 0xffe4a1);
 }
 function signal(x, y, go) {
   pole(x, y, 5);
@@ -141,9 +155,9 @@ function signal(x, y, go) {
   }
 }
 slot = 16;
-lamp(11, 35, 1);
+eastWestArm(11, 35, 1);
 slot = 17;
-lamp(39, 52, -1);
+northSouthArm(39, 52, -1);
 for (const [i, mask] of [7, 11, 13, 14, 15].entries()) {
   slot = 18 + i;
   if (mask & 1) signal(53, 12, true);
@@ -164,10 +178,10 @@ for (const [i, mask] of [7, 11, 13, 14, 15].entries()) {
       rect(l + 1, y - 8, 3, 2, 0xffe4a1);
     }
   }
-  if (!(mask & 1)) lamp(53, 12, -1);
-  if (!(mask & 2)) lamp(53, 53, -1);
-  if (!(mask & 4)) lamp(10, 53, 1);
-  if (!(mask & 8)) lamp(10, 12, 1);
+  if (!(mask & 1)) northSouthArm(53, 12, 1);
+  if (!(mask & 2)) eastWestArm(53, 53, -1);
+  if (!(mask & 4)) northSouthArm(10, 53, -1);
+  if (!(mask & 8)) eastWestArm(10, 12, 1);
 }
 // Assert every connected edge matches its opposite on the reference straight.
 for (let m = 0; m < 16; m++)
