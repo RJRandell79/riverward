@@ -1,7 +1,8 @@
 import {
   manifest,
-  preload,
-  sprite,
+  createRenderer,
+  atlases,
+  productionManifest,
   type Sprite,
 } from "./atlas";
 import { CARDINAL, shorelineMasks, infrastructureMasks } from "./connectivity";
@@ -12,10 +13,16 @@ import { sheet, landscape, sample, kinds } from "./landscape";
 
 import { waterSheet, waterLayers } from "./water";
 
+import { roadDetail, roadSheet, roadSprites } from "./roads";
+
 export async function terrainGallery() {
+  const { preload, sprite } = createRenderer({ ...atlases, roads: roadSheet }, [
+    ...productionManifest,
+    ...roadSprites,
+  ]);
   document.title = "Riverward · Terrain and infrastructure";
   document.body.className = "gallery";
-  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Water and shorelines · Approved and in use</p><p><a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Swipe across larger scenes. The grid shows the exact water boundary.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
+  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Roads and junctions · Awaiting approval</p><p><a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Choose 80 px for street lamps and traffic lights. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
   const select = document.querySelector<HTMLSelectElement>("#terrain-scale")!,
     grid = document.querySelector<HTMLInputElement>("#terrain-grid")!,
     labels = document.querySelector<HTMLInputElement>("#terrain-labels")!,
@@ -23,7 +30,7 @@ export async function terrainGallery() {
     status = document.querySelector<HTMLElement>("[role=status]")!;
   const loaded = await preload();
   status.textContent = loaded
-    ? "Landscape loaded. The map uses these water and shoreline sprites."
+    ? "Landscape loaded. Road artwork appears only in this gallery."
     : "One or more atlases unavailable; missing sprites are labelled.";
   function draw() {
     root.replaceChildren();
@@ -132,6 +139,148 @@ export async function terrainGallery() {
       return ok;
     }
     const seed = "Alder Glen";
+    function roadTile(
+      g: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      mask: number,
+    ) {
+      const detail = roadDetail(mask, z, x, y);
+      if (
+        !sprite(g, "road-" + mask, x, y, edge, edge) ||
+        (detail && !sprite(g, detail, x, y, edge, edge))
+      )
+        rect(g, x, y, 1, 1, "#7d3e46");
+    }
+    const streets = group("Street scenes");
+    function street(
+      label: string,
+      rows: string[],
+      buildings: [string, number, number][] = [],
+    ) {
+      const town = city(),
+        w = rows[0].length,
+        h = rows.length;
+      const g = streets(label, w, h);
+      const tiles = Array<string>(N * N).fill("Grass");
+      rows.forEach((row, y) =>
+        Array.from(row).forEach((cell, x) => {
+          const id = index({ x, y });
+          if (cell === "#")
+            town.lots[id] = { kind: "Road", level: 0, progress: 0 };
+          if (cell === "~") tiles[id] = "Water";
+        }),
+      );
+      rows.forEach((row, y) =>
+        Array.from(row).forEach((cell, x) => {
+          const id = index({ x, y });
+          if (cell === "~") {
+            const m = shorelineMasks(tiles, id);
+            for (const layer of waterLayers(seed, id, m.cardinal, m.diagonal))
+              sprite(g, layer, x, y, edge, edge);
+          } else {
+            sprite(g, sample(seed, id, "Grass"), x, y, edge, edge);
+            if (cell === "f")
+              sprite(g, sample(seed, id, "Forest"), x, y, edge, edge);
+            if (cell === "#")
+              roadTile(g, x, y, infrastructureMasks(town, id).road);
+          }
+        }),
+      );
+      for (const [id, x, y] of buildings) sprite(g, id, x, y, edge, edge);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) outline(g, x, y);
+      // Put the central junction in view even on a narrow phone at maximum zoom.
+      const figure = g.canvas.parentElement!;
+      figure.scrollLeft = Math.max(0, (w * z - figure.clientWidth) / 2);
+    }
+    street(
+      "High Street · crossroads and side streets",
+      [
+        "....#....",
+        "....#....",
+        "....#....",
+        "#########",
+        ".#..#..#.",
+        ".#..#..#.",
+        ".#######.",
+      ],
+      [
+        ["home-2-2-0", 2, 1],
+        ["commercial-3-3-0", 6, 1],
+        ["home-1-2-1", 2, 4],
+        ["home-1-2-0", 3, 4],
+        ["home-1-3-1", 5, 4],
+        ["home-1-3-2", 6, 4],
+      ],
+    );
+    street(
+      "T-junction · residential street",
+      ["ff.ff", "..#..", "..#..", "#####", "....."],
+      [
+        ["home-1-1-0", 0, 2],
+        ["home-1-2-1", 1, 2],
+        ["home-1-3-1", 3, 2],
+        ["home-1-3-2", 4, 2],
+      ],
+    );
+    street(
+      "Industrial estate · bends and dead ends",
+      [
+        "f.......f",
+        "f.......f",
+        "f.......f",
+        "f.......f",
+        ".#######.",
+        ".#.....#.",
+        ".###.#.#.",
+        "....f###.",
+      ],
+      [
+        ["industrial-2-0-0", 2, 2],
+        ["industrial-3-1-1", 6, 2],
+      ],
+    );
+    street(
+      "Riverside · straight run and woodland",
+      [
+        "ff..ff..ff..",
+        "............",
+        "############",
+        "~~~~~~~~~~~~",
+        "~~~.~~~~~~~.",
+        "~...f..~~~..",
+      ],
+      [
+        ["home-1-2-2", 3, 1],
+        ["home-1-1-1", 4, 1],
+        ["home-1-3-2", 5, 1],
+      ],
+    );
+    const gallery = group("Road connections · N 1 · E 2 · S 4 · W 8");
+    const names = [
+      "Isolated",
+      "End",
+      "End",
+      "Bend",
+      "End",
+      "Straight",
+      "Bend",
+      "T",
+      "End",
+      "Bend",
+      "Straight",
+      "T",
+      "Bend",
+      "T",
+      "T",
+      "Cross",
+    ];
+    names.forEach((name, mask) => {
+      const g = gallery(mask + " · " + name);
+      sprite(g, "Grass-0", 0, 0, edge, edge);
+      roadTile(g, 0, 0, mask);
+      outline(g, 0, 0);
+    });
     const riverScenes = group("River and lake studies");
     function waterscape(title: string, rows: string[], homes = false) {
       const w = rows[0].length,
@@ -321,10 +470,8 @@ export async function terrainGallery() {
       const s = manifest.find((s) => s.id === id);
       if (s) artwork(reference(s.id, s.columns, s.rows), s);
     }
-    const roads = group("Road diagnostics"),
-      wires = group("Electricity diagnostics");
+    const wires = group("Electricity diagnostics");
     for (let m = 0; m < 16; m++) {
-      diagnostic(roads(String(m)), 0, 0, m, -1);
       diagnostic(wires(String(m)), 0, 0, -1, m);
     }
     const crossings = group("Perpendicular crossing diagnostics");

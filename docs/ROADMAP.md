@@ -75,3 +75,18 @@ The landscape and Safari recovery were confirmed working on iPhone.
 All 31 approved water and shoreline sprites are live.
 Flow, small waves and ripple animation remain deferred. Roads and electricity
 follow separate reviews.
+
+### Phase 2.3 · roads and junctions
+
+The isolated gallery contains the third collection for approval. Electricity
+and crossing artwork will follow separately.
+
+### Future sprint · visible traffic and congestion mapping
+
+Explore vehicles alongside congestion mapping. The current traffic score is
+shared across an entire connected road component. It cannot identify which
+street is queued. Before drawing queues, define a per-segment load measure and
+use the same values for the traffic overlay and vehicle density or speed.
+Avoid showing a local bottleneck inferred from a component-wide score. Test
+free-flowing and heavily loaded districts, pause behaviour and mobile frame
+cost. No cars, signal cycles, routing or traffic calculations change in Phase 2.3.

@@ -116,3 +116,23 @@ the square grid available for checking where construction stops.
 The water surface is static. Keep bright ripple strokes on their own transparent
 layer so they can later drift or change shape independently of the fixed banks.
 Retain the approved landscape and buildings unchanged.
+
+## Roads and junctions · collection 3 awaiting review
+
+[Gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Original PNG](../public/roads.png) · [High Street at maximum zoom](screens/roads.webp)
+
+Regenerate with `node scripts/roads.mjs` using Node 22+. The script draws original
+pixel artwork from distances to straight centre lines and quarter circles. All
+paint, lamps and signal heads are drawn in code without third-party art.
+
+A 32 px slate carriageway (#545e67) has darker gutters and light kerbs with
+jointed grey paving. Grass shows through the transparent verge. Centre dashes
+are one source pixel wide on straights, with seven pixels of warm ivory per
+sixteen. Bends carry shorter runs of paint along the arc. At junctions stop the
+centre dashes and use a single narrow stop bar on each incoming left-hand lane.
+Short stubs end in a rounded kerb. An isolated tile has a compact rectangular pad.
+
+Only at 80 CSS px per tile, show alternating lamp positions along straight runs
+and static traffic lights at T-junctions and crossroads. Poles sit on paving
+and cast small south-east shadows. On a four-way junction two signal posts carry
+lamp arms. Signal colours are decorative and have no effect on the simulation.

@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     page.wait_for_selector("figure")
     assert "Landscape loaded" in page.inner_text("[role=status]")
     assert page.locator("#menu").count() == 0
-    scene = page.locator("figure canvas").first
+    scene = page.locator("figure").filter(has_text="River valley").locator("canvas")
     pixels = lambda: scene.evaluate("c=>c.toDataURL()")
     for z in [19,64,80,26]:
         page.select_option("#terrain-scale",str(z))

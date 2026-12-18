@@ -94,3 +94,22 @@ keeping spatial variants distinct from temporal frames. Surface motion can
 use a shared visual clock, deterministic tile phases and optional directional
 flow artwork. Keep waves or foam masked to the wet side of the bank. Avoid
 scrolling the coastline itself. No frame loop or water-flow model is included.
+
+### Road sheet · gallery only
+
+The isolated gallery registers roads.png in its own instance of the shared
+renderer. The 256 × 384 transparent atlas adds 384 KiB decoded in the gallery.
+It is included in offline and single-file builds. The live map still uses its
+previous road graphics pending approval.
+
+Slots 0–15 correspond directly to the N/E/S/W road mask. Slots 16–22 overlay
+lamps or signal posts for masks 5, 10, 7, 11, 13, 14 and 15 in that order.
+Slot 23 is empty. Each source rectangle is 64 × 64. Overlay selection uses the
+camera's maximum CSS zoom regardless of device pixel ratio. Road/power tiles
+reserve the detail area for the future cable. The street scenes use actual
+orthogonal infrastructure masks from isolated lot fixtures.
+
+The generator compares every exit pixel with the corresponding straight and
+checks that unconnected edges are transparent. Run scripts/roads-smoke.py
+against a production preview to check that high-detail hardware only appears
+at maximum zoom, and compare the online, offline and portable scenes.
