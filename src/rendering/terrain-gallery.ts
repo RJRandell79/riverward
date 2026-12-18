@@ -1,19 +1,22 @@
-import { manifest, preload, sprite, type Sprite } from "./atlas";
+import { manifest, atlases, createRenderer, type Sprite } from "./atlas";
 import { CARDINAL, DIAGONAL, shorelineMasks, infrastructureMasks } from "./connectivity";
 import { N, index } from "../core/grid";
 import { city } from "../core/world";
 
+import { sheet, landscape, sample, kinds } from "./landscape";
+
 export async function terrainGallery() {
+  const {preload, sprite}=createRenderer({...atlases,landscape:sheet},[...manifest,...landscape]);
   document.title="Riverward · Terrain and infrastructure";
   document.body.className="gallery";
-  document.body.innerHTML=`<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Diagnostic masks are not production artwork. Registered sprites below use the same atlas, image loader and drawing function as the game.</p><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Mask labels</label><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
+  document.body.innerHTML=`<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Landscape · Collection 1 of 4 · Awaiting review</p><p><a href="${sheet.url}">Open original PNG sheet</a> · 22 tiles at 64 px. Swipe across larger scenes.</p><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
   const select=document.querySelector<HTMLSelectElement>("#terrain-scale")!,
     grid=document.querySelector<HTMLInputElement>("#terrain-grid")!,
     labels=document.querySelector<HTMLInputElement>("#terrain-labels")!,
     root=document.querySelector<HTMLElement>("#terrain-samples")!,
     status=document.querySelector<HTMLElement>("[role=status]")!;
   const loaded=await preload();
-  status.textContent=loaded ? "Atlases loaded. Environmental artwork is pending registration and approval." : "One or more atlases unavailable; missing sprites are labelled.";
+  status.textContent=loaded ? "Review sheet loaded. The live map is unchanged." : "One or more atlases unavailable; missing sprites are labelled.";
   function draw(){
     root.replaceChildren();
     const z=Number(select.value), edge=(n:number)=>Math.round(n*z*devicePixelRatio);
@@ -53,12 +56,41 @@ export async function terrainGallery() {
       }
       outline(g,x,y);
     }
-    const categories=["Grass","Forest","Rock","Water","Shoreline","Road","Line","Crossing"] as const;
+    const categories=["Water","Shoreline","Road","Line","Crossing"] as const;
     function artwork(g:CanvasRenderingContext2D,s:Sprite,x=0,y=0) {
       const ok=sprite(g,s.id,x+s.anchor[0],y+s.anchor[1],edge,edge);
       if(!ok){rect(g,x,y,s.columns,s.rows,"#7d3e46");}
       for(let j=0;j<s.rows;j++)for(let i=0;i<s.columns;i++)outline(g,x+i,y+j);
       return ok;
+    }
+    const seed="Alder Glen";
+    const scenes=group("In context");
+    function scene(title:string,rows:string[],homes=false){
+      const g=scenes(title,rows[0].length,rows.length);
+      rows.forEach((row,y)=>Array.from(row).forEach((cell,x)=>{
+        const id=index({x,y});
+        const paint=(name:string)=>{
+          if(!sprite(g,name,x,y,edge,edge)) rect(g,x,y,1,1,"#7d3e46");
+        };
+        paint(sample(seed,id,"Grass"));
+        if(cell==="f"||cell==="r") paint(sample(seed,id,cell==="f"?"Forest":"Rock"));
+      }));
+      if(homes){
+        sprite(g,"home-2-2-0",3,3,edge,edge);
+        for(let x=2;x<=4;x++)sprite(g,"home-1-2-"+(x-2),x,5,edge,edge);
+      }
+      rows.forEach((row,y)=>Array.from(row).forEach((_,x)=>outline(g,x,y)));
+    }
+    scene("Upland meadow",["ffff...rrrff","fffff.rrr.ff","fff...rr...f","ff.....r....","..f.........",".....f....ff","...fff..ffff","..fffffffff."]);
+    scene("Woodland edge · approved homes",["ffffff..","fff....f","ff.....f","f.....ff","ff.....f","f.......","......rr"]);
+    scene("Open grass · repetition check",Array(5).fill("............"));
+    for(const kind of kinds){
+      const show=group(kind);
+      for(const s of landscape.filter(s=>s.environment===kind)){
+        const g=show(s.label);
+        if(kind!=="Grass")sprite(g,"Grass-0",0,0,edge,edge);
+        artwork(g,s);
+      }
     }
     for(const category of categories){
       const entries=manifest.filter(s=>s.environment===category);

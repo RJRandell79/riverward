@@ -166,10 +166,11 @@ manifest.push({
   variant: 0,
   attachments: { chimney: [156, 12] },
 });
-export function validate(entries: Sprite[]) {
+type Sources = Record<string, {url:string; width:number; height:number}>;
+export function validate(entries: Sprite[], sources: Sources = atlases) {
   const ids = new Set<string>();
   for (const s of entries) {
-    const atlas = atlases[s.atlas as keyof typeof atlases];
+    const atlas = sources[s.atlas];
     if (
       !s.id ||
       ids.has(s.id) ||
@@ -206,53 +207,58 @@ export function validate(entries: Sprite[]) {
     for (const frame of s.frames ?? [])
       if (!ids.has(frame)) throw Error("Missing frame " + frame);
 }
-validate(manifest);
-const sprites = new Map(manifest.map((s) => [s.id, s]));
-const images = new Map<string, HTMLImageElement>();
-export async function preload(only?: keyof typeof atlases) {
-  await Promise.all(
-    Object.entries(atlases).map(async ([id, a]) => {
-      if (only && id !== only) return;
-      const image = new Image();
-      image.src = a.url;
-      try {
-        await image.decode();
-        if (image.naturalWidth !== a.width || image.naturalHeight !== a.height)
-          throw Error("Unexpected atlas size");
-        images.set(id, image);
-      } catch (error) {
-        console.warn("Using fallback for " + id, error);
-      }
-    }),
-  );
-  return only ? images.has(only) : images.size === Object.keys(atlases).length;
+// Separate image caches let isolated galleries review unreleased sheets.
+export function createRenderer<T extends Sources>(sources:T, entries:Sprite[]) {
+  validate(entries, sources);
+  const sprites = new Map(entries.map((s) => [s.id, s]));
+  const images = new Map<string, HTMLImageElement>();
+  async function preload(only?: keyof T & string) {
+    await Promise.all(
+      Object.entries(sources).map(async ([id, a]) => {
+        if (only && id !== only) return;
+        const image = new Image();
+        image.src = a.url;
+        try {
+          await image.decode();
+          if (image.naturalWidth !== a.width || image.naturalHeight !== a.height)
+            throw Error("Unexpected atlas size");
+          images.set(id, image);
+        } catch (error) {
+          console.warn("Using fallback for " + id, error);
+        }
+      }),
+    );
+    return only ? images.has(only) : images.size === Object.keys(sources).length;
+  }
+  function sprite(
+    g: CanvasRenderingContext2D,
+    id: string,
+    x: number,
+    y: number,
+    X: (x: number) => number,
+    Y: (y: number) => number,
+  ) {
+    const s = sprites.get(id),
+      image = s && images.get(s.atlas);
+    if (!s || !image) return false;
+    // Filter when reducing heavily, keep the original pixel edges near native size.
+    g.imageSmoothingEnabled = X(1) - X(0) < 48;
+    if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "medium";
+    const u = x - s.anchor[0],
+      v = y - s.anchor[1];
+    g.drawImage(
+      image,
+      s.x,
+      s.y,
+      s.width,
+      s.height,
+      X(u),
+      Y(v),
+      X(u + s.columns) - X(u),
+      Y(v + s.rows) - Y(v),
+    );
+    return true;
+  }
+  return {preload, sprite};
 }
-export function sprite(
-  g: CanvasRenderingContext2D,
-  id: string,
-  x: number,
-  y: number,
-  X: (x: number) => number,
-  Y: (y: number) => number,
-) {
-  const s = sprites.get(id),
-    image = s && images.get(s.atlas);
-  if (!s || !image) return false;
-  // Filter when reducing heavily, keep the original pixel edges near native size.
-  g.imageSmoothingEnabled = X(1) - X(0) < 48;
-  if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "medium";
-  const u = x - s.anchor[0],
-    v = y - s.anchor[1];
-  g.drawImage(
-    image,
-    s.x,
-    s.y,
-    s.width,
-    s.height,
-    X(u),
-    Y(v),
-    X(u + s.columns) - X(u),
-    Y(v + s.rows) - Y(v),
-  );
-  return true;
-}
+export const {preload, sprite} = createRenderer(atlases, manifest);
