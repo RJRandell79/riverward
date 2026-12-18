@@ -49,11 +49,26 @@ with sync_playwright() as pw:
     page.goto(url + "animation.html")
     page.wait_for_selector("#play")
     assert page.input_value("#motion") == "Reduced"
+    page.tap(".fleet-link")
+    page.wait_for_selector("#district")
+    assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    assert page.locator("#catalogue").bounding_box()["width"] <= 390
+    for scale in ["10", "19", "26", "64", "80"]:
+        page.select_option("#scale", scale)
+        assert page.locator("#curve").evaluate("c=>c.width") == 7*3*int(scale)
+    def district():
+        return page.locator("#district").evaluate("c=>c.toDataURL()")
+    queued = district()
+    page.tap("#queue")
+    assert queued != district()
     page.goto(url)
     page.tap("#menu")
     assert page.input_value("#motion") == "Off"
     page.context.set_offline(False)
     page.goto(url + "Riverward.html?animation")
     page.wait_for_selector("#play")
+    page.tap(".fleet-link")
+    page.wait_for_selector("#district")
+    assert district() == queued
     assert not errors, errors
     print("Animation gallery, motion, storage isolation, offline and portable checks passed")

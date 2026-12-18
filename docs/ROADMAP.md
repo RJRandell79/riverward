@@ -113,7 +113,16 @@ and dispatch are outside Phase 2.4.
 ## Phase 2.4 · Animation and city activity
 
 [Stage B](ANIMATION.md) provides the visual clock and review gallery.
-Vehicle artwork is the next review. Keep unapproved studies outside the live map.
+[Vehicle artwork](ANIMATION.md#stage-c--vehicle-artwork-review) is awaiting review. Keep unapproved studies outside the live map.
+
+### Traffic queues and player decisions
+
+Players should see where a dense neighbourhood or a poorly connected
+street funnels vehicles into a bottleneck. In Phase 2.4, queues can emerge
+from vehicles waiting for a signal, another vehicle or a clear exit.
+Keep these visual and local. For later congestion work, test whether giving
+a crowded district a second outlet relieves the original queue. See the
+[comparison scenario](ANIMATION.md#queues-and-planning).
 
 ### Open question · pedestrians at maximum zoom
 

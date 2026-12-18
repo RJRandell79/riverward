@@ -72,3 +72,48 @@ The gallery shortcut is cached after the game has installed the worker.
 Review each new art collection independently before live integration.
 Reserve physical Safari performance and the
 [five-minute review](ROADMAP.md#five-minute-review) for the integrated city.
+
+## Stage C · vehicle artwork review
+
+[Open the vehicle gallery](https://rjrandell79.github.io/riverward/?animation&vehicles)
+or [inspect the review sheet](screens/vehicle-study.png). The study runs
+separately from the city. Station Road compares a queue at red against
+wider spacing at the same crossroads. Mill Lane checks left-hand bend
+alignment and the overhead span. Vehicle poses are fixed for inspection.
+
+Run `node scripts/vehicles.mjs` to rebuild [vehicles.png](../public/vehicles.png)
+and the matching dimensions and paint order in `src/rendering/vehicle-sizes.json`.
+The transparent 96 × 266 atlas contains 32 north-facing masters in six
+columns. Each 16 × 38 cell starts the vehicle at (2, 2). Crop to its listed
+width and length. The gallery rotates the cropped master and casts its shadow
+south-east in map space. The production renderer does not load the sheet yet.
+
+| Vehicle | Source pixels | Finishes |
+| --- | --- | ---: |
+| Hatchback | 9 × 17 | 6 |
+| Family car | 10 × 20 | 6 |
+| Estate | 10 × 22 | 5 |
+| Sports car | 10 × 19 | 4 |
+| Panel van | 11 × 22 | 4 |
+| Delivery van | 11 × 27 | 4 |
+| Rigid lorry | 12 × 34 | 3 |
+
+The static queue leaves six source pixels between bumpers. At 80 CSS pixels
+per tile, that gap is 7.5 CSS pixels. Check the short cars and long lorries
+at 19 and 26 px as well. At minimum zoom the smallest cars read as coloured
+marks. Reassess silhouettes in motion during Stage D.
+
+### Queues and planning
+
+Keep a vehicle's length and its lane position separate. In Stage D, stop
+behind the preceding vehicle at a red light or occupied exit and let each
+vehicle pull away in turn. A blocked exit should hold arrivals before the
+junction. Local demand can favour roads serving dense occupied lots.
+The current network-wide traffic pressure cannot locate a particular queue.
+
+For a future congestion model, measure arrivals, departures and time spent
+waiting by approach. Compare the same population with one outlet and two
+outlets. A persistent queue should form upstream of the constrained junction,
+then shorten when an alternative route opens. Check that the overlay agrees
+with visible delays and that unrelated streets stay clear. Keep capacity
+calculations, congestion penalties and economic effects outside Phase 2.4.

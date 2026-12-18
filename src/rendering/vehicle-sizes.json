@@ -1,0 +1,76 @@
+[
+  {
+    "width": 9,
+    "length": 17,
+    "colors": [
+      "red",
+      "ivory",
+      "blue",
+      "green",
+      "silver",
+      "gold"
+    ]
+  },
+  {
+    "width": 10,
+    "length": 20,
+    "colors": [
+      "blue",
+      "silver",
+      "ivory",
+      "plum",
+      "green",
+      "navy"
+    ]
+  },
+  {
+    "width": 10,
+    "length": 22,
+    "colors": [
+      "green",
+      "navy",
+      "silver",
+      "red",
+      "ivory"
+    ]
+  },
+  {
+    "width": 10,
+    "length": 19,
+    "colors": [
+      "gold",
+      "red",
+      "navy",
+      "ivory"
+    ]
+  },
+  {
+    "width": 11,
+    "length": 22,
+    "colors": [
+      "ivory",
+      "blue",
+      "silver",
+      "red"
+    ]
+  },
+  {
+    "width": 11,
+    "length": 27,
+    "colors": [
+      "blue",
+      "gold",
+      "red",
+      "green"
+    ]
+  },
+  {
+    "width": 12,
+    "length": 34,
+    "colors": [
+      "red",
+      "navy",
+      "gold"
+    ]
+  }
+]

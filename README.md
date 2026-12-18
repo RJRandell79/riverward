@@ -24,7 +24,9 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 [Open the animation gallery](https://rjrandell79.github.io/riverward/animation.html) · [Technical notes](docs/ANIMATION.md)
 
-Stage B previews lane markers, surface frames and coal plant attachment positions in isolation. Menu → Preferences stores your animation choice for later integration. The live map remains static between game updates.
+[Vehicle gallery](https://rjrandell79.github.io/riverward/?animation&vehicles) · [Review sheet](docs/screens/vehicle-study.png) · [Source atlas](public/vehicles.png)
+
+Stage C adds a static vehicle study with left-hand bends and a queue comparison. Stage B previews lane markers, surface frames and coal plant attachment positions in isolation. Menu → Preferences stores your animation choice for later integration. The live map remains static between game updates.
 
 ## Electricity artwork · v0.1.5
 

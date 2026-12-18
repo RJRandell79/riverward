@@ -883,3 +883,23 @@ body.gallery {
   min-width: 76px;
   color: var(--accent);
 }
+.fleet-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  font-weight: bold;
+}
+.fleet canvas {
+  position: static;
+  margin: auto;
+}
+.fleet section {
+  padding-top: 10px;
+  color: var(--muted);
+}
+.fleet h2 {
+  margin: 0;
+}
+.fleet .window {
+  border: none;
+}

@@ -1,3 +1,4 @@
+import { vehicleGallery } from "./vehicle-gallery";
 import {
   active,
   animate,
@@ -15,12 +16,14 @@ import { sample } from "./landscape";
 import { waterLayers } from "./water";
 
 export async function animationGallery() {
+  if (new URLSearchParams(location.search).has("vehicles")) return vehicleGallery();
   document.title = "Riverward · Animation gallery";
   document.body.className = "gallery";
   document.body.innerHTML = `<div class="study activity">
   <a href="${location.pathname}">← Riverward</a>
   <h1>Animation gallery</h1>
-  <p>Stage B · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
+  <a class="fleet-link" href="?animation&vehicles">Review vehicle artwork →</a>
+  <p>Stage C · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
   <p role="status">Loading artwork…</p>
   <div id="review" hidden>
   <div class="terrain-controls">
