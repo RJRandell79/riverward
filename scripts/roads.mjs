@@ -147,13 +147,20 @@ const approaches = [
 ];
 function signal(side, lit = -1) {
   const [x, y] = approaches[side];
-  const horizontal = side === 1 || side === 3;
+  // Turn around the upright post. East and west show the casing in
+  // profile, with a projecting hood above each vertically stacked lens.
+  const facing = side === 1 ? 1 : side === 3 ? -1 : 0;
   if (lit < 0) {
     pole(x, y, 5);
-    if (horizontal) {
-      rect(x - 5, y - 9, 10, 7, 0x34434a);
-      rect(x - 4, y - 8, 9, 5, 0x1e2c32);
-      rect(x - 5, y - 9, 9, 1, 0xa6b5ae);
+    if (facing) {
+      rect(x - 1, y - 11, 3, 10, 0x27383e);
+      rect(x - 1, y - 10, 1, 8, 0x607077);
+      rect(x - 1, y - 11, 3, 1, 0xa6b5ae);
+      for (let i = 0; i < 3; i++) {
+        const top = y - 11 + i * 3;
+        rect(facing > 0 ? x + 1 : x - 4, top, 4, 1, 0x1e2c32);
+        dot(x + 4 * facing, top + 1, 0x34434a);
+      }
     } else {
       rect(x - 3, y - 11, 7, 10, 0x34434a);
       rect(x - 2, y - 10, 5, 9, 0x1e2c32);
@@ -162,15 +169,18 @@ function signal(side, lit = -1) {
   }
   for (let i = 0; i < 3; i++) {
     if (lit >= 0 && i !== lit) continue;
-    // Opposing horizontal approaches mirror each other.
-    const u = horizontal ? x - 4 + 3 * (side === 1 ? 2 - i : i) : x - 1;
-    const v = horizontal ? y - 7 : y - 10 + i * 3;
+    const u = facing ? x + 2 * facing : x - 1;
+    const v = y - 10 + i * 3;
+    if (facing && lit < 0) {
+      rect(u, v, 1, 2, 0x1e2c32);
+      continue;
+    }
     const color =
       lit < 0
         ? [0x854c44, 0x866f44, 0x336653][i]
         : [0xff7354, 0xffbb42, 0x62dda2][i];
-    rect(u, v, horizontal ? 2 : 3, horizontal ? 3 : 2, color);
-    if (lit >= 0) dot(u, v, 0xffedbc);
+    rect(u, v, facing ? 1 : 3, 2, color);
+    if (!facing && lit >= 0) dot(u, v, 0xffedbc);
   }
 }
 slot = 16;
