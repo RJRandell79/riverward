@@ -21,9 +21,13 @@ UI implementation and automated checks complete on the feature branch. Physical 
 
 ## Phase 2.2 · v0.1.4
 
-Residential sprites, zoning and the isolated gallery are ready for phone review. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
+PR #4 delivered all existing residential, commercial, industrial and coal station artwork. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
 
 Commercial buildings joined PR #4 after gallery approval. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
+
+## Phase 2.3 · v0.1.5 · awaiting iPhone acceptance
+
+Phase 2.2 delivered all existing residential, commercial, industrial and coal plant artwork. The first approved landscape collection is live with eight meadows, eight woodland overlays and six rock formations. Water and shorelines are integrated. Roads and junctions are integrated. All four collections are approved and integrated. Final physical iPhone acceptance remains open.
 
 ## Later simulation work
 
@@ -64,3 +68,31 @@ Give the player a long-term reason to invest in education. As more residents gai
 Explore schools, technical colleges and universities as ways to build skills over time. Show the workforce education trend alongside the mix of newly opened industries so players can see the effect of investment. Facility types, costs, coverage, training time and the strength of the effect remain open for balancing.
 
 See the [proposed simulation rules](SIMULATION.md#education-and-industrial-development). This is deferred beyond the sprite work.
+
+### Phase 2.3 · second artwork review
+
+The landscape and Safari recovery were confirmed working on iPhone.
+All 31 approved water and shoreline sprites are live.
+Flow, small waves and ripple animation remain deferred.
+
+### Phase 2.3 · roads and junctions
+
+The approved third collection is live. All 16 road masks use the same sprites
+in the gallery and simulation. Lamps and static signals appear at maximum zoom.
+
+### Phase 2.3 · electricity and crossings
+
+The approved timber poles and paired wires share the production renderer.
+Both perpendicular spans leave the road free of poles. See the [profile and
+validation results](SPRITE-SYSTEM.md#phase-23-validation). Physical iPhone
+acceptance remains open.
+
+### Future sprint · visible traffic and congestion mapping
+
+Explore vehicles alongside congestion mapping. The current traffic score is
+shared across an entire connected road component. It cannot identify which
+street is queued. Before drawing queues, define a per-segment load measure and
+use the same values for the traffic overlay and vehicle density or speed.
+Avoid showing a local bottleneck inferred from a component-wide score. Test
+free-flowing and heavily loaded districts, pause behaviour and mobile frame
+cost. No cars, signal cycles, routing or traffic calculations change in Phase 2.3.

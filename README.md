@@ -6,7 +6,7 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 1. Place a coal plant in the central meadow. Every block occupies the tapped tile and its eight neighbours.
 2. Drag a road. Place residential and industrial zones against the same road with their edges touching it. Keep homes away from smoke when space permits.
-3. Drag a power line from beside the station to the edge of each block. A line can cross a road. A developed block also carries power.
+3. Drag a power line from beside the station to the edge of each block. A line can cross a straight road at 90 degrees. Zones on opposite sides can be the endpoints. A developed block also carries power.
 4. Confirm each preview. Press Play and wait four months for the first buildings. Add commercial zones once people move in.
 5. Tap Treasury or Demand for demand, electricity and finances. Aim for a positive annual balance. Taxes settle at the end of December.
 
@@ -19,6 +19,32 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 - Menu includes three manual slots labelled by city and date. Autosave runs after builds, tax changes, every six months and on hiding the page where supported. Cities reopen paused. IndexedDB falls back to localStorage if the database cannot open. Quotas, private browsing and eviction can prevent persistence. Export JSON before clearing data, changing browsers or switching hosts.
 
 **Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
+
+## Electricity artwork · v0.1.5
+
+[Review the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Sprite sheet](public/electricity.png) · [Coal station to industry](docs/screens/electricity.webp) · [Four bends](docs/screens/bends.webp)
+
+Compare the wooden poles at 19 and 26 px, then inspect the crossarms at 80 px. The two perpendicular crossings carry two parallel wires without a support. The live map uses the approved sheet. [Performance and acceptance notes](docs/SPRITE-SYSTEM.md#phase-23-validation) cover the feature build.
+
+| Alderwick v0.1.4 | Alderwick v0.1.5 | New crossing at maximum zoom |
+| --- | --- | --- |
+| ![Previous map](docs/screens/phase23-old.webp) | ![Integrated sprites](docs/screens/phase23-new.webp) | ![Paired wires over the road](docs/screens/phase23-cross.webp) |
+
+## Roads and junctions · v0.1.5
+
+[Open the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Road sheet](public/roads.png) · [High Street](docs/screens/roads.webp) · [Alderwick in the simulation](docs/screens/roads-live.webp)
+
+Compare the sixteen road connections at 19, 26 and 64 px. Choose 80 px to inspect lampposts and traffic lights. The simulation uses the same sheet. Crossings leave space for paired overhead wires.
+
+## Landscape artwork · v0.1.5 preview
+
+[Terrain gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Landscape sheet](public/landscape.png) · [Water sheet](public/water.png)
+
+The game and gallery share eight meadow tiles, eight woodland overlays and six rock formations. The 31 water sprites combine riverbeds, surface ripples, banks, rounded corners and reeds. Beaches stay on the water side of the grid. These Chromium captures show the same Alderwick view at 390 × 844 CSS pixels.
+
+| Before | Approved landscape | With water and shorelines |
+| --- | --- | --- |
+| ![Alderwick before integration](docs/screens/landscape-before.webp) | ![Alderwick with the new landscape](docs/screens/landscape-after.webp) | ![Alderwick riverbanks](docs/screens/water-after.webp) |
 
 ## Zone artwork · v0.1.4
 
@@ -53,3 +79,16 @@ Tap **Treasury** for tax and accounts or **Demand** for the three scores. The da
 | ![Previous dashboard](docs/screens/before.webp) | ![Dashboard](docs/screens/after.webp) | ![Inspecting a commercial zone](docs/screens/sheet.webp) | ![Five road tiles](docs/screens/purchase.webp) |
 
 See [UI conventions](docs/UI-DESIGN.md). Optional browser regression checks require Python Playwright with Chromium. Run `npm run build`, start `npm run preview` and run `python scripts/ui-smoke.py http://127.0.0.1:4173/` from another terminal against the local preview. Set CHROMIUM for a custom executable. The test uses an isolated browser context.
+
+### If the page opens blank
+
+Keep Safari website data intact. Clearing it can erase locally saved cities.
+Open [the single-file game](https://rjrandell79.github.io/riverward/Riverward.html)
+online in your usual browser profile. This loads the code, styles and graphics
+in one document on the same origin, so your normal saved cities remain available.
+Close other Riverward tabs before playing to avoid overlapping autosaves.
+After exporting a backup, close all Riverward tabs and reopen the normal link
+to pick up the updated offline worker. Private browsing has separate storage.
+
+Run `python scripts/startup-smoke.py` against a clean local production preview
+to test stale page recovery and same-origin saves.

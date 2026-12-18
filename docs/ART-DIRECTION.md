@@ -81,3 +81,74 @@ of growth and land value. The twin cooling towers and roof bolt identify it
 at low zoom. The conveyor connects the stockpile to the turbine hall.
 The map uses the approved static sprite. The chimney attachment at (156, 12)
 in source pixels is reserved for future smoke animation.
+
+## Road/power crossings (Phase 2.3)
+Draw a continuous pair of overhead wires perpendicular to the road, with no pole, foundation or pole shadow on the crossing tile. A zone footprint may be an endpoint. Never paint cable routes through building artwork. Ordinary line tiles retain their poles. The gallery and map share the approved electricity sheet.
+
+## Landscape collection 1 · approved and integrated
+
+Open [the isolated terrain gallery](https://rjrandell79.github.io/riverward/terrain.html) and [source sheet](../public/landscape.png).
+Run `node scripts/landscape.mjs` with Node 22+ to regenerate the original pixel artwork.
+The script uses fixed local seeds, hand-placed tree groups and stone formations, and the
+same PNG encoding technique as the residential artwork. No outside assets are used.
+The offline cache version includes the PNG bytes. Review any replacement before integration.
+
+Rows contain eight opaque meadows, eight transparent woodland overlays and six transparent
+stone overlays, with two unused cells. The 512 × 192 RGBA sheet decodes to 384 KiB.
+The map and isolated gallery share these exact pixels. Meadows share a #92aa6d base with short grass strokes
+and occasional thin earth. Rounded broadleaf crowns contrast with cooler tiered pines.
+Warm stone tops break into cool shaded faces. Shadows fall south-east within each tile.
+Evaluate the assembled scenes at 19 and 26 px before inspecting pixels at 64 and 80 px.
+
+## Water and shoreline collection 2 · approved and integrated
+
+[Open the gallery](https://rjrandell79.github.io/riverward/terrain.html) or inspect
+[water.png](../public/water.png). Run `node scripts/water.mjs` with Node 22+ to
+reproduce the original pixel art. No external art or simulation randomness is used.
+
+The open-water bed uses #487f91 with short low-contrast strokes. Shallows shift
+towards #6aa69f and pale olive reflections before reaching a narrow #d7c087 bank.
+Pebbles and small reed beds break up selected edges. The entire beach occupies the
+water side of the boundary, leaving neighbouring woodland and rock layers on
+their own land cells. No tree sprite is drawn on sand. The review gallery keeps
+the square grid available for checking where construction stops.
+
+The water surface is static. Keep bright ripple strokes on their own transparent
+layer so they can later drift or change shape independently of the fixed banks.
+Retain the approved landscape and buildings unchanged.
+
+## Roads and junctions · collection 3 approved
+
+[Gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Original PNG](../public/roads.png) · [High Street at maximum zoom](screens/roads.webp)
+
+Regenerate with `node scripts/roads.mjs` using Node 22+. The script draws original
+pixel artwork from distances to straight centre lines and quarter circles. All
+paint, lamps and signal heads are drawn in code without third-party art.
+
+A 32 px slate carriageway (#545e67) has darker gutters and light kerbs with
+jointed grey paving. Grass shows through the transparent verge. Centre dashes
+are one source pixel wide on straights, with seven pixels of warm ivory per
+sixteen. Bends carry shorter runs of paint along the arc. At junctions stop the
+centre dashes and use a single narrow stop bar on each incoming left-hand lane.
+Short stubs end in a rounded kerb. An isolated tile has a compact rectangular pad.
+
+Only at 80 CSS px per tile, show alternating lamp positions along straight runs
+and static traffic lights at T-junctions and crossroads. Poles sit on paving
+and cast small south-east shadows. Lamp arms point across the kerb, perpendicular
+to the adjacent carriageway. On a four-way junction two signal posts carry
+lamp arms. All heads stay upright. East and west heads show mirrored side profiles
+with projecting visors and a thin edge of the active lens. The north-east head shows only its rear casing and mounting rail.
+The south-west head retains its front view.
+Signal colours are decorative and have no effect on the simulation.
+
+## Electricity · collection 4 approved
+
+The [gallery](https://rjrandell79.github.io/riverward/terrain.html) pairs the
+[original sheet](../public/electricity.png) with approved roads and buildings.
+Run `node scripts/electricity.mjs` to reproduce the artwork from pixel primitives.
+A timber post carries two ceramic fittings. North–south wires run vertically
+and east–west wires run horizontally. At a bend, a diagonal timber brace
+supports two nested right angles. The outer wire travels farther on both
+axes so the two wires stay separate. A pale edge keeps each wire readable
+over asphalt. Both wires continue over roads without a post or its shadow.
+The overlay communicates power status. There is no glow or animation.

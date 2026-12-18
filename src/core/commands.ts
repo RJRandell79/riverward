@@ -1,5 +1,6 @@
-import { index, point, type Point } from "./grid";
+import { index, point, near, type Point } from "./grid";
 import type { City, Kind } from "./world";
+import { crossingMasks, perpendicularCrossing } from "./connectivity";
 import { price } from "./config";
 export type Tool = keyof typeof price;
 export type Command = { tool: Tool; a: Point; b: Point };
@@ -31,7 +32,14 @@ function path(a: Point, b: Point) {
   }
   return result;
 }
-export function preview(c: City, map: string[], { tool, a, b }: Command) {
+// Can the remaining arms still form a perpendicular crossing? A missing
+// arm is normal during repairs. Conflicting axes only occur in older layouts.
+function canFinishCrossing({ road, wire }: { road: number; wire: number }) {
+  return ((road & 5) === 0 && (wire & 10) === 0) ||
+    ((road & 10) === 0 && (wire & 5) === 0);
+}
+
+function planConstruction(c: City, map: string[], { tool, a, b }: Command, legacyFixture = false) {
   const owners = occupancy(c),
     tiles: Point[] = [],
     bad = new Set<number>(),
@@ -72,19 +80,63 @@ export function preview(c: City, map: string[], { tool, a, b }: Command) {
     }
     if (!line) changes.set(index(b), tool);
   }
+  if (!error && line && !legacyFixture) {
+    // Evaluate the complete proposed drag, including neighbouring existing crossings.
+    const after = (id: number) => changes.has(id) ? changes.get(id) ?? undefined : c.lots[id]?.kind;
+    const before = (id: number) => c.lots[id]?.kind;
+    const buildingAt = (id: number) => {
+      const owner = owners.get(id);
+      if (owner === undefined) return false;
+      const kind = after(owner);
+      return kind !== undefined && !road(kind) && !wire(kind);
+    };
+    const affected = new Set<number>();
+    for (const id of changes.keys()) {
+      affected.add(id);
+      for (const j of near(id)) affected.add(j);
+    }
+    for (const id of affected) {
+      if (after(id) !== "Crossing") continue;
+      const next = crossingMasks(id, after, buildingAt);
+      if (perpendicularCrossing(next.road,next.wire)) continue;
+      if (before(id) === "Crossing") {
+        const old = crossingMasks(id, before, buildingAt);
+        if (old.road === next.road && old.wire === next.wire) continue;
+        // Rebuilding adjacent road tiles must not require simultaneous cable
+        // repairs. Preserve any viable axis, but don't let a pre-existing
+        // legacy overlap block a road. New shared tiles always check above.
+        if (tool === "Road" && (canFinishCrossing(next) || !canFinishCrossing(old)))
+          continue;
+      }
+      bad.add(id);
+      for (const j of near(id)) if (changes.has(j)) bad.add(j);
+      error = "Power lines must cross straight roads at 90°";
+    }
+  }
   const cost = changes.size * price[tool];
   if (!error && !cost) error = "Already built";
   if (!error && cost > c.cash) error = "Insufficient funds";
   return { cost, error, tiles, bad, changes };
 }
-export function commit(c: City, map: string[], cmd: Command) {
-  const plan = preview(c, map, cmd);
+export function preview(c: City, map: string[], cmd: Command) {
+  return planConstruction(c,map,cmd);
+}
+function applyPlan(c: City, map: string[], cmd: Command, legacyFixture = false) {
+  const plan = planConstruction(c,map,cmd,legacyFixture);
   if (plan.error) return c;
   const lots = { ...c.lots };
   for (const [id, kind] of plan.changes)
     if (kind) lots[id] = { kind, level: 0, progress: 0 };
     else delete lots[id];
   return { ...c, cash: c.cash - plan.cost, lots };
+}
+
+export function commit(c: City, map: string[], cmd: Command) {
+  return applyPlan(c,map,cmd);
+}
+// Only for reproducing the historical built-in Alderwick sample, never player tools.
+export function commitLegacyFixture(c: City, map: string[], cmd: Command) {
+  return applyPlan(c,map,cmd,true);
 }
 
 export class ConstructionHistory {

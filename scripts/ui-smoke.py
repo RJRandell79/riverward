@@ -153,7 +153,7 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#name')?.textContent==='Rivermere'")
     page.click("#menu")
     assert not loc("#autoZoom").is_checked()
-    assert "v0.1.4" in text("#build")
+    assert "v0.1.5" in text("#build")
     # The gallery can compare every band offline without touching the current city.
     page.goto(url + "?sprites")
     page.wait_for_selector("figure")

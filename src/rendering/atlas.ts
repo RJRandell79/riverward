@@ -2,7 +2,14 @@ import coalUrl from "/coal.png?url&inline";
 import industrialUrl from "/industrial.png?url";
 import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
-export const TILE = 64;
+import { landscape, sheet } from "./landscape";
+import { waterSheet, waterSprites } from "./water";
+import { electricitySheet, electricitySprites } from "./electricity";
+import { roadDetail, roadSheet, roadSprites, signalLenses } from "./roads";
+import { TILE } from "./tile";
+export { TILE };
+export type EnvironmentCategory = "Grass" | "Forest" | "Rock" | "Water" | "Shoreline" | "Road" | "Line" | "Crossing";
+export type EnvironmentLayer = "terrain" | "transition" | "detail" | "road" | "electricity";
 export interface Sprite {
   id: string;
   category: string;
@@ -19,10 +26,17 @@ export interface Sprite {
   family?: number;
   variant: number;
   connectivity?: number;
+  environment?: EnvironmentCategory;
+  layer?: EnvironmentLayer;
+  transitionMask?: { cardinal: number; diagonal: number };
   frames?: string[];
   attachments?: Record<string, [number, number]>;
 }
 export const atlases = {
+  landscape: sheet,
+  water: waterSheet,
+  roads: roadSheet,
+  electricity: electricitySheet,
   coal: { url: coalUrl, width: 3 * TILE, height: 3 * TILE },
   industrial: { url: industrialUrl, width: 1152, height: 1152 },
   commercial: { url: commercialUrl, width: 768, height: 1152 },
@@ -161,10 +175,11 @@ manifest.push({
   variant: 0,
   attachments: { chimney: [156, 12] },
 });
-export function validate(entries: Sprite[]) {
+type Sources = Record<string, {url:string; width:number; height:number}>;
+export function validate(entries: Sprite[], sources: Sources = atlases) {
   const ids = new Set<string>();
   for (const s of entries) {
-    const atlas = atlases[s.atlas as keyof typeof atlases];
+    const atlas = sources[s.atlas];
     if (
       !s.id ||
       ids.has(s.id) ||
@@ -180,59 +195,97 @@ export function validate(entries: Sprite[]) {
       s.y + s.height > atlas.height
     )
       throw Error("Invalid sprite " + s.id);
+    const validMask = (n: number) => Number.isInteger(n) && n >= 0 && n <= 15;
+    if (s.connectivity !== undefined && !validMask(s.connectivity))
+      throw Error("Invalid connectivity " + s.id);
+    if (s.transitionMask && (!validMask(s.transitionMask.cardinal) || !validMask(s.transitionMask.diagonal)))
+      throw Error("Invalid transition " + s.id);
+    if (s.environment) {
+      const layers: Record<EnvironmentCategory, EnvironmentLayer[]> = {
+        Grass: ["terrain", "detail"], Forest: ["terrain", "detail"], Rock: ["terrain", "detail"],
+        Water: ["terrain", "detail"], Shoreline: ["transition"], Road: ["road"],
+        Line: ["electricity"], Crossing: ["road", "electricity"],
+      };
+      if (s.columns !== 1 || s.rows !== 1 || !s.layer || !layers[s.environment]?.includes(s.layer) ||
+          !Number.isInteger(s.variant) || s.variant < 0)
+        throw Error("Invalid environment sprite " + s.id);
+    } else if (s.layer || s.transitionMask) throw Error("Missing environment category " + s.id);
     ids.add(s.id);
   }
   for (const s of entries)
     for (const frame of s.frames ?? [])
       if (!ids.has(frame)) throw Error("Missing frame " + frame);
 }
-validate(manifest);
-const sprites = new Map(manifest.map((s) => [s.id, s]));
-const images = new Map<string, HTMLImageElement>();
-export async function preload(only?: keyof typeof atlases) {
-  await Promise.all(
-    Object.entries(atlases).map(async ([id, a]) => {
-      if (only && id !== only) return;
-      const image = new Image();
-      image.src = a.url;
-      try {
-        await image.decode();
-        if (image.naturalWidth !== a.width || image.naturalHeight !== a.height)
-          throw Error("Unexpected atlas size");
-        images.set(id, image);
-      } catch (error) {
-        console.warn("Using fallback for " + id, error);
-      }
-    }),
-  );
-  return only ? images.has(only) : images.size === Object.keys(atlases).length;
+// Separate image caches let isolated galleries review unreleased sheets.
+export function createRenderer<T extends Sources>(sources:T, entries:Sprite[]) {
+  validate(entries, sources);
+  const sprites = new Map(entries.map((s) => [s.id, s]));
+  const images = new Map<string, HTMLImageElement>();
+  async function preload(only?: keyof T & string) {
+    await Promise.all(
+      Object.entries(sources).map(async ([id, a]) => {
+        if (only && id !== only) return;
+        const image = new Image();
+        image.src = a.url;
+        try {
+          await image.decode();
+          if (image.naturalWidth !== a.width || image.naturalHeight !== a.height)
+            throw Error("Unexpected atlas size");
+          images.set(id, image);
+        } catch (error) {
+          console.warn("Using fallback for " + id, error);
+        }
+      }),
+    );
+    return only ? images.has(only) : images.size === Object.keys(sources).length;
+  }
+  function sprite(
+    g: CanvasRenderingContext2D,
+    id: string,
+    x: number,
+    y: number,
+    X: (x: number) => number,
+    Y: (y: number) => number,
+  ) {
+    const s = sprites.get(id),
+      image = s && images.get(s.atlas);
+    if (!s || !image) return false;
+    // Filter when reducing heavily, keep the original pixel edges near native size.
+    g.imageSmoothingEnabled = X(1) - X(0) < 48;
+    if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "medium";
+    const u = x - s.anchor[0],
+      v = y - s.anchor[1];
+    g.drawImage(
+      image,
+      s.x,
+      s.y,
+      s.width,
+      s.height,
+      X(u),
+      Y(v),
+      X(u + s.columns) - X(u),
+      Y(v + s.rows) - Y(v),
+    );
+    return true;
+  }
+  return {preload, sprite};
 }
-export function sprite(
-  g: CanvasRenderingContext2D,
-  id: string,
-  x: number,
-  y: number,
-  X: (x: number) => number,
-  Y: (y: number) => number,
+export const productionManifest = [...manifest, ...landscape, ...waterSprites, ...roadSprites, ...electricitySprites];
+export const {preload, sprite} = createRenderer(atlases, productionManifest);
+
+// Share the approved composition between the gallery and the live map.
+// Precompute static lens IDs once, including empty lists for non-junctions.
+const lenses = Array.from({ length: 16 }, (_, mask) => signalLenses(mask));
+export function drawRoad(
+  g: CanvasRenderingContext2D, mask: number, zoom: number,
+  x: number, y: number, X: (n: number) => number, Y: (n: number) => number,
+  crossing = false,
 ) {
-  const s = sprites.get(id),
-    image = s && images.get(s.atlas);
-  if (!s || !image) return false;
-  // Filter when reducing heavily, keep the original pixel edges near native size.
-  g.imageSmoothingEnabled = X(1) - X(0) < 48;
-  if (g.imageSmoothingEnabled) g.imageSmoothingQuality = "medium";
-  const u = x - s.anchor[0],
-    v = y - s.anchor[1];
-  g.drawImage(
-    image,
-    s.x,
-    s.y,
-    s.width,
-    s.height,
-    X(u),
-    Y(v),
-    X(u + s.columns) - X(u),
-    Y(v + s.rows) - Y(v),
-  );
+  if (!sprite(g, roadSprites[mask].id, x, y, X, Y)) return false;
+  const detail = roadDetail(mask, zoom, x, y, crossing);
+  if (detail) {
+    sprite(g, detail, x, y, X, Y);
+    for (const id of lenses[mask]) sprite(g, id, x, y, X, Y);
+  }
   return true;
 }

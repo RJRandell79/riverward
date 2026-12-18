@@ -9,6 +9,24 @@
     <title>Riverward</title>
   </head>
   <body>
+    <div id="startup" hidden role="alert" style="position:fixed;inset:0;z-index:10;background:#192b32;color:#f5ecda;padding:12vh 8vw;font:16px/1.5 system-ui">
+      <strong>Riverward is taking longer than expected.</strong>
+      <p>Check your connection and try the single-file version in this browser. Keep your website data to preserve saved cities.</p>
+      <a style="color:#99e4bf" href="./Riverward.html">Open Riverward</a>
+    </div>
+    <script>
+      // Runs independently of the module, even if its hashed URL is unavailable.
+      setTimeout(function () {
+        const panel = document.getElementById("startup");
+        if (!panel) return;
+        if (location.pathname.endsWith("/Riverward.html") || location.protocol === "file:") {
+          panel.querySelector("a").href = "./";
+          panel.querySelector("a").textContent = "Return to the main page";
+          panel.querySelector("p").textContent = "Try the main page online. Keep your website data to preserve saved cities.";
+        }
+        panel.hidden = false;
+      }, 6000);
+    </script>
     <header></header>
     <main>
       <canvas

@@ -3,13 +3,16 @@ function asset(path) {
   return readFileSync("dist/" + path, "utf8");
 }
 function standaloneScript(path) {
-  const source = asset(path);
+  let source = asset(path);
   // Vite resolves public images relative to the emitted assets/*.js module.
-  const atlas = "../industrial.png";
-  if (!source.includes(atlas))
-    throw Error("Missing industrial atlas reference in portable build");
-  const png = readFileSync("dist/industrial.png").toString("base64");
-  return source.replaceAll(atlas, "data:image/png;base64," + png);
+  for (const name of ["industrial.png", "landscape.png", "water.png", "roads.png", "electricity.png"]) {
+    const atlas = "../" + name;
+    if (!source.includes(atlas))
+      throw Error("Missing portable atlas reference for " + name);
+    const png = readFileSync("dist/" + name).toString("base64");
+    source = source.replaceAll(atlas, "data:image/png;base64," + png);
+  }
+  return source;
 }
 const html = asset("index.html")
   .replace(

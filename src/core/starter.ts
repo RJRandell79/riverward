@@ -1,11 +1,11 @@
 import { city, terrain } from "./world";
-import { commit, type Tool } from "./commands";
+import { commitLegacyFixture, type Tool } from "./commands";
 import { tick } from "./simulation";
 export function starter() {
   let c = city();
   const map = terrain(c.seed);
   function add(tool: Tool, x: number, y: number, u = x, v = y) {
-    c = commit(c, map, { tool, a: { x, y }, b: { x: u, y: v } });
+    c = commitLegacyFixture(c, map, { tool, a: { x, y }, b: { x: u, y: v } });
   }
   add("Road", 27, 30, 42, 30);
   add("Road", 27, 34, 42, 34);

@@ -22,7 +22,9 @@ import { render, type Mode, type Layer } from "./render";
 import { slot } from "./storage";
 import { preload } from "./rendering/atlas";
 import { gallery } from "./rendering/gallery";
-if (new URLSearchParams(location.search).has("sprites")) gallery();
+import { terrainGallery } from "./rendering/terrain-gallery";
+if (new URLSearchParams(location.search).has("terrain")) terrainGallery();
+else if (new URLSearchParams(location.search).has("sprites")) gallery();
 else startGame();
 function startGame() {
   const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
@@ -131,6 +133,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[v % 12] +
     " " +
     (2000 + Math.floor(v / 12));
+  let startup = document.getElementById("startup");
   let frame = 0,
     timer = 0,
     last = 0;
@@ -140,6 +143,10 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
       frame = 0;
       if (buildZoom.step(now)) draw();
       render(canvas, cam, c, map, s, layer, plan, focus, mode !== "Inspect");
+      if (startup) {
+        startup.remove();
+        startup = null;
+      }
       $("#plus").toggleAttribute("disabled", cam.z >= MAX_ZOOM);
     });
   }
@@ -592,11 +599,13 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
   window.onkeydown = (e) => {
     if (e.key === "Escape" && !dialog.open && !$("#plan").hidden) dismiss();
   };
+  // An interrupted launch must not replace a saved city with the starter.
+  let autosaveRead = false;
   document.onvisibilitychange = () => {
     last = performance.now();
-    if (document.hidden) save();
+    if (document.hidden && autosaveRead) save();
   };
-  window.onpagehide = () => save();
+  window.onpagehide = () => { if (autosaveRead) save(); };
   setInterval(() => {
     const now = performance.now();
     if (
@@ -627,6 +636,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
   slot("auto")
     .then((raw) => {
       if (raw && c === initial && !playing && !cmd) load(decode(raw));
+      autosaveRead = true;
     })
     .catch(() => notice("Autosave unavailable. Check saved cities.", "error"));
   if (

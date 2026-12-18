@@ -1,7 +1,14 @@
-import { commercialId, industrialId, sprite } from "./rendering/atlas";
+import { electricityId } from "./rendering/electricity";
+import { drawRoad, commercialId, industrialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
 import { bandFor } from "./core/appearance";
-import { point, index, N, near } from "./core/grid";
+import { point, index, N } from "./core/grid";
+import { CARDINAL, ConnectivityCache } from "./rendering/connectivity";
+import { LandscapeCache } from "./rendering/landscape";
+const caches = new WeakMap<HTMLCanvasElement, {
+  connectivity: ConnectivityCache;
+  landscape: LandscapeCache;
+}>();
 import { road, wire, type Tool, type preview } from "./core/commands";
 import type { City, Kind } from "./core/world";
 import type { analyse } from "./core/simulation";
@@ -102,6 +109,14 @@ export function render(
   focus?: number,
   isBuilding = false,
 ) {
+  let cache = caches.get(canvas);
+  if (!cache) {
+    cache = { connectivity: new ConnectivityCache(), landscape: new LandscapeCache() };
+    caches.set(canvas, cache);
+  }
+  const { connectivity, landscape } = cache;
+  connectivity.sync(c, map);
+  landscape.sync(c.seed, map);
   const g = canvas.getContext("2d")!,
     d = canvas.width / cam.w,
     z = cam.z * d;
@@ -121,7 +136,7 @@ export function render(
     };
   }
   const visible: number[] = [];
-  g.fillStyle = "#538fa9";
+  g.fillStyle = "#487f91";
   g.fillRect(0, 0, canvas.width, canvas.height);
   for (
     let y = Math.max(0, Math.floor(top));
@@ -137,60 +152,78 @@ export function render(
         b = box(x, y, 16),
         v = (Math.imul(i + 15, 1597334677) >>> 8) % 29;
       visible.push(i);
-      const t = map[i],
-        wet = t === "Water",
-        shore = near(i).some((j) => (map[j] === "Water") !== wet);
-      b(
-        0,
-        0,
-        16,
-        16,
-        wet
-          ? shore
-            ? "#65c7ce"
-            : "#439ed0"
-          : shore
-            ? "#e7ce8c"
-            : ["#a0c76d", "#a7cd72", "#a3ca6e", "#a3c76b"][v % 4],
-      );
-      if (wet) {
-        b(v % 11, (v % 12) + 2, 5, 1, "#82d5e2");
-        if (v % 3 === 0) b(4, 11, 3, 1, "#bae7e9");
-      } else {
-        b((v % 12) + 1, (v % 11) + 2, 2, 1, "#80ad54");
-        b((v % 9) + 3, v % 13, 2, 1, "#c0de7d");
-        if (t === "Forest") {
-          tree(b, 4, 5 + (v % 3), v % 2);
-          tree(b, 11, 8, 1);
-          tree(b, 6, 12, 0);
+      const t = map[i], k = c.lots[i]?.kind;
+      // Buildings and zoning fully cover all nine cells, including clipped edges.
+      // Keep their IDs in visible so the later owner pass still draws them.
+      const occupied = s.owners.has(i);
+      if (occupied && !(k && (road(k) || wire(k)))) continue;
+      if (t === "Water") {
+        const mask = connectivity.cardinal[i];
+        const layers = landscape.waterAt(i, mask, connectivity.diagonal[i]);
+        // Every layer shares one image, so the bed also checks decode readiness.
+        if (sprite(g, layers[0], x, y, X, Y)) {
+          for (let j = 1; j < layers.length; j++)
+            sprite(g, layers[j], x, y, X, Y);
+        } else {
+          b(0, 0, 16, 16, mask ? "#65c7ce" : "#439ed0");
+          b(v % 11, (v % 12) + 2, 5, 1, "#82d5e2");
+          if (v % 3 === 0) b(4, 11, 3, 1, "#bae7e9");
         }
-        if (t === "Rock") {
-          b(2, 7, 12, 7, "#686f6d");
-          b(4, 4, 8, 9, "#939690");
-          b(5, 3, 5, 3, "#dfdcc1");
-          b(3, 8, 5, 3, "#babdb2");
+      } else {
+        // Sand is confined to water cells, even beside woodland.
+        if (!sprite(g, landscape.base(i), x, y, X, Y)) {
+          b(0, 0, 16, 16, ["#a0c76d", "#a7cd72", "#a3ca6e", "#a3c76b"][v % 4]);
+          b((v % 12) + 1, (v % 11) + 2, 2, 1, "#80ad54");
+          b((v % 9) + 3, v % 13, 2, 1, "#c0de7d");
+        }
+        if (!occupied && (t === "Forest" || t === "Rock") &&
+            !sprite(g, landscape.detail(i, t), x, y, X, Y)) {
+          if (t === "Forest") {
+            tree(b, 4, 5 + (v % 3), v % 2);
+            tree(b, 11, 8, 1);
+            tree(b, 6, 12, 0);
+          } else {
+            b(2, 7, 12, 7, "#686f6d");
+            b(4, 4, 8, 9, "#939690");
+            b(5, 3, 5, 3, "#dfdcc1");
+            b(3, 8, 5, 3, "#babdb2");
+          }
         }
       }
-      const k = c.lots[i]?.kind;
-      if (k && road(k)) {
+      if (k && road(k) &&
+          !drawRoad(g, connectivity.road[i], cam.z, x, y, X, Y, k === "Crossing")) {
+        // Keep the connected procedural surface while the atlas is unavailable.
         b(2, 2, 12, 12, "#525865");
-        for (const j of near(i))
-          if (s.roads.has(j)) {
-            const dx = point(j).x - x,
-              dy = point(j).y - y;
+        for (const [dx,dy,bit] of CARDINAL)
+          if (connectivity.road[i] & bit) {
             b(2 + dx * 2, 2 + dy * 2, 12, 12, "#525865");
             b(7 + dx * 6, 7 + dy * 6, dx ? 3 : 2, dy ? 3 : 2, "#ffe9aa");
           }
       }
       if (k && wire(k)) {
-        const u = box(x, y, 24);
-        for (const j of near(i))
-          if (c.lots[j] && wire(c.lots[j].kind)) {
-            const dx = point(j).x - x,
-              dy = point(j).y - y;
-            u(dx < 0 ? 0 : 11, dy < 0 ? 0 : 7, dx ? 13 : 2, dy ? 17 : 1, ink);
+        const mask = connectivity.wire[i];
+        const id = electricityId(mask, k === "Crossing" ? connectivity.road[i] : undefined);
+        if (!id || !sprite(g, id, x, y, X, Y)) {
+          // Keep unrepresentable legacy junctions pole-free. Also used
+          // while the atlas loads or if decoding fails.
+          if (k === "Crossing") {
+            const span = id === "span-10" ? 10 : id === "span-5" ? 5 : mask;
+            const cable = box(x, y, 64);
+            for (const [dx, dy, bit] of CARDINAL) {
+              if (!(span & bit)) continue;
+              for (const offset of [-7, 7]) {
+                if (dx) cable(dx < 0 ? 0 : 31, 22 + offset, 33, 2, ink);
+                else cable(31 + offset, dy < 0 ? 0 : 22, 2, dy < 0 ? 24 : 42, ink);
+              }
+            }
+          } else {
+            const u = box(x, y, 24);
+            for (const [dx, dy, bit] of CARDINAL)
+              if (mask & bit)
+                u(dx < 0 ? 0 : 11, dy < 0 ? 0 : 7, dx ? 13 : 2, dy ? 17 : 1, ink);
+            pole(u);
           }
-        pole(u);
+        }
       }
       if (!isBuilding && cam.z >= 15) {
         g.fillStyle = "#21443426";
