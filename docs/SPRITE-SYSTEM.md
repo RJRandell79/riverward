@@ -98,13 +98,17 @@ scrolling the coastline itself. No frame loop or water-flow model is included.
 ### Road sheet · gallery only
 
 The isolated gallery registers roads.png in its own instance of the shared
-renderer. The 256 × 384 transparent atlas adds 384 KiB decoded in the gallery.
+renderer. The 256 × 576 transparent atlas adds 576 KiB decoded in the gallery.
 It is included in offline and single-file builds. The live map still uses its
 previous road graphics pending approval.
 
 Slots 0–15 correspond directly to the N/E/S/W road mask. Slots 16–22 overlay
 lamps or signal posts for masks 5, 10, 7, 11, 13, 14 and 15 in that order.
-Slot 23 is empty. Each source rectangle is 64 × 64. Overlay selection uses the
+Slot 23 is empty. Slots 24–35 are transparent active lenses, with one row
+each for red, amber and green and columns ordered north, east, south, west.
+The static preview chooses green for north–south and red for east–west.
+A future visual timer can change either axis through signalLenses without
+redrawing the housing or altering road connectivity. Each source rectangle is 64 × 64. Overlay selection uses the
 camera's maximum CSS zoom regardless of device pixel ratio. Road/power tiles
 reserve the detail area for the future cable. The street scenes use actual
 orthogonal infrastructure masks from isolated lot fixtures.

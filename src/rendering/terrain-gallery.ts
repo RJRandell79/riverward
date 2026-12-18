@@ -13,7 +13,7 @@ import { sheet, landscape, sample, kinds } from "./landscape";
 
 import { waterSheet, waterLayers } from "./water";
 
-import { roadDetail, roadSheet, roadSprites } from "./roads";
+import { roadDetail, roadSheet, roadSprites, signalLenses } from "./roads";
 
 export async function terrainGallery() {
   const { preload, sprite } = createRenderer({ ...atlases, roads: roadSheet }, [
@@ -151,6 +151,8 @@ export async function terrainGallery() {
         (detail && !sprite(g, detail, x, y, edge, edge))
       )
         rect(g, x, y, 1, 1, "#7d3e46");
+      if (detail)
+        for (const id of signalLenses(mask)) sprite(g, id, x, y, edge, edge);
     }
     const streets = group("Street scenes");
     function street(

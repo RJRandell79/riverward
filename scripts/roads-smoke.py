@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         const draw=CanvasRenderingContext2D.prototype.drawImage;
         window.cells=new Set();
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
-          if(img.naturalWidth===256 && img.naturalHeight===384)
+          if(img.naturalWidth===256 && img.naturalHeight===576)
             window.cells.add(args[0]/64+4*args[1]/64);
           return draw.call(this,img,...args)
         }
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     for z in [19,26,64,80,26]:
         page.evaluate("window.cells.clear()")
         page.select_option("#terrain-scale",str(z))
-        assert page.evaluate("[...window.cells].sort((a,b)=>a-b)") == list(range(23 if z==80 else 16))
+        assert page.evaluate("[...window.cells].sort((a,b)=>a-b)") == (list(range(23))+[25,27,32,34] if z==80 else list(range(16)))
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     reference=street()
     page.context.set_offline(True)

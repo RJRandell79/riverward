@@ -2,7 +2,7 @@ import roadUrl from "/roads.png?url";
 import { MAX_ZOOM } from "../camera";
 import { TILE, type Sprite } from "./atlas";
 
-export const roadSheet = { url: roadUrl, width: 4 * TILE, height: 6 * TILE };
+export const roadSheet = { url: roadUrl, width: 4 * TILE, height: 9 * TILE };
 const detailMasks = [5, 10, 7, 11, 13, 14, 15];
 const masks = Array.from({ length: 16 }, (_, i) => i);
 export const roadSprites: Sprite[] = [...masks, ...detailMasks].map(
@@ -39,4 +39,35 @@ export function roadDetail(
   if (zoom < MAX_ZOOM || crossing) return;
   if ((mask === 5 && y % 2 === 1) || (mask === 10 && x % 2 === 1)) return;
   return details.get(mask);
+}
+
+// One active lens per connected arm. Static preview, no signal timer.
+const colors = ["red", "amber", "green"] as const;
+for (let side = 0; side < 4; side++) {
+  const frames = colors.map((color) => `signal-${side}-${color}`);
+  frames.forEach((id, phase) =>
+    roadSprites.push({
+      ...roadSprites[16],
+      id,
+      x: side * TILE,
+      y: (6 + phase) * TILE,
+      connectivity: 1 << side,
+      variant: 2 + phase,
+      frames: phase === 0 ? frames : undefined,
+    }),
+  );
+}
+
+export function signalLenses(
+  mask: number,
+  northSouth: (typeof colors)[number] = "green",
+  eastWest: (typeof colors)[number] = "red",
+) {
+  if (![7, 11, 13, 14, 15].includes(mask)) return [];
+  const ids: string[] = [];
+  for (let side = 0; side < 4; side++) {
+    if (mask & (1 << side))
+      ids.push(`signal-${side}-${side % 2 ? eastWest : northSouth}`);
+  }
+  return ids;
 }

@@ -1,6 +1,11 @@
 import { expect, test } from "vitest";
 import { atlases, productionManifest, validate } from "../src/rendering/atlas";
-import { roadSprites, roadDetail, roadSheet } from "../src/rendering/roads";
+import {
+  roadSprites,
+  roadDetail,
+  roadSheet,
+  signalLenses,
+} from "../src/rendering/roads";
 import { MAX_ZOOM } from "../src/camera";
 
 test("review sheet covers every road mask once and is isolated from gameplay", () => {
@@ -9,7 +14,7 @@ test("review sheet covers every road mask once and is isolated from gameplay", (
     ...atlases,
     roads: roadSheet,
   });
-  expect(new Set(roadSprites.map((s) => [s.x, s.y].join())).size).toBe(23);
+  expect(new Set(roadSprites.map((s) => [s.x, s.y].join())).size).toBe(35);
   expect(
     roadSprites.filter((s) => s.variant === 0).map((s) => s.connectivity),
   ).toEqual(Array.from({ length: 16 }, (_, i) => i));
@@ -41,4 +46,26 @@ test("signals and lamps are separate, maximum zoom only, and skip crossings", ()
   expect(roadDetail(10, MAX_ZOOM, 1, 0)).toBeUndefined();
   expect(roadDetail(5, MAX_ZOOM, 1, 2)).toBe("furniture-5");
   expect(roadDetail(10, MAX_ZOOM, 2, 1)).toBe("furniture-10");
+});
+
+test("lens states stay on their approach and never add a missing arm", () => {
+  for (const mask of [7, 11, 13, 14, 15]) {
+    const ids = signalLenses(mask);
+    expect(ids.length).toBe(mask === 15 ? 4 : 3);
+    for (let side = 0; side < 4; side++) {
+      const color = side % 2 ? "red" : "green";
+      expect(ids.includes(`signal-${side}-${color}`)).toBe(
+        Boolean(mask & (1 << side)),
+      );
+    }
+  }
+  expect(signalLenses(10)).toEqual([]);
+  for (const color of ["red", "amber", "green"] as const) {
+    const ids = signalLenses(15, color, color);
+    ids.forEach((id, side) => {
+      const frame = roadSprites.find((s) => s.id === id)!;
+      expect(frame.x).toBe(side * 64);
+      expect(frame.id).toBe(`signal-${side}-${color}`);
+    });
+  }
 });

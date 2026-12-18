@@ -136,4 +136,6 @@ Only at 80 CSS px per tile, show alternating lamp positions along straight runs
 and static traffic lights at T-junctions and crossroads. Poles sit on paving
 and cast small south-east shadows. Lamp arms point across the kerb, perpendicular
 to the adjacent carriageway. On a four-way junction two signal posts carry
-lamp arms. Signal colours are decorative and have no effect on the simulation.
+lamp arms. East and west signal heads lie horizontally with their red lenses
+facing the approaching traffic. North and south heads stay upright.
+Signal colours are decorative and have no effect on the simulation.

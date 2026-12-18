@@ -2,7 +2,7 @@
 import { deflateSync, crc32 } from "node:zlib";
 import { writeFileSync } from "node:fs";
 const W = 256,
-  H = 384,
+  H = 576,
   pixels = Buffer.alloc(W * H * 4);
 function offset(slot, x, y) {
   if (x < 0 || x > 63 || y < 0 || y > 63)
@@ -138,20 +138,39 @@ function northSouthArm(x, y, dir) {
   rect(x - 2, head + 1, 1, 4, 0xe5e4cf);
   rect(x - 1, head + 1, 2, 4, 0xffe4a1);
 }
-function signal(x, y, go) {
-  pole(x, y, 5);
-  rect(x - 3, y - 11, 7, 10, 0x34434a);
-  rect(x - 2, y - 10, 5, 9, 0x1e2c32);
-  rect(x - 2, y - 11, 5, 1, 0xa6b5ae);
+// Approaches in N/E/S/W order. Only the heads rotate, never the posts.
+const approaches = [
+  [53, 12],
+  [53, 53],
+  [10, 53],
+  [10, 12],
+];
+function signal(side, lit = -1) {
+  const [x, y] = approaches[side];
+  const horizontal = side === 1 || side === 3;
+  if (lit < 0) {
+    pole(x, y, 5);
+    if (horizontal) {
+      rect(x - 5, y - 9, 10, 7, 0x34434a);
+      rect(x - 4, y - 8, 9, 5, 0x1e2c32);
+      rect(x - 5, y - 9, 9, 1, 0xa6b5ae);
+    } else {
+      rect(x - 3, y - 11, 7, 10, 0x34434a);
+      rect(x - 2, y - 10, 5, 9, 0x1e2c32);
+      rect(x - 2, y - 11, 5, 1, 0xa6b5ae);
+    }
+  }
   for (let i = 0; i < 3; i++) {
-    const on = go ? i === 2 : i === 0;
-    const color = on
-      ? go
-        ? 0x62dda2
-        : 0xff7354
-      : [0x854c44, 0x866f44, 0x336653][i];
-    rect(x - 1, y - 10 + i * 3, 3, 2, color);
-    if (on) dot(x - 1, y - 10 + i * 3, 0xffedbc);
+    if (lit >= 0 && i !== lit) continue;
+    // Opposing horizontal approaches mirror each other.
+    const u = horizontal ? x - 4 + 3 * (side === 1 ? 2 - i : i) : x - 1;
+    const v = horizontal ? y - 7 : y - 10 + i * 3;
+    const color =
+      lit < 0
+        ? [0x854c44, 0x866f44, 0x336653][i]
+        : [0xff7354, 0xffbb42, 0x62dda2][i];
+    rect(u, v, horizontal ? 2 : 3, horizontal ? 3 : 2, color);
+    if (lit >= 0) dot(u, v, 0xffedbc);
   }
 }
 slot = 16;
@@ -160,10 +179,7 @@ slot = 17;
 northSouthArm(39, 52, -1);
 for (const [i, mask] of [7, 11, 13, 14, 15].entries()) {
   slot = 18 + i;
-  if (mask & 1) signal(53, 12, true);
-  if (mask & 2) signal(53, 53, false);
-  if (mask & 4) signal(10, 53, true);
-  if (mask & 8) signal(10, 12, false);
+  for (let side = 0; side < 4; side++) if (mask & (1 << side)) signal(side);
   // On the four-way crossing share the signal posts with two short lantern arms.
   if (mask === 15) {
     for (const [x, y] of [
@@ -183,6 +199,12 @@ for (const [i, mask] of [7, 11, 13, 14, 15].entries()) {
   if (!(mask & 4)) northSouthArm(10, 53, -1);
   if (!(mask & 8)) eastWestArm(10, 12, 1);
 }
+// Transparent active lenses, one row per colour, one column per approach.
+for (let phase = 0; phase < 3; phase++)
+  for (let side = 0; side < 4; side++) {
+    slot = 24 + phase * 4 + side;
+    signal(side, phase);
+  }
 // Assert every connected edge matches its opposite on the reference straight.
 for (let m = 0; m < 16; m++)
   for (let side = 0; side < 4; side++)
