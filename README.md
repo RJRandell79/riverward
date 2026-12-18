@@ -20,6 +20,12 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 **Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
 
+## Electricity artwork · awaiting approval
+
+[Review the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Sprite sheet](public/electricity.png) · [Coal station to industry](docs/screens/electricity.webp)
+
+Compare the steel pylons at 19 and 26 px, then inspect the crossarms at 80 px. The two perpendicular crossings carry a single cable without a support. The live map retains its existing electricity graphics during review.
+
 ## Roads and junctions · v0.1.5
 
 [Open the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Road sheet](public/roads.png) · [High Street](docs/screens/roads.webp) · [Alderwick in the simulation](docs/screens/roads-live.webp)

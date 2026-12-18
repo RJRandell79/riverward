@@ -119,3 +119,22 @@ The generator compares every exit pixel with the corresponding straight and
 checks that unconnected edges are transparent. Run scripts/roads-smoke.py
 against a production preview to check that high-detail hardware only appears
 at maximum zoom, and compare the online, offline and portable scenes.
+
+### Electricity review sheet
+
+The gallery uses a separate instance of createRenderer with electricity.png.
+Its 384 × 192 RGBA surface adds 288 KiB decoded in review. The live renderer
+does not register the sheet. Offline cache hashing and portable embedding
+include the PNG so the same review works disconnected.
+
+Read the six-column sheet in row order. Slots 0–15 use the visual wire mask,
+including an isolated tower at zero. The generator bakes the same tower and
+selected half-spans into each tile for one draw call. Slots 16 and 17 carry
+only a north–south or east–west span respectively. Draw the approved road
+first with street furniture suppressed. A straight road mask of 10 selects
+slot 16 and a mask of 5 selects slot 17, including connections to zone edges
+where the visual wire mask may be empty. No cable enters a building tile.
+
+The generator checks all four edges pixel by pixel against the two spans.
+Run scripts/electricity-smoke.py against the production preview to check
+the gallery at all four scales and compare online, offline and portable pixels.

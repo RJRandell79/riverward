@@ -1,11 +1,5 @@
-import {
-  manifest,
-  drawRoad,
-  preload,
-  sprite,
-  type Sprite,
-} from "./atlas";
-import { CARDINAL, shorelineMasks, infrastructureMasks } from "./connectivity";
+import { manifest, drawRoad, preload, sprite, type Sprite } from "./atlas";
+import { shorelineMasks, infrastructureMasks } from "./connectivity";
 import { N, index } from "../core/grid";
 import { city } from "../core/world";
 
@@ -13,20 +7,23 @@ import { sheet, landscape, sample, kinds } from "./landscape";
 
 import { waterSheet, waterLayers } from "./water";
 
+import { electricity, electricitySheet, electricityId } from "./electricity";
 import { roadSheet } from "./roads";
 
 export async function terrainGallery() {
   document.title = "Riverward · Terrain and infrastructure";
   document.body.className = "gallery";
-  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Roads and junctions · Approved</p><p><a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Choose 80 px for street lamps and traffic lights. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
+  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Electricity and crossings · Awaiting approval</p><p><a href="${electricitySheet.url}">Electricity sheet</a> · <a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Compare 26 px gameplay with 80 px to inspect the steelwork and cable crossings. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
   const select = document.querySelector<HTMLSelectElement>("#terrain-scale")!,
     grid = document.querySelector<HTMLInputElement>("#terrain-grid")!,
     labels = document.querySelector<HTMLInputElement>("#terrain-labels")!,
     root = document.querySelector<HTMLElement>("#terrain-samples")!,
     status = document.querySelector<HTMLElement>("[role=status]")!;
-  const loaded = await preload();
+  const loaded = (await Promise.all([preload(), electricity.preload()])).every(
+    Boolean,
+  );
   status.textContent = loaded
-    ? "Landscape loaded. Roads and junctions match the live map."
+    ? "Landscape loaded. Electricity artwork is only in this gallery."
     : "One or more atlases unavailable; missing sprites are labelled.";
   function draw() {
     root.replaceChildren();
@@ -87,37 +84,6 @@ export async function terrainGallery() {
         edge(y + 1) - edge(y) - 1,
       );
     }
-    function network(
-      g: CanvasRenderingContext2D,
-      x: number,
-      y: number,
-      mask: number,
-      color: string,
-      width: number,
-    ) {
-      g.strokeStyle = color;
-      g.lineWidth = Math.max(1, edge(width));
-      g.beginPath();
-      for (const [dx, dy, bit] of CARDINAL)
-        if (mask & bit) {
-          g.moveTo(edge(x + 0.5), edge(y + 0.5));
-          g.lineTo(edge(x + 0.5 + dx * 0.5), edge(y + 0.5 + dy * 0.5));
-        }
-      g.stroke();
-      rect(g, x + 0.5 - width / 2, y + 0.5 - width / 2, width, width, color);
-    }
-    function diagnostic(
-      g: CanvasRenderingContext2D,
-      x: number,
-      y: number,
-      road: number,
-      wire: number,
-    ) {
-      rect(g, x, y, 1, 1, "#71865c");
-      if (road >= 0) network(g, x, y, road, "#444e57", 0.42);
-      if (wire >= 0) network(g, x, y, wire, "#f3d69e", 0.06);
-      outline(g, x, y);
-    }
     const categories = [
       "Water",
       "Shoreline",
@@ -135,6 +101,110 @@ export async function terrainGallery() {
       return ok;
     }
     const seed = "Alder Glen";
+    function powerTile(
+      g: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      wire: number,
+      road?: number,
+    ) {
+      const id = electricityId(wire, road);
+      if (!id || !electricity.sprite(g, id, x, y, edge, edge))
+        rect(g, x, y, 1, 1, "#7d3e46");
+    }
+    const powerScenes = group("Electricity · connected networks");
+    function transmission(
+      label: string,
+      rows: string[],
+      buildings: [string, number, number][] = [],
+    ) {
+      const w = rows[0].length,
+        h = rows.length,
+        g = powerScenes(label, w, h),
+        town = city();
+      rows.forEach((row, y) =>
+        [...row].forEach((cell, x) => {
+          if (cell === "+" || cell === "#" || cell === "x")
+            town.lots[index({ x, y })] = {
+              kind: cell === "+" ? "Line" : cell === "#" ? "Road" : "Crossing",
+              level: 0,
+              progress: 0,
+            };
+        }),
+      );
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const id = index({ x, y }),
+            kind = town.lots[id]?.kind;
+          sprite(g, sample(seed, id, "Grass"), x, y, edge, edge);
+          if (rows[y][x] === "f")
+            sprite(g, sample(seed, id, "Forest"), x, y, edge, edge);
+          if (!kind) continue;
+          const { road, wire } = infrastructureMasks(town, id);
+          const crossing = kind === "Crossing";
+          if (kind === "Road" || crossing)
+            drawRoad(g, road, z, x, y, edge, edge, crossing);
+          if (kind === "Line" || crossing)
+            powerTile(g, x, y, wire, crossing ? road : undefined);
+        }
+      for (const [id, x, y] of buildings) sprite(g, id, x, y, edge, edge);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) outline(g, x, y);
+      const figure = g.canvas.parentElement!;
+      figure.scrollLeft = Math.max(0, (w * z - figure.clientWidth) / 2);
+    }
+    transmission(
+      "Coal station to industry · east–west span",
+      [
+        "ff...#...ff",
+        "..+++#.++..",
+        "....+#.+...",
+        "...++x++...",
+        "....+#.+...",
+        ".++++#.+...",
+        "ff...#...ff",
+      ],
+      [
+        ["coal", 1, 3],
+        ["industrial-2-0-0", 9, 3],
+      ],
+    );
+    transmission("North–south span · branches and bends", [
+      "ff...ff",
+      ".+++++.",
+      ".+.+.+.",
+      "###x###",
+      "...+...",
+      ".+++++.",
+      "ff.+.ff",
+    ]);
+    transmission(
+      "One road between two zones · no roadside pylons",
+      ["...#...", "...x...", "...#..."],
+      [
+        ["home-2-2-0", 1, 1],
+        ["commercial-2-2-0", 5, 1],
+      ],
+    );
+    const wires = group("Pylons · N 1 · E 2 · S 4 · W 8");
+    for (let m = 0; m < 16; m++) {
+      const g = wires(
+        m +
+          " · " +
+          (["N", "E", "S", "W"].filter((_, i) => m & (1 << i)).join("") ||
+            "isolated"),
+      );
+      sprite(g, "Grass-0", 0, 0, edge, edge);
+      powerTile(g, 0, 0, m);
+      outline(g, 0, 0);
+    }
+    const spans = group("Single cable · perpendicular crossings");
+    for (const road of [5, 10]) {
+      const g = spans(road === 5 ? "East–west cable" : "North–south cable");
+      sprite(g, "Grass-0", 0, 0, edge, edge);
+      drawRoad(g, road, z, 0, 0, edge, edge, true);
+      powerTile(g, 0, 0, 15 - road, road);
+      outline(g, 0, 0);
+    }
     function roadTile(
       g: CanvasRenderingContext2D,
       x: number,
@@ -462,40 +532,6 @@ export async function terrainGallery() {
       const s = manifest.find((s) => s.id === id);
       if (s) artwork(reference(s.id, s.columns, s.rows), s);
     }
-    const wires = group("Electricity diagnostics");
-    for (let m = 0; m < 16; m++) {
-      diagnostic(wires(String(m)), 0, 0, -1, m);
-    }
-    const crossings = group("Perpendicular crossing diagnostics");
-    for (const [r, w] of [
-      [5, 10],
-      [10, 5],
-    ])
-      diagnostic(crossings(r + "/" + w), 0, 0, r, w);
-    const c = city(),
-      layout = group("Assembled network diagnostic")(
-        "Straight road and perpendicular power line",
-        7,
-        7,
-      );
-    for (let i = 0; i < 7; i++) {
-      c.lots[index({ x: i, y: 3 })] = { kind: "Road", level: 0, progress: 0 };
-      c.lots[index({ x: 3, y: i })] = { kind: "Line", level: 0, progress: 0 };
-    }
-    c.lots[index({ x: 3, y: 3 })] = { kind: "Crossing", level: 0, progress: 0 };
-    for (let y = 0; y < 7; y++)
-      for (let x = 0; x < 7; x++) {
-        const id = index({ x, y }),
-          kind = c.lots[id]?.kind,
-          m = infrastructureMasks(c, id);
-        diagnostic(
-          layout,
-          x,
-          y,
-          kind === "Road" || kind === "Crossing" ? m.road : -1,
-          kind === "Line" || kind === "Crossing" ? m.wire : -1,
-        );
-      }
   }
   select.onchange = grid.onchange = labels.onchange = draw;
   draw();

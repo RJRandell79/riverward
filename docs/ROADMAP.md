@@ -80,6 +80,11 @@ Flow, small waves and ripple animation remain deferred. Electricity artwork rema
 The approved third collection is live. All 16 road masks use the same sprites
 in the gallery and simulation. Lamps and static signals appear at maximum zoom.
 
+### Phase 2.3 · electricity and crossings
+
+The last collection is in the isolated gallery for review. Integration, final
+profiling and physical iPhone acceptance remain open.
+
 ### Future sprint · visible traffic and congestion mapping
 
 Explore vehicles alongside congestion mapping. The current traffic score is

@@ -140,3 +140,14 @@ lamp arms. All heads stay upright. East and west heads show mirrored side profil
 with projecting visors and a thin edge of the active lens. The north-east head shows only its rear casing and mounting rail.
 The south-west head retains its front view.
 Signal colours are decorative and have no effect on the simulation.
+
+## Electricity · collection 4 awaiting review
+
+The [gallery](https://rjrandell79.github.io/riverward/terrain.html) pairs the
+[original sheet](../public/electricity.png) with approved roads and buildings.
+Run `node scripts/electricity.mjs` to reproduce the artwork from pixel primitives.
+The steel lattice narrows above two concrete feet. Pale north-west highlights
+pick out the bracing and three ceramic insulators against the meadow.
+A thin highlight keeps the dark cable visible over asphalt. Both crossing
+orientations omit the entire support and its shadow. Energisation remains
+a matter for the overlay. The artwork has no glow or status animation.
