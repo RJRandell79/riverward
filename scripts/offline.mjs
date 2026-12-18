@@ -23,7 +23,7 @@ writeFileSync(
   "const cacheName=" +
     JSON.stringify(cache) +
     ", files=" +
-    JSON.stringify(["./", "./index.html", ...paths]) +
+    JSON.stringify(paths) +
     ";\n" +
     worker,
 );

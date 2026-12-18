@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/offline.mjs",
+    "build": "vite build && node scripts/offline.mjs && node scripts/portable.mjs",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "preview": "vite preview",
-    "portable": "npm run build && node scripts/portable.mjs"
+    "portable": "npm run build"
   },
   "devDependencies": {
     "prettier": "^3.7.4",

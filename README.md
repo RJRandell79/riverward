@@ -63,3 +63,16 @@ Tap **Treasury** for tax and accounts or **Demand** for the three scores. The da
 | ![Previous dashboard](docs/screens/before.webp) | ![Dashboard](docs/screens/after.webp) | ![Inspecting a commercial zone](docs/screens/sheet.webp) | ![Five road tiles](docs/screens/purchase.webp) |
 
 See [UI conventions](docs/UI-DESIGN.md). Optional browser regression checks require Python Playwright with Chromium. Run `npm run build`, start `npm run preview` and run `python scripts/ui-smoke.py http://127.0.0.1:4173/` from another terminal against the local preview. Set CHROMIUM for a custom executable. The test uses an isolated browser context.
+
+### If the page opens blank
+
+Keep Safari website data intact. Clearing it can erase locally saved cities.
+Open [the single-file game](https://rjrandell79.github.io/riverward/Riverward.html)
+online in your usual browser profile. This loads the code, styles and graphics
+in one document on the same origin, so your normal saved cities remain available.
+Close other Riverward tabs before playing to avoid overlapping autosaves.
+After exporting a backup, close all Riverward tabs and reopen the normal link
+to pick up the updated offline worker. Private browsing has separate storage.
+
+Run `python scripts/startup-smoke.py` against a clean local production preview
+to test stale page recovery and same-origin saves.
