@@ -4,6 +4,7 @@ import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
 import { landscape, sheet } from "./landscape";
 import { waterSheet, waterSprites } from "./water";
+import { roadDetail, roadSheet, roadSprites, signalLenses } from "./roads";
 import { TILE } from "./tile";
 export { TILE };
 export type EnvironmentCategory = "Grass" | "Forest" | "Rock" | "Water" | "Shoreline" | "Road" | "Line" | "Crossing";
@@ -33,6 +34,7 @@ export interface Sprite {
 export const atlases = {
   landscape: sheet,
   water: waterSheet,
+  roads: roadSheet,
   coal: { url: coalUrl, width: 3 * TILE, height: 3 * TILE },
   industrial: { url: industrialUrl, width: 1152, height: 1152 },
   commercial: { url: commercialUrl, width: 768, height: 1152 },
@@ -266,5 +268,22 @@ export function createRenderer<T extends Sources>(sources:T, entries:Sprite[]) {
   }
   return {preload, sprite};
 }
-export const productionManifest = [...manifest, ...landscape, ...waterSprites];
+export const productionManifest = [...manifest, ...landscape, ...waterSprites, ...roadSprites];
 export const {preload, sprite} = createRenderer(atlases, productionManifest);
+
+// Share the approved composition between the gallery and the live map.
+// Precompute static lens IDs once, including empty lists for non-junctions.
+const lenses = Array.from({ length: 16 }, (_, mask) => signalLenses(mask));
+export function drawRoad(
+  g: CanvasRenderingContext2D, mask: number, zoom: number,
+  x: number, y: number, X: (n: number) => number, Y: (n: number) => number,
+  crossing = false,
+) {
+  if (!sprite(g, roadSprites[mask].id, x, y, X, Y)) return false;
+  const detail = roadDetail(mask, zoom, x, y, crossing);
+  if (detail) {
+    sprite(g, detail, x, y, X, Y);
+    for (const id of lenses[mask]) sprite(g, id, x, y, X, Y);
+  }
+  return true;
+}

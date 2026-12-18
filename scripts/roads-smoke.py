@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 url = sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:4173/"
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    page = browser.new_page(viewport={"width":390,"height":844},
+    page = browser.new_page(viewport={"width":940,"height":844},
                             device_scale_factor=2, is_mobile=True, has_touch=True)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -23,7 +23,24 @@ with sync_playwright() as pw:
     }""")
     page.goto(url)
     page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
-    assert page.evaluate("window.cells.size") == 0
+    # Keep the non-crossing junction at (30, 34) visible at maximum zoom.
+    def live_roads():
+        page.wait_for_function("window.cells.has(15)")
+        assert page.evaluate("[...window.cells].every(i=>i<16)")
+        for _ in range(3):
+            page.tap("#plus")
+        page.wait_for_selector("#plus:disabled")
+        page.wait_for_function("window.cells.has(22) && window.cells.has(34)")
+        return page.locator("main canvas").evaluate("c=>c.toDataURL()")
+    live=live_roads()
+    page.context.set_offline(True)
+    page.reload()
+    assert live_roads()==live
+    page.context.set_offline(False)
+    portable=Path("dist/Riverward.html").resolve().as_uri()
+    page.goto(portable)
+    assert live_roads()==live
+    page.set_viewport_size({"width":390,"height":844})
     page.goto(url+"terrain.html")
     page.wait_for_selector("figure")
     scene=page.locator("figure").filter(has_text="High Street").locator("canvas")
@@ -42,4 +59,4 @@ with sync_playwright() as pw:
     page.goto(Path("dist/Riverward.html").resolve().as_uri()+"?terrain")
     assert street()==reference
     assert not errors,errors
-    print("Road gallery masks, zoom, isolation, offline and portable checks passed")
+    print("Live roads, gallery masks, zoom, offline and portable checks passed")

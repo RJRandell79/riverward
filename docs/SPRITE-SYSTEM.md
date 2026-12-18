@@ -2,7 +2,7 @@
 
 ## Drawing
 
-src/rendering/atlas.ts builds a production manifest of 148 records across six atlases, including the original 95 building and plot records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB and the industrial atlas adds 5.0625 MiB.
+src/rendering/atlas.ts builds a production manifest of 183 records across seven atlases, including the original 95 building and plot records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB and the industrial atlas adds 5.0625 MiB.
 
 Register each atlas URL and expected size in atlases. Add records with unique IDs, atlas name, source x/y and dimensions in pixels, footprint columns/rows and a zero-based anchor in tiles. The renderer subtracts the anchor from the supplied map cell, then rounds both destination edges with the camera transforms. A house anchors at (0,0), a tower at (1,1). Repeated sprite calls composite transparent layers. Optional frames reference sprite IDs, connectivity can identify a neighbour mask and attachments can name source-pixel coordinates. Playback and terrain rules are future work.
 
@@ -95,23 +95,24 @@ use a shared visual clock, deterministic tile phases and optional directional
 flow artwork. Keep waves or foam masked to the wet side of the bank. Avoid
 scrolling the coastline itself. No frame loop or water-flow model is included.
 
-### Road sheet · gallery only
+### Approved roads and junctions
 
-The isolated gallery registers roads.png in its own instance of the shared
-renderer. The 256 × 576 transparent atlas adds 576 KiB decoded in the gallery.
-It is included in offline and single-file builds. The live map still uses its
-previous road graphics pending approval.
+The map and isolated gallery share drawRoad and the production registry.
+The 256 × 576 transparent roads.png adds 576 KiB decoded, bringing the seven
+sheets to 12.640625 MiB of RGBA. Offline and single-file builds include it.
+The map uses the cached road mask and falls back to procedural roads while
+the image is unavailable. Static lens lists are computed once per mask.
 
 Slots 0–15 correspond directly to the N/E/S/W road mask. Slots 16–22 overlay
 lamps or signal posts for masks 5, 10, 7, 11, 13, 14 and 15 in that order.
 Slot 23 is empty. Slots 24–35 are transparent active lenses, with one row
 each for red, amber and green and columns ordered north, east, south, west.
-The static preview chooses green for north–south and red for east–west.
+The static display chooses green for north–south and red for east–west.
 The north-east head faces away, so its north lens frames remain unused in all phases.
 A future visual timer can change either axis through signalLenses without
 redrawing the housing or altering road connectivity. Each source rectangle is 64 × 64. Overlay selection uses the
 camera's maximum CSS zoom regardless of device pixel ratio. Road/power tiles
-reserve the detail area for the future cable. The street scenes use actual
+reserve the detail area for the overhead cable. The street scenes use actual
 orthogonal infrastructure masks from isolated lot fixtures.
 
 The generator compares every exit pixel with the corresponding straight and

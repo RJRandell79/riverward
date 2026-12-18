@@ -1,6 +1,7 @@
 import roadUrl from "/roads.png?url";
 import { MAX_ZOOM } from "../camera";
-import { TILE, type Sprite } from "./atlas";
+import type { Sprite } from "./atlas";
+import { TILE } from "./tile";
 
 export const roadSheet = { url: roadUrl, width: 4 * TILE, height: 9 * TILE };
 const detailMasks = [5, 10, 7, 11, 13, 14, 15];
@@ -41,7 +42,7 @@ export function roadDetail(
   return details.get(mask);
 }
 
-// One lens per visible approach. Static preview, no signal timer.
+// One lens per visible approach. Static lights, no signal timer.
 const colors = ["red", "amber", "green"] as const;
 for (let side = 0; side < 4; side++) {
   const frames = colors.map((color) => `signal-${side}-${color}`);

@@ -20,17 +20,17 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 **Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
 
-## Road artwork · awaiting review
+## Roads and junctions · v0.1.5
 
-[Open the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Road sheet](public/roads.png) · [High Street](docs/screens/roads.webp)
+[Open the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Road sheet](public/roads.png) · [High Street](docs/screens/roads.webp) · [Alderwick in the simulation](docs/screens/roads-live.webp)
 
-Compare the sixteen road connections at 19, 26 and 64 px. Choose 80 px to inspect lampposts and traffic lights. The simulation retains its existing roads until approval.
+Compare the sixteen road connections at 19, 26 and 64 px. Choose 80 px to inspect lampposts and traffic lights. The simulation uses the same sheet. Crossings leave space for a single overhead cable.
 
 ## Landscape artwork · v0.1.5 preview
 
 [Terrain gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Landscape sheet](public/landscape.png) · [Water sheet](public/water.png)
 
-The game and gallery share eight meadow tiles, eight woodland overlays and six rock formations. The 31 water sprites combine riverbeds, surface ripples, banks, rounded corners and reeds. Beaches stay on the water side of the grid. Roads and electricity retain their previous graphics. These Chromium captures show the same Alderwick view at 390 × 844 CSS pixels.
+The game and gallery share eight meadow tiles, eight woodland overlays and six rock formations. The 31 water sprites combine riverbeds, surface ripples, banks, rounded corners and reeds. Beaches stay on the water side of the grid. Electricity still uses procedural graphics. These Chromium captures show the same Alderwick view at 390 × 844 CSS pixels.
 
 | Before | Approved landscape | With water and shorelines |
 | --- | --- | --- |

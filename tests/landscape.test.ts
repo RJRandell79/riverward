@@ -7,6 +7,7 @@ import {
   validate,
   sprite,
 } from "../src/rendering/atlas";
+import { roadSprites } from "../src/rendering/roads";
 import { waterSprites } from "../src/rendering/water";
 import { kinds, landscape, sample, sheet } from "../src/rendering/landscape";
 
@@ -23,6 +24,7 @@ test("production uses the approved landscape cells alongside all building record
     ...manifest,
     ...landscape,
     ...waterSprites,
+    ...roadSprites,
   ]);
   expect(atlases.landscape).toBe(sheet);
   expect(new Set(landscape.map((s) => [s.x, s.y].join())).size).toBe(22);

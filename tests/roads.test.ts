@@ -1,19 +1,30 @@
-import { expect, test } from "vitest";
-import { atlases, productionManifest, validate } from "../src/rendering/atlas";
+import { Camera, MAX_ZOOM } from "../src/camera";
+import { render } from "../src/render";
+import { ConstructionHistory } from "../src/core/commands";
+import { analyse } from "../src/core/simulation";
+import { city, type City } from "../src/core/world";
+import { N } from "../src/core/grid";
+
+import { expect, test, vi } from "vitest";
+import {
+  preload,
+  atlases,
+  productionManifest,
+  validate,
+} from "../src/rendering/atlas";
 import {
   roadSprites,
   roadDetail,
   roadSheet,
   signalLenses,
 } from "../src/rendering/roads";
-import { MAX_ZOOM } from "../src/camera";
 
-test("review sheet covers every road mask once and is isolated from gameplay", () => {
-  expect(productionManifest.some((s) => s.atlas === "roads")).toBe(false);
-  validate([...productionManifest, ...roadSprites], {
-    ...atlases,
-    roads: roadSheet,
-  });
+test("production uses the approved sheet for every road mask", () => {
+  expect(productionManifest.filter((s) => s.atlas === "roads")).toEqual(
+    roadSprites,
+  );
+  expect(atlases.roads).toBe(roadSheet);
+  validate(productionManifest);
   expect(new Set(roadSprites.map((s) => [s.x, s.y].join())).size).toBe(35);
   expect(
     roadSprites.filter((s) => s.variant === 0).map((s) => s.connectivity),
@@ -69,5 +80,73 @@ test("lens states stay on their approach and never add a missing arm", () => {
       expect(frame.x).toBe(side * 64);
       expect(frame.id).toBe(`signal-${side}-${color}`);
     });
+  }
+});
+
+test("live road layers follow edits, crossings, zoom and undo on one canvas", async () => {
+  const map = Array(N * N).fill("Grass");
+  const history = new ConstructionHistory();
+  const horizontal = history.apply(city(), map, {
+    tool: "Road",
+    a: { x: 31, y: 32 },
+    b: { x: 33, y: 32 },
+  });
+  const vertical = { a: { x: 32, y: 31 }, b: { x: 32, y: 33 } };
+  const cam = Object.assign(new Camera(), { w: 26, h: 26 });
+  const paints: string[] = [];
+  const g = {
+    set fillStyle(color: string) {
+      paints.push(color);
+    },
+    drawImage: vi.fn(),
+    fillRect: vi.fn(),
+    fillText: vi.fn(),
+  };
+  const canvas = {
+    width: 78,
+    height: 78,
+    getContext: () => g,
+  } as unknown as HTMLCanvasElement;
+  function slots(c: City, zoom = MAX_ZOOM) {
+    cam.z = zoom;
+    g.drawImage.mockClear();
+    g.fillRect.mockClear();
+    render(canvas, cam, c, map, analyse(c), "Map");
+    return g.drawImage.mock.calls.map(([, x, y]) => x / 64 + y / 16);
+  }
+  expect(slots(horizontal)).toEqual([]);
+  expect(paints).toContain("#525865");
+  vi.stubGlobal(
+    "Image",
+    class {
+      naturalWidth = roadSheet.width;
+      naturalHeight = roadSheet.height;
+      async decode() {}
+    },
+  );
+  try {
+    expect(await preload("roads")).toBe(true);
+    expect(slots(horizontal)).toEqual([10, 17]);
+    const crossing = history.apply(horizontal, map, {
+      tool: "Line",
+      ...vertical,
+    });
+    expect(slots(crossing)).toEqual([10]);
+    expect(slots(history.undo(crossing))).toEqual([10, 17]);
+    const junction = history.apply(horizontal, map, {
+      tool: "Road",
+      ...vertical,
+    });
+    expect(slots(junction, 26)).toEqual([15]);
+    expect(slots(junction)).toEqual([15, 22, 25, 34, 27]);
+    const tee = history.apply(junction, map, {
+      tool: "Clear",
+      a: vertical.a,
+      b: vertical.a,
+    });
+    expect(slots(tee)).toEqual([14, 21, 25, 34, 27]);
+    expect(slots(history.undo(tee))).toEqual([15, 22, 25, 34, 27]);
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

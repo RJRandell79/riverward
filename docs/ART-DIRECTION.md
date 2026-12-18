@@ -117,7 +117,7 @@ The water surface is static. Keep bright ripple strokes on their own transparent
 layer so they can later drift or change shape independently of the fixed banks.
 Retain the approved landscape and buildings unchanged.
 
-## Roads and junctions · collection 3 awaiting review
+## Roads and junctions · collection 3 approved
 
 [Gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Original PNG](../public/roads.png) · [High Street at maximum zoom](screens/roads.webp)
 

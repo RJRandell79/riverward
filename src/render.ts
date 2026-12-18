@@ -1,4 +1,4 @@
-import { commercialId, industrialId, sprite } from "./rendering/atlas";
+import { drawRoad, commercialId, industrialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
 import { bandFor } from "./core/appearance";
 import { point, index, N } from "./core/grid";
@@ -189,7 +189,9 @@ export function render(
           }
         }
       }
-      if (k && road(k)) {
+      if (k && road(k) &&
+          !drawRoad(g, connectivity.road[i], cam.z, x, y, X, Y, k === "Crossing")) {
+        // Keep the connected procedural surface while the atlas is unavailable.
         b(2, 2, 12, 12, "#525865");
         for (const [dx,dy,bit] of CARDINAL)
           if (connectivity.road[i] & bit) {

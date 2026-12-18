@@ -1,8 +1,8 @@
 import {
   manifest,
-  createRenderer,
-  atlases,
-  productionManifest,
+  drawRoad,
+  preload,
+  sprite,
   type Sprite,
 } from "./atlas";
 import { CARDINAL, shorelineMasks, infrastructureMasks } from "./connectivity";
@@ -13,16 +13,12 @@ import { sheet, landscape, sample, kinds } from "./landscape";
 
 import { waterSheet, waterLayers } from "./water";
 
-import { roadDetail, roadSheet, roadSprites, signalLenses } from "./roads";
+import { roadSheet } from "./roads";
 
 export async function terrainGallery() {
-  const { preload, sprite } = createRenderer({ ...atlases, roads: roadSheet }, [
-    ...productionManifest,
-    ...roadSprites,
-  ]);
   document.title = "Riverward · Terrain and infrastructure";
   document.body.className = "gallery";
-  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Roads and junctions · Awaiting approval</p><p><a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Choose 80 px for street lamps and traffic lights. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
+  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Roads and junctions · Approved</p><p><a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Choose 80 px for street lamps and traffic lights. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
   const select = document.querySelector<HTMLSelectElement>("#terrain-scale")!,
     grid = document.querySelector<HTMLInputElement>("#terrain-grid")!,
     labels = document.querySelector<HTMLInputElement>("#terrain-labels")!,
@@ -30,7 +26,7 @@ export async function terrainGallery() {
     status = document.querySelector<HTMLElement>("[role=status]")!;
   const loaded = await preload();
   status.textContent = loaded
-    ? "Landscape loaded. Road artwork appears only in this gallery."
+    ? "Landscape loaded. Roads and junctions match the live map."
     : "One or more atlases unavailable; missing sprites are labelled.";
   function draw() {
     root.replaceChildren();
@@ -145,14 +141,8 @@ export async function terrainGallery() {
       y: number,
       mask: number,
     ) {
-      const detail = roadDetail(mask, z, x, y);
-      if (
-        !sprite(g, "road-" + mask, x, y, edge, edge) ||
-        (detail && !sprite(g, detail, x, y, edge, edge))
-      )
+      if (!drawRoad(g, mask, z, x, y, edge, edge))
         rect(g, x, y, 1, 1, "#7d3e46");
-      if (detail)
-        for (const id of signalLenses(mask)) sprite(g, id, x, y, edge, edge);
     }
     const streets = group("Street scenes");
     function street(
