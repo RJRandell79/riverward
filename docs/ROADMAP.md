@@ -96,3 +96,16 @@ use the same values for the traffic overlay and vehicle density or speed.
 Avoid showing a local bottleneck inferred from a component-wide score. Test
 free-flowing and heavily loaded districts, pause behaviour and mobile frame
 cost. No cars, signal cycles, routing or traffic calculations change in Phase 2.3.
+
+### Future sprint · emergency vehicle dispatch
+
+Once emergency service buildings are available, show vehicles leaving their
+own building tile and joining the connected road at the entrance.
+
+- Police cars leave police stations.
+- Fire engines leave fire stations.
+- Ambulances leave hospitals.
+
+Reuse the left-hand traffic system for onward travel. If the entrance has
+no road connection, keep the vehicle at the building. Emergency vehicles
+and dispatch are outside Phase 2.4.
