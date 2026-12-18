@@ -113,7 +113,8 @@ and dispatch are outside Phase 2.4.
 ## Phase 2.4 · Animation and city activity
 
 [Stage B](ANIMATION.md) provides the visual clock and review gallery.
-[Vehicle artwork](ANIMATION.md#stage-c--vehicle-artwork-review) is awaiting review. Keep unapproved studies outside the live map.
+[Vehicle artwork](ANIMATION.md#stage-c--vehicle-artwork-review) is approved.
+[Moving traffic and junctions](ANIMATION.md#stage-d--moving-traffic-and-signals) are in gallery review. Keep unapproved studies outside the live map.
 
 ### Traffic queues and player decisions
 

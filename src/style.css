@@ -903,3 +903,25 @@ body.gallery {
 .fleet .window {
   border: none;
 }
+.motion-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  font-weight: bold;
+}
+.streets #viewport {
+  max-height: 55dvh;
+  margin: 10px auto;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--base);
+}
+.signal-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.signal-panel [data-light=green] { color: var(--positive); }
+.signal-panel [data-light=red] { color: var(--negative); }
+.signal-panel [data-light^=amber], .signal-panel [data-light=redAmber] { color: var(--accent); }

@@ -42,7 +42,7 @@ export function roadDetail(
   return details.get(mask);
 }
 
-// One lens per visible approach. Static lights, no signal timer.
+// Existing lens overlays also combine for the UK red-and-amber phase.
 const colors = ["red", "amber", "green"] as const;
 for (let side = 0; side < 4; side++) {
   const frames = colors.map((color) => `signal-${side}-${color}`);
@@ -61,15 +61,17 @@ for (let side = 0; side < 4; side++) {
 
 export function signalLenses(
   mask: number,
-  northSouth: (typeof colors)[number] = "green",
-  eastWest: (typeof colors)[number] = "red",
+  northSouth: (typeof colors)[number] | "redAmber" = "green",
+  eastWest: (typeof colors)[number] | "redAmber" = "red",
 ) {
   if (![7, 11, 13, 14, 15].includes(mask)) return [];
   const ids: string[] = [];
   // The north approach faces away from the viewer in every phase.
   for (let side = 1; side < 4; side++) {
-    if (mask & (1 << side))
-      ids.push(`signal-${side}-${side % 2 ? eastWest : northSouth}`);
+    if (!(mask & (1 << side))) continue;
+    const lamp = side % 2 ? eastWest : northSouth;
+    if (lamp === "redAmber") ids.push(`signal-${side}-red`, `signal-${side}-amber`);
+    else ids.push(`signal-${side}-${lamp}`);
   }
   return ids;
 }

@@ -117,3 +117,65 @@ outlets. A persistent queue should form upstream of the constrained junction,
 then shorten when an alternative route opens. Check that the overlay agrees
 with visible delays and that unrelated streets stay clear. Keep capacity
 calculations, congestion penalties and economic effects outside Phase 2.4.
+
+## Stage D · moving traffic and signals
+
+The Stage C artwork is approved. [Watch the traffic study](https://rjrandell79.github.io/riverward/?animation&traffic)
+or append `?animation&traffic` to Riverward.html. Movement remains in the
+isolated gallery pending review. It uses the same sheet and drawing routine
+as the static vehicle study. A second canvas draws moving vehicles, active
+lenses and the overhead span above the static scene.
+
+### What to watch
+
+At 32 px the whole district fits across a 390 px phone. Follow a vehicle
+through a bend, a T-junction and the central crossroads. Switch to 80 px
+for individual signal heads. The N–S and E–W readouts describe the centre
+junction at every scale. Close and reopen the eastern link while vehicles
+are moving. The two new dead ends should stay clear of the demolished tile.
+
+The fixture assumes power at all four plots. Quiet, Growing and Busy use
+levels 1, 2 and 3 for demand. The north-west houses remain as a scale
+reference. Full motion targets 6, 11 and 17 vehicles respectively. Reduced
+lowers demand to 45% before rounding. The gallery never loads a saved city.
+
+### Roads and volume
+
+Traffic.sync reads an immutable city and its analysis. Each occupied level of
+housing contributes 1.55 vehicles to the visual target. A powered commercial
+or industrial level contributes 1.15. Cap the total at 85% of the number of
+road tiles in served components, then apply the motion budget. These are
+visual tuning values. None feeds back into simulation traffic or finance.
+
+Spawn points favour straight roads along and beside occupied frontages.
+Private cars dominate residential departures. Shops add vans and delivery
+vehicles. Industrial premises favour freight. Each car picks a connected
+exit one tile ahead with a bias towards continuing straight. At dead ends
+it fades out before the end cap. A road edit retires invalid paths and
+rebuilds the affected reservations. Visual state is transient.
+
+### Movement and control
+
+Travel is measured in source pixels per second. Cars cruise at 60–72 and
+rigid lorries at 49–61. The clock subdivides advances into steps of at most
+1/60 second. Quarter circles with 24 and 40 px radii join the 24 and 40 px
+lane centres. Sprite headings follow the path tangent. Following vehicles
+leave a six-pixel gap and decelerate towards the stop line.
+
+Each junction uses a seeded offset and a 17.8 second cycle. Each axis gets
+six seconds green, 1.5 seconds amber, 0.6 seconds all red, then the other
+axis shows red and amber for 0.8 seconds before turning green. The north
+head faces away. The other lenses use the existing approach-specific art.
+Only a green approach can make a new reservation. Committed vehicles finish
+crossing. Opposite through and left movements may share a green. Right turns
+yield across oncoming traffic. A blocked exit can hold the queue upstream.
+
+The short-range model has no trip destinations, route optimisation or
+citywide congestion analysis. Vehicles can wait for more than one cycle.
+A closure changes local paths rather than assigning a destination detour.
+The review does not establish performance on physical Safari hardware.
+
+Run `npm test` for lane tangents, signals, road edits, demand caps and
+five minutes of model time. With a production preview running, use
+`python scripts/traffic-smoke.py` for browser controls, offline and portable
+parity. Review the integrated city's five-minute appeal separately.
