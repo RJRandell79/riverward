@@ -32,6 +32,13 @@ function path(a: Point, b: Point) {
   }
   return result;
 }
+// Can the remaining arms still form a perpendicular crossing? A missing
+// arm is normal during repairs. Conflicting axes only occur in older layouts.
+function canFinishCrossing({ road, wire }: { road: number; wire: number }) {
+  return ((road & 5) === 0 && (wire & 10) === 0) ||
+    ((road & 10) === 0 && (wire & 5) === 0);
+}
+
 function planConstruction(c: City, map: string[], { tool, a, b }: Command, legacyFixture = false) {
   const owners = occupancy(c),
     tiles: Point[] = [],
@@ -92,9 +99,15 @@ function planConstruction(c: City, map: string[], { tool, a, b }: Command, legac
       if (after(id) !== "Crossing") continue;
       const next = crossingMasks(id, after, buildingAt);
       if (perpendicularCrossing(next.road,next.wire)) continue;
-      const old = crossingMasks(id,before,buildingAt);
-      // An unchanged legacy or demolished crossing may remain; don't worsen it.
-      if (before(id)==="Crossing" && old.road===next.road && old.wire===next.wire) continue;
+      if (before(id) === "Crossing") {
+        const old = crossingMasks(id, before, buildingAt);
+        if (old.road === next.road && old.wire === next.wire) continue;
+        // Rebuilding adjacent road tiles must not require simultaneous cable
+        // repairs. Preserve any viable axis, but don't let a pre-existing
+        // legacy overlap block a road. New shared tiles always check above.
+        if (tool === "Road" && (canFinishCrossing(next) || !canFinishCrossing(old)))
+          continue;
+      }
       bad.add(id);
       for (const j of near(id)) if (changes.has(j)) bad.add(j);
       error = "Power lines must cross straight roads at 90°";
