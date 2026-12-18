@@ -6,7 +6,7 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 1. Place a coal plant in the central meadow. Every block occupies the tapped tile and its eight neighbours.
 2. Drag a road. Place residential and industrial zones against the same road with their edges touching it. Keep homes away from smoke when space permits.
-3. Drag a power line from beside the station to the edge of each block. A line can cross a straight road at 90 degrees. Zones on opposite sides can be the endpoints. A developed block also carries power.
+3. Drag a power line from beside the station to any edge of a block. A line can cross a straight road at 90 degrees. Zones on opposite sides can be the endpoints. Blocks sharing an edge pass power on immediately, even when vacant. Diagonal contact alone does not connect them.
 4. Confirm each preview. Press Play and wait four months for the first buildings. Add commercial zones once people move in.
 5. Tap Treasury or Demand for demand, electricity and finances. Aim for a positive annual balance. Taxes settle at the end of December.
 

@@ -47,8 +47,8 @@ export function networks(c: City) {
       powered.add(i);
       remaining -= draw;
       used += draw;
-      if (wire(kind(i)) || kind(i) === "Coal" || c.lots[i].level)
-        for (const j of edges.get(i)!) queue.add(j);
+      // Every supplied footprint relays power, even before development.
+      for (const j of edges.get(i)!) queue.add(j);
     }
   }
   return {
