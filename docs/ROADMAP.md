@@ -27,7 +27,7 @@ Commercial buildings joined PR #4 after gallery approval. Later industrial work 
 
 ## Phase 2.3 · v0.1.5 · in progress
 
-Phase 2.2 delivered all existing residential, commercial, industrial and coal plant artwork. The first approved landscape collection is live with eight meadows, eight woodland overlays and six rock formations. Next review water and shorelines, then roads, then electricity and crossings. Each collection needs approval before integration. Final physical iPhone acceptance remains open.
+Phase 2.2 delivered all existing residential, commercial, industrial and coal plant artwork. The first approved landscape collection is live with eight meadows, eight woodland overlays and six rock formations. Water and shorelines are integrated. Next review roads, then electricity and crossings. Each collection needs approval before integration. Final physical iPhone acceptance remains open.
 
 ## Later simulation work
 
@@ -72,6 +72,6 @@ See the [proposed simulation rules](SIMULATION.md#education-and-industrial-devel
 ### Phase 2.3 · second artwork review
 
 The landscape and Safari recovery were confirmed working on iPhone.
-Water and shorelines are staged in the isolated gallery awaiting approval.
+All 31 approved water and shoreline sprites are live.
 Flow, small waves and ripple animation remain deferred. Roads and electricity
 follow separate reviews.

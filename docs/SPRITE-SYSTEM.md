@@ -2,11 +2,11 @@
 
 ## Drawing
 
-src/rendering/atlas.ts builds a production manifest of 117 records across five atlases, including the original 95 building and plot records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB and the industrial atlas adds 5.0625 MiB.
+src/rendering/atlas.ts builds a production manifest of 148 records across six atlases, including the original 95 building and plot records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB and the industrial atlas adds 5.0625 MiB.
 
 Register each atlas URL and expected size in atlases. Add records with unique IDs, atlas name, source x/y and dimensions in pixels, footprint columns/rows and a zero-based anchor in tiles. The renderer subtracts the anchor from the supplied map cell, then rounds both destination edges with the camera transforms. A house anchors at (0,0), a tower at (1,1). Repeated sprite calls composite transparent layers. Optional frames reference sprite IDs, connectivity can identify a neighbour mask and attachments can name source-pixel coordinates. Playback and terrain rules are future work.
 
-Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines housing, commerce and the 192 × 192 coal plant in the hashed JS bundle. The map and gallery share external industrial and landscape PNGs. The offline worker caches both and includes their bytes in the cache version. The portable build embeds both as data URLs. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
+Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines housing, commerce and the 192 × 192 coal plant in the hashed JS bundle. The map and gallery share external industrial, landscape and water PNGs. The offline worker caches all three and includes their bytes in the cache version. The portable build embeds all three as data URLs. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
 
 The renderer traverses visible terrain, roads and wires. It deduplicates the owners of visible tiles, including clipped lots, before drawing zoning and buildings. Heat maps or zoning then precede warning flags, the construction grid and finally previews or focus. The zoning layer follows ownership across all nine cells. Below 48 device pixels per tile filtering reduces aliasing. Near native size and above, use nearest neighbour. Existing animation-frame scheduling coalesces redraws.
 
@@ -45,13 +45,13 @@ src/rendering/connectivity.ts provides pure cardinal masks (N=1, E=2, S=4, W=8),
 
 The perpendicular crossing predicate recognises road/wire pairs 5/10 and 10/5. The construction preview validates the proposed drag and neighbouring crossings, preserves legacy saves, and allows demolition and undo. The historical built-in Alderwick fixture retains its original layout. See SIMULATION.md.
 
-public/terrain.html forwards to an isolated diagnostic and shared-atlas gallery with 19/26/64/80 CSS pixel scales, grid and mask labels. Its shoreline and network diagrams remain placeholders. It does not run the simulation or access persistence.
+public/terrain.html forwards to an isolated diagnostic and shared-atlas gallery with 19/26/64/80 CSS pixel scales, grid and mask labels. Only the network diagrams remain placeholders. It does not run the simulation or access persistence.
 
 Before integrating each collection obtain explicit approval of its exact PNG. Extend offline and portable builds when external atlases are registered. Retain procedural fallbacks and all existing building assets.
 
 ### Connectivity cache and production review
 
-The renderer retains one ConnectivityCache per canvas using a WeakMap. Terrain cardinal/diagonal arrays rebuild only when the immutable map reference changes. Road/wire arrays compare infrastructure kinds when the immutable lot dictionary changes, and recompute only changed cells and their orthogonal neighbours. Pan, zoom, tax changes and repeated frames reuse the cache. Growth snapshots may scan lot keys but do not invalidate unchanged infrastructure. Undo and import are handled by the same snapshot comparison. Four 4096-byte arrays cost 16 KiB per canvas. Roads, wires and shorelines still use procedural graphics with cached masks.
+The renderer retains one ConnectivityCache per canvas using a WeakMap. Terrain cardinal/diagonal arrays rebuild only when the immutable map reference changes. Road/wire arrays compare infrastructure kinds when the immutable lot dictionary changes, and recompute only changed cells and their orthogonal neighbours. Pan, zoom, tax changes and repeated frames reuse the cache. Growth snapshots may scan lot keys but do not invalidate unchanged infrastructure. Undo and import are handled by the same snapshot comparison. Four 4096-byte arrays cost 16 KiB per canvas. Roads and wires still use procedural graphics with cached masks.
 
 The terrain.html entry forwards to the isolated ?terrain route in the existing Vite entry. This preserves the single-entry portable build. Registered environmental assets and approved building references are drawn with the shared manifest, preload and sprite functions. Diagnostic masks use the same core connectivity helpers and are not approved artwork. The landscape collection uses the approved landscape.png.
 
@@ -61,16 +61,18 @@ A straight crossing draws one continuous perpendicular cable across the road, ev
 
 The approved 512 × 192 sheet adds 384 KiB of decoded RGBA for a total of 11.578125 MiB across five PNGs. The map and gallery use the same sample function and production renderer. LandscapeCache stores the selected meadow and optional detail ID on first use per visible tile. The cache is bounded by map size and resets when the seed or terrain array changes. No fields are saved.
 
-Draw meadow first, then transparent forest or rock. Keep the sand base at the water boundary pending shoreline approval. Occupied infrastructure tiles suppress trees, and opaque zone footprints skip terrain drawing entirely while remaining eligible for clipped building rendering. Undo restores the original deterministic selection. The procedural fallback remains available during loading and on decode failure.
+Draw meadow first, then transparent forest or rock. Grass extends to the water boundary. Sand is confined to the water side. Occupied infrastructure tiles suppress trees, and opaque zone footprints skip terrain drawing entirely while remaining eligible for clipped building rendering. Undo restores the original deterministic selection. The procedural fallback remains available during loading and on decode failure.
 
-After npm run portable, start npm run preview and run CHROMIUM=/path/to/chromium python scripts/landscape-smoke.py against the local preview. The test compares the online, offline and portable canvas pixels, checks the offline gallery and blocks landscape.png to exercise fallback.
+After npm run portable, start npm run preview and run CHROMIUM=/path/to/chromium python scripts/landscape-smoke.py against the local preview. The test compares the online, offline and portable canvas pixels, checks the offline gallery and blocks landscape.png and water.png separately to exercise fallback.
 
-### Water study · gallery only
+### Approved water and shorelines
 
-The isolated gallery passes a separate registry to createRenderer. The map's
-production manifest remains at 117 records. The 512 × 256 review atlas adds
-512 KiB decoded in the gallery. Both the offline cache and portable gallery
-include this sheet. No live simulation renderer loads it.
+The map and gallery share the same production registry and waterLayers function.
+The 512 × 256 water sheet adds 512 KiB decoded, bringing the six atlases to
+12.078125 MiB of raw RGBA. LandscapeCache stores each visible water cell’s
+ordered sprite IDs on first use. Changing seed or map resets those choices.
+While the sheet loads or if decoding fails, water falls back to procedural colours.
+The land-side sand rectangle is retired, including during fallback.
 
 | Slots | Contents |
 | --- | --- |

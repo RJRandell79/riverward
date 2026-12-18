@@ -1,5 +1,6 @@
 import waterUrl from "/water.png?url";
-import { TILE, type Sprite } from "./atlas";
+import type { Sprite } from "./atlas";
+import { TILE } from "./tile";
 import { terrainVariant } from "./connectivity";
 
 export const waterSheet = { url: waterUrl, width: 8 * TILE, height: 4 * TILE };

@@ -135,7 +135,7 @@ export function render(
     };
   }
   const visible: number[] = [];
-  g.fillStyle = "#538fa9";
+  g.fillStyle = "#487f91";
   g.fillRect(0, 0, canvas.width, canvas.height);
   for (
     let y = Math.max(0, Math.floor(top));
@@ -156,16 +156,22 @@ export function render(
       // Keep their IDs in visible so the later owner pass still draws them.
       const occupied = s.owners.has(i);
       if (occupied && !(k && (road(k) || wire(k)))) continue;
-      const shore = connectivity.cardinal[i] !== 0;
       if (t === "Water") {
-        b(0, 0, 16, 16, shore ? "#65c7ce" : "#439ed0");
-        b(v % 11, (v % 12) + 2, 5, 1, "#82d5e2");
-        if (v % 3 === 0) b(4, 11, 3, 1, "#bae7e9");
+        const mask = connectivity.cardinal[i];
+        const layers = landscape.waterAt(i, mask, connectivity.diagonal[i]);
+        // Every layer shares one image, so the bed also checks decode readiness.
+        if (sprite(g, layers[0], x, y, X, Y)) {
+          for (let j = 1; j < layers.length; j++)
+            sprite(g, layers[j], x, y, X, Y);
+        } else {
+          b(0, 0, 16, 16, mask ? "#65c7ce" : "#439ed0");
+          b(v % 11, (v % 12) + 2, 5, 1, "#82d5e2");
+          if (v % 3 === 0) b(4, 11, 3, 1, "#bae7e9");
+        }
       } else {
-        // Preserve the existing sand strip until shoreline artwork is approved.
-        if (shore || !sprite(g, landscape.base(i), x, y, X, Y)) {
-          b(0, 0, 16, 16, shore ? "#e7ce8c" :
-            ["#a0c76d", "#a7cd72", "#a3ca6e", "#a3c76b"][v % 4]);
+        // Sand is confined to water cells, even beside woodland.
+        if (!sprite(g, landscape.base(i), x, y, X, Y)) {
+          b(0, 0, 16, 16, ["#a0c76d", "#a7cd72", "#a3ca6e", "#a3c76b"][v % 4]);
           b((v % 12) + 1, (v % 11) + 2, 2, 1, "#80ad54");
           b((v % 9) + 3, v % 13, 2, 1, "#c0de7d");
         }

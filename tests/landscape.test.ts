@@ -7,6 +7,7 @@ import {
   validate,
   sprite,
 } from "../src/rendering/atlas";
+import { waterSprites } from "../src/rendering/water";
 import { kinds, landscape, sample, sheet } from "../src/rendering/landscape";
 
 import { render } from "../src/render";
@@ -18,7 +19,11 @@ import { N, index } from "../src/core/grid";
 
 test("production uses the approved landscape cells alongside all building records", () => {
   validate(productionManifest);
-  expect(productionManifest).toEqual([...manifest, ...landscape]);
+  expect(productionManifest).toEqual([
+    ...manifest,
+    ...landscape,
+    ...waterSprites,
+  ]);
   expect(atlases.landscape).toBe(sheet);
   expect(new Set(landscape.map((s) => [s.x, s.y].join())).size).toBe(22);
   expect(

@@ -2,7 +2,8 @@ import landscapeUrl from "/landscape.png?url";
 import type { Sprite } from "./atlas";
 import { terrainVariant } from "./connectivity";
 
-export const TILE = 64;
+import { TILE } from "./tile";
+import { waterLayers } from "./water";
 export const sheet = { url: landscapeUrl, width: 8 * TILE, height: 3 * TILE };
 export const studies = {
   Grass: [
@@ -59,6 +60,7 @@ export class LandscapeCache {
   private map?: readonly string[];
   private grass: string[] = [];
   private details: string[] = [];
+  private water: string[][] = [];
 
   sync(seed: string, map: readonly string[]) {
     if (seed === this.seed && map === this.map) return;
@@ -66,6 +68,12 @@ export class LandscapeCache {
     this.map = map;
     this.grass = [];
     this.details = [];
+    this.water = [];
+  }
+
+  // Both masks belong to the immutable map snapshot passed to sync().
+  waterAt(id: number, cardinal: number, diagonal: number) {
+    return (this.water[id] ??= waterLayers(this.seed!, id, cardinal, diagonal));
   }
 
   base(id: number) {

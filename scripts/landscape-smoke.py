@@ -17,20 +17,25 @@ with sync_playwright() as pw:
         p.add_init_script("""{
           const draw=CanvasRenderingContext2D.prototype.drawImage;
           window.rows=new Set();
+          window.waterRows=new Set();
           CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
             if(this.canvas.closest('main') && img.naturalWidth===512 && img.naturalHeight===192)
               window.rows.add(args[1]);
+            if(this.canvas.closest('main') && img.naturalWidth===512 && img.naturalHeight===256)
+              window.waterRows.add(args[1]);
             return draw.call(this,img,...args);
           }
         }""")
         return p
 
-    def landscape(p):
+    def landscape(p, water=True):
         p.wait_for_selector("#minus")
         for _ in range(3):
             p.tap("#minus")
         p.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))")
         p.wait_for_function("[0,64,128].every(y=>window.rows.has(y))")
+        if water:
+            p.wait_for_function("[0,64,128,192].every(y=>window.waterRows.has(y))")
         return p.locator("main canvas").evaluate("c=>c.toDataURL()")
 
     p = page()
@@ -59,5 +64,10 @@ with sync_playwright() as pw:
         fallback.tap("#minus")
     assert fallback.evaluate("window.rows.size") == 0
     assert fallback.locator("main canvas").evaluate("c=>c.toDataURL()") != first
+    dry = page()
+    dry.route("**/water.png",lambda r:r.abort())
+    dry.goto(url)
+    assert landscape(dry, water=False) != first
+    assert dry.evaluate("window.waterRows.size") == 0
     assert not errors, errors
     print("Landscape, offline, portable and fallback checks passed")

@@ -100,7 +100,7 @@ and occasional thin earth. Rounded broadleaf crowns contrast with cooler tiered 
 Warm stone tops break into cool shaded faces. Shadows fall south-east within each tile.
 Evaluate the assembled scenes at 19 and 26 px before inspecting pixels at 64 and 80 px.
 
-## Water and shoreline collection 2 · awaiting review
+## Water and shoreline collection 2 · approved and integrated
 
 [Open the gallery](https://rjrandell79.github.io/riverward/terrain.html) or inspect
 [water.png](../public/water.png). Run `node scripts/water.mjs` with Node 22+ to

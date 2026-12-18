@@ -22,13 +22,13 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 ## Landscape artwork · v0.1.5 preview
 
-[Terrain gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Approved sprite sheet](public/landscape.png)
+[Terrain gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Landscape sheet](public/landscape.png) · [Water sheet](public/water.png)
 
-The game and gallery share eight meadow tiles, eight woodland overlays and six rock formations. Water, shorelines and infrastructure retain their previous graphics. These Chromium captures show the same Alderwick view at 390 × 844 CSS pixels.
+The game and gallery share eight meadow tiles, eight woodland overlays and six rock formations. The 31 water sprites combine riverbeds, surface ripples, banks, rounded corners and reeds. Beaches stay on the water side of the grid. Roads and electricity retain their previous graphics. These Chromium captures show the same Alderwick view at 390 × 844 CSS pixels.
 
-| Before | Approved landscape |
-| --- | --- |
-| ![Alderwick before integration](docs/screens/landscape-before.webp) | ![Alderwick with the new landscape](docs/screens/landscape-after.webp) |
+| Before | Approved landscape | With water and shorelines |
+| --- | --- | --- |
+| ![Alderwick before integration](docs/screens/landscape-before.webp) | ![Alderwick with the new landscape](docs/screens/landscape-after.webp) | ![Alderwick riverbanks](docs/screens/water-after.webp) |
 
 ## Zone artwork · v0.1.4
 

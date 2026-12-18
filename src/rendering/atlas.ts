@@ -2,7 +2,9 @@ import coalUrl from "/coal.png?url&inline";
 import industrialUrl from "/industrial.png?url";
 import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
-import { landscape, sheet, TILE } from "./landscape";
+import { landscape, sheet } from "./landscape";
+import { waterSheet, waterSprites } from "./water";
+import { TILE } from "./tile";
 export { TILE };
 export type EnvironmentCategory = "Grass" | "Forest" | "Rock" | "Water" | "Shoreline" | "Road" | "Line" | "Crossing";
 export type EnvironmentLayer = "terrain" | "transition" | "detail" | "road" | "electricity";
@@ -30,6 +32,7 @@ export interface Sprite {
 }
 export const atlases = {
   landscape: sheet,
+  water: waterSheet,
   coal: { url: coalUrl, width: 3 * TILE, height: 3 * TILE },
   industrial: { url: industrialUrl, width: 1152, height: 1152 },
   commercial: { url: commercialUrl, width: 768, height: 1152 },
@@ -263,5 +266,5 @@ export function createRenderer<T extends Sources>(sources:T, entries:Sprite[]) {
   }
   return {preload, sprite};
 }
-export const productionManifest = [...manifest, ...landscape];
+export const productionManifest = [...manifest, ...landscape, ...waterSprites];
 export const {preload, sprite} = createRenderer(atlases, productionManifest);
