@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     page.wait_for_selector("figure")
     assert not page.locator("#menu").count()
     def scenes():
-        return page.locator("figure canvas").evaluate_all("cs=>cs.slice(0,3).map(c=>c.toDataURL())")
+        return page.locator("figure canvas").evaluate_all("cs=>cs.slice(0,4).map(c=>c.toDataURL())")
     for z in [19,64,80,26]:
         page.evaluate("window.slots.clear()")
         page.select_option("#terrain-scale",str(z))

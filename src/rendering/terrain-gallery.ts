@@ -13,7 +13,7 @@ import { roadSheet } from "./roads";
 export async function terrainGallery() {
   document.title = "Riverward · Terrain and infrastructure";
   document.body.className = "gallery";
-  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Electricity and crossings · Awaiting approval</p><p><a href="${electricitySheet.url}">Electricity sheet</a> · <a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Compare 26 px gameplay with 80 px to inspect the steelwork and cable crossings. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
+  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Electricity and crossings · Awaiting approval</p><p><a href="${electricitySheet.url}">Electricity sheet</a> · <a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Compare 26 px gameplay with 80 px to inspect the wooden poles and paired wires. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
   const select = document.querySelector<HTMLSelectElement>("#terrain-scale")!,
     grid = document.querySelector<HTMLInputElement>("#terrain-grid")!,
     labels = document.querySelector<HTMLInputElement>("#terrain-labels")!,
@@ -178,14 +178,22 @@ export async function terrainGallery() {
       "ff.+.ff",
     ]);
     transmission(
-      "One road between two zones · no roadside pylons",
+      "One road between two zones · no roadside poles",
       ["...#...", "...x...", "...#..."],
       [
         ["home-2-2-0", 1, 1],
         ["commercial-2-2-0", 5, 1],
       ],
     );
-    const wires = group("Pylons · N 1 · E 2 · S 4 · W 8");
+    transmission("Right-angle bends · four corners", [
+      "fffffff",
+      ".+++++.",
+      ".+...+.",
+      ".+...+.",
+      ".+++++.",
+      "fffffff",
+    ]);
+    const wires = group("Wooden poles · N 1 · E 2 · S 4 · W 8");
     for (let m = 0; m < 16; m++) {
       const g = wires(
         m +
@@ -197,9 +205,9 @@ export async function terrainGallery() {
       powerTile(g, 0, 0, m);
       outline(g, 0, 0);
     }
-    const spans = group("Single cable · perpendicular crossings");
+    const spans = group("Twin wires · perpendicular crossings");
     for (const road of [5, 10]) {
-      const g = spans(road === 5 ? "East–west cable" : "North–south cable");
+      const g = spans(road === 5 ? "East–west wires" : "North–south wires");
       sprite(g, "Grass-0", 0, 0, edge, edge);
       drawRoad(g, road, z, 0, 0, edge, edge, true);
       powerTile(g, 0, 0, 15 - road, road);

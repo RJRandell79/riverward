@@ -83,7 +83,7 @@ The map uses the approved static sprite. The chimney attachment at (156, 12)
 in source pixels is reserved for future smoke animation.
 
 ## Road/power crossings (Phase 2.3)
-Draw a single continuous overhead cable perpendicular to the road, with no pole, foundation or pole shadow on the crossing tile. A zone footprint may be an endpoint. Never paint cable routes through building artwork. Ordinary line tiles retain their poles. Production artwork remains subject to explicit review.
+Draw a continuous pair of overhead wires perpendicular to the road, with no pole, foundation or pole shadow on the crossing tile. A zone footprint may be an endpoint. Never paint cable routes through building artwork. Ordinary line tiles retain their poles. Production artwork remains subject to explicit review.
 
 ## Landscape collection 1 · approved and integrated
 
@@ -146,8 +146,9 @@ Signal colours are decorative and have no effect on the simulation.
 The [gallery](https://rjrandell79.github.io/riverward/terrain.html) pairs the
 [original sheet](../public/electricity.png) with approved roads and buildings.
 Run `node scripts/electricity.mjs` to reproduce the artwork from pixel primitives.
-The steel lattice narrows above two concrete feet. Pale north-west highlights
-pick out the bracing and three ceramic insulators against the meadow.
-A thin highlight keeps the dark cable visible over asphalt. Both crossing
-orientations omit the entire support and its shadow. Energisation remains
-a matter for the overlay. The artwork has no glow or status animation.
+A timber post carries two ceramic fittings. North–south wires run vertically
+and east–west wires run horizontally. At a bend, a diagonal timber brace
+supports two nested right angles. The outer wire travels farther on both
+axes so the two wires stay separate. A pale edge keeps each wire readable
+over asphalt. Both wires continue over roads without a post or its shadow.
+The overlay communicates power status. There is no glow or animation.

@@ -128,13 +128,16 @@ does not register the sheet. Offline cache hashing and portable embedding
 include the PNG so the same review works disconnected.
 
 Read the six-column sheet in row order. Slots 0–15 use the visual wire mask,
-including an isolated tower at zero. The generator bakes the same tower and
+including an isolated tower at zero. The generator bakes the same wooden pole and
 selected half-spans into each tile for one draw call. Slots 16 and 17 carry
-only a north–south or east–west span respectively. Draw the approved road
+only a north–south or east–west pair of wires respectively. Draw the approved road
 first with street furniture suppressed. A straight road mask of 10 selects
 slot 16 and a mask of 5 selects slot 17, including connections to zone edges
 where the visual wire mask may be empty. No cable enters a building tile.
 
-The generator checks all four edges pixel by pixel against the two spans.
+Vertical wires use x coordinates 25 and 39, horizontal wires y coordinates
+16 and 30. Each wire occupies two source pixels ending at that coordinate.
+The generator verifies the four bends pixel by pixel and compares all edges
+with the two unsupported spans.
 Run scripts/electricity-smoke.py against the production preview to check
 the gallery at all four scales and compare online, offline and portable pixels.

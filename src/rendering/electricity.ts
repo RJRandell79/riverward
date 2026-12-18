@@ -9,6 +9,23 @@ export const electricitySprites = Array.from(
   (_, slot): Sprite => {
     const environment = slot < 16 ? "Line" : "Crossing";
     const connectivity = slot < 16 ? slot : slot === 16 ? 5 : 10;
+    const attachments: Record<string, [number, number]> = {};
+    if (connectivity & 1) {
+      attachments.n1 = [25, 0];
+      attachments.n2 = [39, 0];
+    }
+    if (connectivity & 2) {
+      attachments.e1 = [63, 16];
+      attachments.e2 = [63, 30];
+    }
+    if (connectivity & 4) {
+      attachments.s1 = [25, 63];
+      attachments.s2 = [39, 63];
+    }
+    if (connectivity & 8) {
+      attachments.w1 = [0, 16];
+      attachments.w2 = [0, 30];
+    }
     return {
       id: (slot < 16 ? "line-" : "span-") + connectivity,
       category: environment,
@@ -25,7 +42,7 @@ export const electricitySprites = Array.from(
       anchor: [0, 0],
       stage: 0,
       variant: 0,
-      attachments: { cable: [32, 21] },
+      attachments,
     };
   },
 );

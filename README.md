@@ -22,9 +22,9 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 ## Electricity artwork · awaiting approval
 
-[Review the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Sprite sheet](public/electricity.png) · [Coal station to industry](docs/screens/electricity.webp)
+[Review the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Sprite sheet](public/electricity.png) · [Coal station to industry](docs/screens/electricity.webp) · [Four bends](docs/screens/bends.webp)
 
-Compare the steel pylons at 19 and 26 px, then inspect the crossarms at 80 px. The two perpendicular crossings carry a single cable without a support. The live map retains its existing electricity graphics during review.
+Compare the wooden poles at 19 and 26 px, then inspect the crossarms at 80 px. The two perpendicular crossings carry two parallel wires without a support. The live map retains its existing electricity graphics during review.
 
 ## Roads and junctions · v0.1.5
 

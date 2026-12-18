@@ -22,7 +22,6 @@ test("review atlas covers every line mask and stays out of live drawing", () => 
       width: 64,
       height: 64,
       connectivity: m,
-      attachments: { cable: [32, 21] },
     });
   }
   expect(electricityId(16)).toBeUndefined();
@@ -45,5 +44,49 @@ test("only perpendicular spans cross roads and zone endpoints need no pole", () 
       for (const visible of [0, wire & 3, wire & 12])
         expect(electricityId(visible, road)).toBe(span?.id);
     }
+  }
+});
+
+test("opposite edges align both wires on poles and unsupported spans", () => {
+  for (const s of electricitySprites) {
+    const a = s.attachments!,
+      m = s.connectivity!;
+    for (const [bit, key, points] of [
+      [
+        1,
+        "n",
+        [
+          [25, 0],
+          [39, 0],
+        ],
+      ],
+      [
+        2,
+        "e",
+        [
+          [63, 16],
+          [63, 30],
+        ],
+      ],
+      [
+        4,
+        "s",
+        [
+          [25, 63],
+          [39, 63],
+        ],
+      ],
+      [
+        8,
+        "w",
+        [
+          [0, 16],
+          [0, 30],
+        ],
+      ],
+    ] as const)
+      expect([a[key + "1"], a[key + "2"]]).toEqual(
+        m & bit ? points : [undefined, undefined],
+      );
   }
 });
