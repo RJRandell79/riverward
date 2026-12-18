@@ -64,3 +64,31 @@ The approved 512 × 192 sheet adds 384 KiB of decoded RGBA for a total of 11.578
 Draw meadow first, then transparent forest or rock. Keep the sand base at the water boundary pending shoreline approval. Occupied infrastructure tiles suppress trees, and opaque zone footprints skip terrain drawing entirely while remaining eligible for clipped building rendering. Undo restores the original deterministic selection. The procedural fallback remains available during loading and on decode failure.
 
 After npm run portable, start npm run preview and run CHROMIUM=/path/to/chromium python scripts/landscape-smoke.py against the local preview. The test compares the online, offline and portable canvas pixels, checks the offline gallery and blocks landscape.png to exercise fallback.
+
+### Water study · gallery only
+
+The isolated gallery passes a separate registry to createRenderer. The map's
+production manifest remains at 117 records. The 512 × 256 review atlas adds
+512 KiB decoded in the gallery. Both the offline cache and portable gallery
+include this sheet. No live simulation renderer loads it.
+
+| Slots | Contents |
+| --- | --- |
+| 0–3 | Four opaque beds |
+| 4–7 | Four transparent ripple patterns |
+| 8 | Empty, since cardinal mask zero needs no bank |
+| 9–23 | One transparent bank per nonzero cardinal land mask |
+| 24–27 | Rounded cap for NE, SE, SW and NW respectively |
+| 28–31 | Optional reeds and stones on N, E, S and W respectively |
+
+Each water cell composes the bed, surface, bank, isolated diagonal caps and
+occasional edge details. At an NE land contact, for example, draw the cap
+only when both north and east are water. The other corners rotate this rule.
+The generator compares the cap pixels with straight edges. Out-of-map
+neighbours never generate phantom land. No save fields or terrain changes.
+
+For future animation, use the optional Sprite.frames list on ripple records,
+keeping spatial variants distinct from temporal frames. Surface motion can
+use a shared visual clock, deterministic tile phases and optional directional
+flow artwork. Keep waves or foam masked to the wet side of the bank. Avoid
+scrolling the coastline itself. No frame loop or water-flow model is included.

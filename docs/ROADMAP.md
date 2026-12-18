@@ -68,3 +68,10 @@ Give the player a long-term reason to invest in education. As more residents gai
 Explore schools, technical colleges and universities as ways to build skills over time. Show the workforce education trend alongside the mix of newly opened industries so players can see the effect of investment. Facility types, costs, coverage, training time and the strength of the effect remain open for balancing.
 
 See the [proposed simulation rules](SIMULATION.md#education-and-industrial-development). This is deferred beyond the sprite work.
+
+### Phase 2.3 · second artwork review
+
+The landscape and Safari recovery were confirmed working on iPhone.
+Water and shorelines are staged in the isolated gallery awaiting approval.
+Flow, small waves and ripple animation remain deferred. Roads and electricity
+follow separate reviews.

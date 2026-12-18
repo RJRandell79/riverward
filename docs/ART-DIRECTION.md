@@ -99,3 +99,20 @@ The map and isolated gallery share these exact pixels. Meadows share a #92aa6d b
 and occasional thin earth. Rounded broadleaf crowns contrast with cooler tiered pines.
 Warm stone tops break into cool shaded faces. Shadows fall south-east within each tile.
 Evaluate the assembled scenes at 19 and 26 px before inspecting pixels at 64 and 80 px.
+
+## Water and shoreline collection 2 · awaiting review
+
+[Open the gallery](https://rjrandell79.github.io/riverward/terrain.html) or inspect
+[water.png](../public/water.png). Run `node scripts/water.mjs` with Node 22+ to
+reproduce the original pixel art. No external art or simulation randomness is used.
+
+The open-water bed uses #487f91 with short low-contrast strokes. Shallows shift
+towards #6aa69f and pale olive reflections before reaching a narrow #d7c087 bank.
+Pebbles and small reed beds break up selected edges. The entire beach occupies the
+water side of the boundary, leaving neighbouring woodland and rock layers on
+their own land cells. No tree sprite is drawn on sand. The review gallery keeps
+the square grid available for checking where construction stops.
+
+The water surface is static. Keep bright ripple strokes on their own transparent
+layer so they can later drift or change shape independently of the fixed banks.
+Retain the approved landscape and buildings unchanged.

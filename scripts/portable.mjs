@@ -5,7 +5,7 @@ function asset(path) {
 function standaloneScript(path) {
   let source = asset(path);
   // Vite resolves public images relative to the emitted assets/*.js module.
-  for (const name of ["industrial.png", "landscape.png"]) {
+  for (const name of ["industrial.png", "landscape.png", "water.png"]) {
     const atlas = "../" + name;
     if (!source.includes(atlas))
       throw Error("Missing portable atlas reference for " + name);
