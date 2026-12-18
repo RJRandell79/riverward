@@ -80,6 +80,11 @@ export async function trafficGallery() {
   const pane = get("viewport"),
     stage = get("stage");
   const closure = get("closure") as HTMLInputElement;
+  const reviewTurn = new URLSearchParams(location.search).has("closed");
+  if (reviewTurn) {
+    closure.checked = true;
+    select("scale").value = "80";
+  }
   const signals: number[] = [];
   const view = { left: 0, top: 0, right: 11, bottom: 9 };
   let z = 32,
@@ -105,7 +110,8 @@ export async function trafficGallery() {
       canvas.width = edge(11);
       canvas.height = edge(9);
     }
-    pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2;
+    pane.scrollLeft =
+      (pane.scrollWidth - pane.clientWidth) / 2 + (reviewTurn ? 2 * z : 0);
     pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2;
     bounds();
     signals.length = 0;

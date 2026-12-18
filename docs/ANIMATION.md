@@ -150,9 +150,16 @@ visual tuning values. None feeds back into simulation traffic or finance.
 Spawn points favour straight roads along and beside occupied frontages.
 Private cars dominate residential departures. Shops add vans and delivery
 vehicles. Industrial premises favour freight. Each car picks a connected
-exit one tile ahead with a bias towards continuing straight. At dead ends
-it fades out before the end cap. A road edit retires invalid paths and
-rebuilds the affected reservations. Visual state is transient.
+exit one tile ahead with a bias towards continuing straight. At a dead end, cars and panel vans slow down, ease towards the centre
+and follow a moving U-turn into the return lane. Only one vehicle uses the
+turning space at a time. The 5.5 px turn radius keeps all four corners of
+the panel van inside the 16 px road radius. Delivery vans and rigid lorries
+avoid an immediate dead end where possible and fade out if forced into one.
+
+[Inspect the eastern closure at 80 px](https://rjrandell79.github.io/riverward/?animation&traffic&closed).
+A returning vehicle can wait for a green light. An opposing driver waiting
+for that same turning space must let it leave. A road edit replans the next
+tile and retires paths that no longer have a valid connection. Visual state is transient.
 
 ### Movement and control
 

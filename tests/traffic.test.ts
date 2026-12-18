@@ -1,3 +1,5 @@
+import sizes from "../src/rendering/vehicle-sizes.json";
+import { fitsCap, reversing } from "../src/animation/traffic/lanes";
 import { expect, test } from "vitest";
 import {
   exits,
@@ -114,7 +116,7 @@ test("removing a road under a vehicle retires its path, reopening restores conne
   t.sync(c, s, "Full");
   expect(t.masks[id]).toBeTruthy();
 });
-test("closing and reopening the street retires dead-end traffic without touching saves", () => {
+test("closing and reopening the street handles dead-end traffic without touching saves", () => {
   const t = new Traffic();
   for (const closed of [false, true, false]) {
     const { c, s } = study(3, closed);
@@ -201,4 +203,73 @@ test("a dense district stays within the Full and Reduced limits and vacant roads
       expect(t.cars.length).toBeLessThanOrEqual(budgets[mode].vehicles);
     }
   }
+});
+
+test("dead-end curves keep the whole body inside the kerb and meet the return lane", () => {
+  expect(sizes.map((s) => fitsCap(s.width, s.length))).toEqual([
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+  ]);
+  for (let h = 0; h < 4; h++) {
+    const outDir = (h + 2) % 4,
+      length = laneLength(h, outDir);
+    const p = { x: 0, y: 0, angle: 0 };
+    const exit = position({ ...p }, middle + step[outDir], outDir, outDir, 0);
+    let maxRadius = 0;
+    for (let i = 0; i <= 500; i++) {
+      position(p, middle, h, outDir, (length * i) / 500);
+      const theta = (p.angle * Math.PI) / 180;
+      for (const a of [-11, 11])
+        for (const b of [-5.5, 5.5]) {
+          const x = p.x - 5.5 * 64 + a * Math.sin(theta) + b * Math.cos(theta);
+          const y = p.y - 4.5 * 64 - a * Math.cos(theta) + b * Math.sin(theta);
+          const forward = [-y, x, y, -x][h],
+            side = h % 2 ? y : x;
+          maxRadius = Math.max(
+            maxRadius,
+            Math.hypot(side, Math.max(0, forward)),
+          );
+        }
+    }
+    expect(maxRadius).toBeLessThan(16);
+    expect(p.x).toBeCloseTo(exit.x);
+    expect(p.y).toBeCloseTo(exit.y);
+    expect((p.angle + 360) % 360).toBeCloseTo(exit.angle);
+  }
+});
+test("both ends of the eastern closure let vehicles return without sharing a turning area", () => {
+  const { c, s } = study(3, true);
+  const t = new Traffic();
+  t.sync(c, s, "Full");
+  const caps = [middle + 1, middle + 3];
+  const completed = new Set<number>();
+  const turning = new Map<(typeof t.cars)[number], number>();
+  let maxWait = 0;
+  for (let frame = 0; frame < 6000; frame++) {
+    t.advance(50);
+    for (const tile of caps) {
+      const inside = t.cars.filter((v) => v.tile === tile);
+      if (inside.length > 1)
+        throw Error("Turning space occupied by two vehicles");
+      const v = inside[0];
+      if (v && reversing(v.heading, v.out)) turning.set(v, tile);
+    }
+    for (const [v, tile] of turning) {
+      if (!t.cars.includes(v)) throw Error("Lost vehicle during turn");
+      if (v.tile !== tile) {
+        expect(v.tile).toBe(tile === middle + 1 ? middle : middle + 4);
+        completed.add(tile);
+        turning.delete(v);
+      }
+    }
+    for (const v of t.cars) maxWait = Math.max(v.wait, maxWait);
+  }
+
+  expect(completed.size).toBe(2);
+  expect(maxWait).toBeLessThan(60);
 });

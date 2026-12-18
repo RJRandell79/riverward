@@ -56,5 +56,12 @@ with sync_playwright() as pw:
     page.goto(url + "Riverward.html?animation&traffic")
     page.wait_for_selector("#traffic")
     assert initial == pixels(canvas.last)
+    page.goto(url + "?animation&traffic&closed")
+    page.wait_for_selector("#traffic")
+    assert page.is_checked("#closure") and page.input_value("#scale") == "80"
+    page.tap("#play")
+    page.wait_for_timeout(500)
+    page.tap("#closure")
+    assert not page.is_checked("#closure")
     assert not errors, errors
     print("Traffic controls, road edits, offline and portable checks passed")

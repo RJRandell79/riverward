@@ -6,6 +6,9 @@ import sizes from "../../rendering/vehicle-sizes.json";
 import { budgets, phase, type Motion } from "../activity";
 import {
   step,
+  fitsCap,
+  reversing,
+  turnLimit,
   exits,
   junction,
   laneLength,
@@ -66,10 +69,24 @@ export class Traffic {
     this.seedValue = (Math.imul(this.seedValue, 1664525) + 1013904223) >>> 0;
     return this.seedValue / 4294967296;
   }
-  private choose(tile: number, heading: number) {
+  private choose(tile: number, heading: number, row: number) {
     const options = exits[this.masks[tile]][heading];
-    if (!options.length) return -1;
+    if (!options.length) {
+      const back = (heading + 2) % 4;
+      const { width, length } = sizes[row];
+      return this.masks[tile] === 1 << back && fitsCap(width, length)
+        ? back
+        : -1;
+    }
     if (options.length === 1) return options[0];
+    // Keep vehicles too long to turn out of short stubs when another route exists.
+    if (!fitsCap(sizes[row].width, sizes[row].length)) {
+      const onward = options.filter(
+        (d) => exits[this.masks[tile + step[d]]][d].length,
+      );
+      if (onward.length && onward.length < options.length)
+        return onward[Math.floor(this.random() * onward.length)];
+    }
     if (options[0] === heading && this.random() < 0.42) return heading;
     return options[Math.floor(this.random() * options.length)];
   }
@@ -141,6 +158,17 @@ export class Traffic {
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i],
         mask = this.masks[c.tile];
+      // Replan the next tile when the road closes or reopens. A vehicle
+      // already turning finishes the manoeuvre before choosing another exit.
+      if (
+        c.next >= 0 &&
+        this.masks[c.next] &&
+        (c.planned < 0 ||
+          reversing(c.out, c.planned) ||
+          !(this.masks[c.next] & (1 << c.planned)))
+      ) {
+        c.planned = this.choose(c.next, c.out, c.row);
+      }
       if (
         !served.has(s.roads.get(c.tile)!) ||
         !(mask & (1 << ((c.heading + 2) % 4))) ||
@@ -226,7 +254,7 @@ export class Traffic {
       heading,
       out: heading,
       next,
-      planned: this.choose(next, heading),
+      planned: this.choose(next, heading, row),
       distance,
       length: 64,
       half,
@@ -264,11 +292,34 @@ export class Traffic {
       }
     const exit = c.next + step[c.planned];
     const lane = this.lanes.get(exit * 4 + c.planned);
-    if (lane?.some((v) => v.distance - v.half < 2 * c.half + gap)) return false;
+    // Waiting traffic can take another exit at the junction instead of
+    // joining a queue for a turning area that is still occupied.
+    if (
+      c.wait > 3 &&
+      lane?.length &&
+      !exits[this.masks[exit]][c.planned].length
+    ) {
+      const alternate = exits[this.masks[c.next]][c.out].find(
+        (d) => exits[this.masks[c.next + step[d]]][d].length,
+      );
+      if (alternate !== undefined) {
+        c.planned = alternate;
+        return false;
+      }
+    }
+    if (
+      lane?.some(
+        (v) =>
+          reversing(v.heading, v.out) || v.distance - v.half < 2 * c.half + gap,
+      )
+    )
+      return false;
     if (junction(this.masks[exit]) && this.owners.get(exit)?.length)
       return false;
     // Yield across the opposing lane to an approaching through vehicle.
-    if (c.planned === (c.out + 1) % 4) {
+    // The opposing through lane leads into the very cap this car is
+    // vacating. It cannot enter until the returning vehicle departs.
+    if (!reversing(c.heading, c.out) && c.planned === (c.out + 1) % 4) {
       const opposite = (c.out + 2) % 4;
       const other = this.lanes.get((c.next - step[opposite]) * 4 + opposite);
       if (
@@ -286,7 +337,11 @@ export class Traffic {
     for (const [tile, group] of this.owners) {
       for (let i = group.length - 1; i >= 0; i--) {
         const c = group[i];
-        if (c.tile !== tile && c.next !== tile && c.distance > c.half + 2)
+        if (
+          c.tile !== tile &&
+          !(c.entered && c.next === tile) &&
+          c.distance > c.half + 2
+        )
           group.splice(i, 1);
       }
       if (!group.length) this.owners.delete(tile);
@@ -307,7 +362,13 @@ export class Traffic {
         const ahead = this.lanes.get(c.next * 4 + c.out);
         if (ahead)
           for (const v of ahead)
-            room = Math.min(room, left + v.distance - c.half - v.half - gap);
+            // Keep the turning area exclusive until the returning car leaves.
+            room = Math.min(
+              room,
+              reversing(v.heading, v.out)
+                ? left - c.half - gap
+                : left + v.distance - c.half - v.half - gap,
+            );
         if (junction(this.masks[c.next]) && !c.entered) {
           const stop = left - c.half - 3;
           if (room >= stop && this.clear(c)) {
@@ -321,6 +382,7 @@ export class Traffic {
       const turn = c.heading !== c.out || (left < 24 && c.planned !== c.out);
       const speed = Math.min(
         c.cruise * (turn ? 0.75 : 1),
+        reversing(c.heading, c.out) ? turnLimit(c.distance) : Infinity,
         Math.sqrt(2 * 110 * Math.max(0, room)),
       );
       c.speed = Math.max(0, Math.min(c.speed + 72 * dt, speed));
@@ -339,7 +401,7 @@ export class Traffic {
         c.entered = false;
         c.length = laneLength(c.heading, c.out);
         c.next = c.out < 0 ? -1 : c.tile + step[c.out];
-        c.planned = c.next < 0 ? -1 : this.choose(c.next, c.out);
+        c.planned = c.next < 0 ? -1 : this.choose(c.next, c.out, c.row);
       }
       position(c, c.tile, c.heading, c.out, c.distance);
     }
