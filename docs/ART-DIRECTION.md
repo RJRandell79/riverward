@@ -85,17 +85,17 @@ in source pixels is reserved for future smoke animation.
 ## Road/power crossings (Phase 2.3)
 Draw a single continuous overhead cable perpendicular to the road, with no pole, foundation or pole shadow on the crossing tile. A zone footprint may be an endpoint. Never paint cable routes through building artwork. Ordinary line tiles retain their poles. Production artwork remains subject to explicit review.
 
-## Landscape collection 1 · awaiting review
+## Landscape collection 1 · approved and integrated
 
 Open [the isolated terrain gallery](https://rjrandell79.github.io/riverward/terrain.html) and [source sheet](../public/landscape.png).
 Run `node scripts/landscape.mjs` with Node 22+ to regenerate the original pixel artwork.
 The script uses fixed local seeds, hand-placed tree groups and stone formations, and the
 same PNG encoding technique as the residential artwork. No outside assets are used.
-Refresh the sheet URL revision in landscape.ts when replacing the PNG.
+The offline cache version includes the PNG bytes. Review any replacement before integration.
 
 Rows contain eight opaque meadows, eight transparent woodland overlays and six transparent
 stone overlays, with two unused cells. The 512 × 192 RGBA sheet decodes to 384 KiB.
-The gallery alone loads it. Meadows share a #92aa6d base with short grass strokes
+The map and isolated gallery share these exact pixels. Meadows share a #92aa6d base with short grass strokes
 and occasional thin earth. Rounded broadleaf crowns contrast with cooler tiered pines.
 Warm stone tops break into cool shaded faces. Shadows fall south-east within each tile.
 Evaluate the assembled scenes at 19 and 26 px before inspecting pixels at 64 and 80 px.

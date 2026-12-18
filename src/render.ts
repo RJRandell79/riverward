@@ -3,7 +3,11 @@ import { layout, paint } from "./rendering/residential";
 import { bandFor } from "./core/appearance";
 import { point, index, N } from "./core/grid";
 import { CARDINAL, ConnectivityCache } from "./rendering/connectivity";
-const connectivityByCanvas = new WeakMap<HTMLCanvasElement, ConnectivityCache>();
+import { LandscapeCache } from "./rendering/landscape";
+const caches = new WeakMap<HTMLCanvasElement, {
+  connectivity: ConnectivityCache;
+  landscape: LandscapeCache;
+}>();
 import { road, wire, type Tool, type preview } from "./core/commands";
 import type { City, Kind } from "./core/world";
 import type { analyse } from "./core/simulation";
@@ -104,12 +108,14 @@ export function render(
   focus?: number,
   isBuilding = false,
 ) {
-  let connectivity = connectivityByCanvas.get(canvas);
-  if (!connectivity) {
-    connectivity = new ConnectivityCache();
-    connectivityByCanvas.set(canvas, connectivity);
+  let cache = caches.get(canvas);
+  if (!cache) {
+    cache = { connectivity: new ConnectivityCache(), landscape: new LandscapeCache() };
+    caches.set(canvas, cache);
   }
-  connectivity.sync(c,map);
+  const { connectivity, landscape } = cache;
+  connectivity.sync(c, map);
+  landscape.sync(c.seed, map);
   const g = canvas.getContext("2d")!,
     d = canvas.width / cam.w,
     z = cam.z * d;
@@ -145,41 +151,38 @@ export function render(
         b = box(x, y, 16),
         v = (Math.imul(i + 15, 1597334677) >>> 8) % 29;
       visible.push(i);
-      const t = map[i],
-        wet = t === "Water",
-        shore = connectivity.cardinal[i] !== 0;
-      b(
-        0,
-        0,
-        16,
-        16,
-        wet
-          ? shore
-            ? "#65c7ce"
-            : "#439ed0"
-          : shore
-            ? "#e7ce8c"
-            : ["#a0c76d", "#a7cd72", "#a3ca6e", "#a3c76b"][v % 4],
-      );
-      if (wet) {
+      const t = map[i], k = c.lots[i]?.kind;
+      // Buildings and zoning fully cover all nine cells, including clipped edges.
+      // Keep their IDs in visible so the later owner pass still draws them.
+      const occupied = s.owners.has(i);
+      if (occupied && !(k && (road(k) || wire(k)))) continue;
+      const shore = connectivity.cardinal[i] !== 0;
+      if (t === "Water") {
+        b(0, 0, 16, 16, shore ? "#65c7ce" : "#439ed0");
         b(v % 11, (v % 12) + 2, 5, 1, "#82d5e2");
         if (v % 3 === 0) b(4, 11, 3, 1, "#bae7e9");
       } else {
-        b((v % 12) + 1, (v % 11) + 2, 2, 1, "#80ad54");
-        b((v % 9) + 3, v % 13, 2, 1, "#c0de7d");
-        if (t === "Forest") {
-          tree(b, 4, 5 + (v % 3), v % 2);
-          tree(b, 11, 8, 1);
-          tree(b, 6, 12, 0);
+        // Preserve the existing sand strip until shoreline artwork is approved.
+        if (shore || !sprite(g, landscape.base(i), x, y, X, Y)) {
+          b(0, 0, 16, 16, shore ? "#e7ce8c" :
+            ["#a0c76d", "#a7cd72", "#a3ca6e", "#a3c76b"][v % 4]);
+          b((v % 12) + 1, (v % 11) + 2, 2, 1, "#80ad54");
+          b((v % 9) + 3, v % 13, 2, 1, "#c0de7d");
         }
-        if (t === "Rock") {
-          b(2, 7, 12, 7, "#686f6d");
-          b(4, 4, 8, 9, "#939690");
-          b(5, 3, 5, 3, "#dfdcc1");
-          b(3, 8, 5, 3, "#babdb2");
+        if (!occupied && (t === "Forest" || t === "Rock") &&
+            !sprite(g, landscape.detail(i, t), x, y, X, Y)) {
+          if (t === "Forest") {
+            tree(b, 4, 5 + (v % 3), v % 2);
+            tree(b, 11, 8, 1);
+            tree(b, 6, 12, 0);
+          } else {
+            b(2, 7, 12, 7, "#686f6d");
+            b(4, 4, 8, 9, "#939690");
+            b(5, 3, 5, 3, "#dfdcc1");
+            b(3, 8, 5, 3, "#babdb2");
+          }
         }
       }
-      const k = c.lots[i]?.kind;
       if (k && road(k)) {
         b(2, 2, 12, 12, "#525865");
         for (const [dx,dy,bit] of CARDINAL)

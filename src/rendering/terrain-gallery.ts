@@ -1,4 +1,4 @@
-import { manifest, atlases, createRenderer, type Sprite } from "./atlas";
+import { manifest, preload, sprite, type Sprite } from "./atlas";
 import { CARDINAL, DIAGONAL, shorelineMasks, infrastructureMasks } from "./connectivity";
 import { N, index } from "../core/grid";
 import { city } from "../core/world";
@@ -6,17 +6,16 @@ import { city } from "../core/world";
 import { sheet, landscape, sample, kinds } from "./landscape";
 
 export async function terrainGallery() {
-  const {preload, sprite}=createRenderer({...atlases,landscape:sheet},[...manifest,...landscape]);
   document.title="Riverward · Terrain and infrastructure";
   document.body.className="gallery";
-  document.body.innerHTML=`<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Landscape · Collection 1 of 4 · Awaiting review</p><p><a href="${sheet.url}">Open original PNG sheet</a> · 22 tiles at 64 px. Swipe across larger scenes.</p><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
+  document.body.innerHTML=`<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Landscape · Collection 1 of 4 · Approved and in use</p><p><a href="${sheet.url}">Open original PNG sheet</a> · 22 tiles at 64 px. Swipe across larger scenes.</p><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
   const select=document.querySelector<HTMLSelectElement>("#terrain-scale")!,
     grid=document.querySelector<HTMLInputElement>("#terrain-grid")!,
     labels=document.querySelector<HTMLInputElement>("#terrain-labels")!,
     root=document.querySelector<HTMLElement>("#terrain-samples")!,
     status=document.querySelector<HTMLElement>("[role=status]")!;
   const loaded=await preload();
-  status.textContent=loaded ? "Review sheet loaded. The live map is unchanged." : "One or more atlases unavailable; missing sprites are labelled.";
+  status.textContent=loaded ? "Landscape loaded. These sprites are used on the live map." : "One or more atlases unavailable; missing sprites are labelled.";
   function draw(){
     root.replaceChildren();
     const z=Number(select.value), edge=(n:number)=>Math.round(n*z*devicePixelRatio);

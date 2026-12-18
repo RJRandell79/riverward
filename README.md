@@ -20,6 +20,16 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 **Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
 
+## Landscape artwork · v0.1.5 preview
+
+[Terrain gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Approved sprite sheet](public/landscape.png)
+
+The game and gallery share eight meadow tiles, eight woodland overlays and six rock formations. Water, shorelines and infrastructure retain their previous graphics. These Chromium captures show the same Alderwick view at 390 × 844 CSS pixels.
+
+| Before | Approved landscape |
+| --- | --- |
+| ![Alderwick before integration](docs/screens/landscape-before.webp) | ![Alderwick with the new landscape](docs/screens/landscape-after.webp) |
+
 ## Zone artwork · v0.1.4
 
 [Open the sprite gallery](https://rjrandell79.github.io/riverward/?sprites) or append `?sprites` to the local URL. Compare all four land-value bands and scales without opening a saved city. Use Map layers → Zoning to see full footprints in town. Level one adds eight homes together. The partial examples are fixtures. [Art direction](docs/ART-DIRECTION.md) · [Sprite system](docs/SPRITE-SYSTEM.md).

@@ -2,7 +2,8 @@ import coalUrl from "/coal.png?url&inline";
 import industrialUrl from "/industrial.png?url";
 import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
-export const TILE = 64;
+import { landscape, sheet, TILE } from "./landscape";
+export { TILE };
 export type EnvironmentCategory = "Grass" | "Forest" | "Rock" | "Water" | "Shoreline" | "Road" | "Line" | "Crossing";
 export type EnvironmentLayer = "terrain" | "transition" | "detail" | "road" | "electricity";
 export interface Sprite {
@@ -28,6 +29,7 @@ export interface Sprite {
   attachments?: Record<string, [number, number]>;
 }
 export const atlases = {
+  landscape: sheet,
   coal: { url: coalUrl, width: 3 * TILE, height: 3 * TILE },
   industrial: { url: industrialUrl, width: 1152, height: 1152 },
   commercial: { url: commercialUrl, width: 768, height: 1152 },
@@ -261,4 +263,5 @@ export function createRenderer<T extends Sources>(sources:T, entries:Sprite[]) {
   }
   return {preload, sprite};
 }
-export const {preload, sprite} = createRenderer(atlases, manifest);
+export const productionManifest = [...manifest, ...landscape];
+export const {preload, sprite} = createRenderer(atlases, productionManifest);

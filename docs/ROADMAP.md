@@ -25,6 +25,10 @@ Residential sprites, zoning and the isolated gallery are ready for phone review.
 
 Commercial buildings joined PR #4 after gallery approval. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
 
+## Phase 2.3 · v0.1.5 · in progress
+
+Phase 2.2 delivered all existing residential, commercial, industrial and coal plant artwork. The first approved landscape collection is live with eight meadows, eight woodland overlays and six rock formations. Next review water and shorelines, then roads, then electricity and crossings. Each collection needs approval before integration. Final physical iPhone acceptance remains open.
+
 ## Later simulation work
 
 - Define signed RCI demand and its relationship to out-migration, business closures and falling development levels. Decide how long vacant buildings remain, whether to show dilapidation or a return to an empty zone, and what triggers redevelopment. The current UI accepts signed scores, while the model still emits 0–100.
