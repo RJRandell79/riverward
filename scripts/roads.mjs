@@ -152,6 +152,16 @@ function signal(side, lit = -1) {
   const facing = side === 1 ? 1 : side === 3 ? -1 : 0;
   if (lit < 0) {
     pole(x, y, 5);
+    if (side === 0) {
+      // North-east corner, viewed from behind. Recessed panel and mounting rail.
+      rect(x - 3, y - 11, 7, 10, 0x2a3941);
+      rect(x - 2, y - 11, 5, 1, 0xa6b5ae);
+      rect(x - 2, y - 10, 5, 8, 0x48565c);
+      rect(x - 2, y - 10, 1, 7, 0x65747a);
+      rect(x - 1, y - 9, 3, 8, 0x34434a);
+      rect(x, y - 9, 1, 8, 0x728085);
+      return;
+    }
     if (facing) {
       rect(x - 1, y - 11, 3, 10, 0x27383e);
       rect(x - 1, y - 10, 1, 8, 0x607077);

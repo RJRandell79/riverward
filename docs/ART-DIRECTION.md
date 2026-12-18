@@ -137,6 +137,6 @@ and static traffic lights at T-junctions and crossroads. Poles sit on paving
 and cast small south-east shadows. Lamp arms point across the kerb, perpendicular
 to the adjacent carriageway. On a four-way junction two signal posts carry
 lamp arms. All heads stay upright. East and west heads show mirrored side profiles
-with projecting visors and a thin edge of the active lens. North and south
-heads retain their front view.
+with projecting visors and a thin edge of the active lens. The north-east head shows only its rear casing and mounting rail.
+The south-west head retains its front view.
 Signal colours are decorative and have no effect on the simulation.

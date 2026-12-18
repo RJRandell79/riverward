@@ -107,6 +107,7 @@ lamps or signal posts for masks 5, 10, 7, 11, 13, 14 and 15 in that order.
 Slot 23 is empty. Slots 24–35 are transparent active lenses, with one row
 each for red, amber and green and columns ordered north, east, south, west.
 The static preview chooses green for north–south and red for east–west.
+The north-east head faces away, so its north lens frames remain unused in all phases.
 A future visual timer can change either axis through signalLenses without
 redrawing the housing or altering road connectivity. Each source rectangle is 64 × 64. Overlay selection uses the
 camera's maximum CSS zoom regardless of device pixel ratio. Road/power tiles

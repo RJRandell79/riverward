@@ -51,18 +51,20 @@ test("signals and lamps are separate, maximum zoom only, and skip crossings", ()
 test("lens states stay on their approach and never add a missing arm", () => {
   for (const mask of [7, 11, 13, 14, 15]) {
     const ids = signalLenses(mask);
-    expect(ids.length).toBe(mask === 15 ? 4 : 3);
+    expect(ids.length).toBe((mask === 15 ? 4 : 3) - (mask & 1));
     for (let side = 0; side < 4; side++) {
       const color = side % 2 ? "red" : "green";
       expect(ids.includes(`signal-${side}-${color}`)).toBe(
-        Boolean(mask & (1 << side)),
+        side !== 0 && Boolean(mask & (1 << side)),
       );
     }
   }
   expect(signalLenses(10)).toEqual([]);
   for (const color of ["red", "amber", "green"] as const) {
     const ids = signalLenses(15, color, color);
-    ids.forEach((id, side) => {
+    expect(ids).toHaveLength(3);
+    ids.forEach((id, i) => {
+      const side = i + 1;
       const frame = roadSprites.find((s) => s.id === id)!;
       expect(frame.x).toBe(side * 64);
       expect(frame.id).toBe(`signal-${side}-${color}`);

@@ -41,7 +41,7 @@ export function roadDetail(
   return details.get(mask);
 }
 
-// One active lens per connected arm. Static preview, no signal timer.
+// One lens per visible approach. Static preview, no signal timer.
 const colors = ["red", "amber", "green"] as const;
 for (let side = 0; side < 4; side++) {
   const frames = colors.map((color) => `signal-${side}-${color}`);
@@ -65,7 +65,8 @@ export function signalLenses(
 ) {
   if (![7, 11, 13, 14, 15].includes(mask)) return [];
   const ids: string[] = [];
-  for (let side = 0; side < 4; side++) {
+  // The north approach faces away from the viewer in every phase.
+  for (let side = 1; side < 4; side++) {
     if (mask & (1 << side))
       ids.push(`signal-${side}-${side % 2 ? eastWest : northSouth}`);
   }
