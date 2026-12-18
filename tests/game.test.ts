@@ -127,3 +127,47 @@ test("reject malformed or overlapping save records", () => {
   expect(() => decode(encode(c))).toThrow();
   expect(() => decode('{"version":2}')).toThrow();
 });
+
+test("a line can supply a vacant zone from every perimeter position", () => {
+  const flat = Array(4096).fill("Grass");
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const offset of [-1, 0, 1]) {
+      const x = 31 + 2 * dx + offset * dy;
+      const y = 30 + 2 * dy + offset * dx;
+      const c = [
+        build("Coal", x + 2 * dx, y + 2 * dy),
+        build("Line", x, y),
+        build("Homes", 31, 30),
+      ].reduce((c, b) => commit(c, flat, b), city());
+      expect(networks(c).powered.has(home)).toBe(true);
+    }
+  }
+});
+
+test("vacant zones relay power immediately until the supply path breaks", () => {
+  const c = [
+    build("Coal", 28, 27),
+    build("Homes", 32, 29),
+    build("Shops", 35, 29),
+    build("Industry", 38, 29),
+    build("Line", 40, 29),
+    build("Line", 30, 28),
+  ].reduce((c, b) => commit(c, map, b), city());
+  const n = networks(c);
+  expect(n.used).toBe(6);
+  expect(n.powered.has(index({ x: 40, y: 29 }))).toBe(true);
+  const split = networks(commit(c, map, build("Clear", 34, 30)));
+  expect(split.used).toBe(2);
+  expect(split.powered.has(index({ x: 38, y: 29 }))).toBe(false);
+  expect(networks(commit(c, map, build("Clear", 30, 28))).used).toBe(0);
+});
+
+test("diagonal contact alone does not connect zones", () => {
+  const c = [
+    build("Coal", 28, 30),
+    build("Homes", 31, 30),
+    build("Industry", 34, 33),
+  ].reduce((c, b) => commit(c, map, b), city());
+  expect(networks(c).used).toBe(2);
+  expect(networks(c).required).toBe(4);
+});

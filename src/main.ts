@@ -552,7 +552,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     click("guide", () =>
       panel(
         "How to play",
-        "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it. Construction zooms in automatically. Adjust the zoom with a pinch or the zoom buttons. Confirm or cancel to return to your previous scale. You can switch off auto-zoom in the menu.</p><p>Start with a coal plant. Drag a road and place 3×3 residential and industrial zones against its edges. Run a power line from the plant to the blocks. Developed buildings pass power onwards.</p><p>Confirm each purchase, then press Play. Tap Speed to switch between 1× and 4×. Add commercial zones once residents arrive. Red marks mean missing power or road access. Tap Treasury for demand and tax. Aim for a green annual balance.</p>",
+        "<p>Drag in Inspect to explore. Pinch or use two fingers to move with a tool selected. Tap a tile to inspect it. Construction zooms in automatically. Adjust the zoom with a pinch or the zoom buttons. Confirm or cancel to return to your previous scale. You can switch off auto-zoom in the menu.</p><p>Start with a coal plant. Drag a road and place 3×3 residential and industrial zones against its edges. Run a power line from beside the plant to any edge of a zone. Zones that share an edge pass power on immediately, even when vacant.</p><p>Confirm each purchase, then press Play. Tap Speed to switch between 1× and 4×. Add commercial zones once residents arrive. Red marks mean missing power or road access. Tap Treasury for demand and tax. Aim for a green annual balance.</p>",
       ),
     );
     click("new", () => {
