@@ -8,11 +8,12 @@ const paths = Array.from(
 if (!paths.some((path) => path.endsWith(".js")))
   throw new Error("Missing relative JavaScript entry in the offline cache");
 // The gallery and map share these public files. Their names stay fixed across builds.
-paths.push("industrial.png", "landscape.png", "water.png", "roads.png", "electricity.png");
+paths.push("animation.html", "industrial.png", "landscape.png", "water.png", "roads.png", "electricity.png");
 const cache =
   "riverward-" +
   createHash("sha256")
     .update(html)
+    .update(readFileSync("dist/animation.html"))
     .update(readFileSync("dist/industrial.png"))
     .update(readFileSync("dist/landscape.png"))
     .update(readFileSync("dist/water.png"))

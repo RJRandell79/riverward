@@ -44,6 +44,9 @@ self.addEventListener("fetch", (event) => {
         const cache = await caches.open(cacheName);
         const hit = await cache.match(isEntry ? entry : request, {
           ignoreSearch: true,
+          // Vite varies by Origin. Only the hashed, same-origin JS and CSS
+          // have invariant bytes across preload and module request headers.
+          ignoreVary: shell.some((file) => new URL(file, entry).href === path),
         });
         if (hit) {
           if (!isEntry) return hit;

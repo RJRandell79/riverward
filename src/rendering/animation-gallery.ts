@@ -1,0 +1,239 @@
+import {
+  active,
+  animate,
+  budgets,
+  cycle,
+  detailBudget,
+  frameAt,
+  motionPreference,
+  phase,
+  visible,
+  type Playback,
+} from "../animation/activity";
+import { drawRoad, manifest, preload, sprite } from "./atlas";
+import { sample } from "./landscape";
+import { waterLayers } from "./water";
+
+export async function animationGallery() {
+  document.title = "Riverward · Animation gallery";
+  document.body.className = "gallery";
+  document.body.innerHTML = `<div class="study activity">
+  <a href="${location.pathname}">← Riverward</a>
+  <h1>Animation gallery</h1>
+  <p>Stage B · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
+  <p role="status">Loading artwork…</p>
+  <div id="review" hidden>
+  <div class="terrain-controls">
+    <label>Study <select id="scene"><option value="road">Left-hand lanes</option><option value="water">Surface frames</option><option value="coal">Emitter positions</option></select></label>
+    <label>Tile size <select id="scale"><option>10</option><option>19</option><option>26</option><option>64</option><option selected>80</option></select> px</label>
+  </div>
+  <div class="window"><div id="stage"><canvas aria-hidden="true"></canvas><canvas aria-label="Animation study" aria-describedby="note"></canvas></div></div>
+  <div class="terrain-controls">
+    <button id="play">Play</button>
+    <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option></select></label>
+    <label>Motion <select id="motion"><option>Full</option><option>Reduced</option><option>Off</option></select></label>
+    <label><input type="checkbox" id="grid">Grid</label>
+  </div>
+  <p id="note"></p><p id="stats"></p>
+  <p>Diagnostic markers only. These controls leave your city and preferences untouched.</p>
+  </div></div>`;
+  const get = (id: string) => document.getElementById(id)!;
+  const select = (id: string) => get(id) as HTMLSelectElement;
+  const status = document.querySelector<HTMLElement>("[role=status]")!;
+  if (!(await preload())) {
+    status.textContent =
+      "An atlas could not be loaded. Reconnect and reload the gallery.";
+    return;
+  }
+  status.remove();
+  get("review").hidden = false;
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = select("motion");
+  const state: Playback = {
+    motion: motionPreference(null, media.matches),
+    playing: !media.matches,
+    hidden: document.hidden,
+    blocked: false,
+    speed: 1,
+  };
+  motion.value = state.motion;
+  const [base, overlay] = Array.from(document.querySelectorAll("canvas"));
+  const bg = base.getContext("2d")!,
+    g = overlay.getContext("2d")!;
+  const stage = get("stage"),
+    pane = stage.parentElement!;
+  const seed = "Alderwick";
+  const points = Array.from({ length: 35 }, (_, i) => ({
+    x: i % 7,
+    y: Math.floor(i / 7),
+    turf: sample(seed, i, "Grass"),
+    bed: waterLayers(seed, i, 0, 0)[0],
+    offset: phase(seed, i, "surface"),
+  }));
+  const water = [...points].sort(
+    (a, b) =>
+      phase(seed, a.x + 7 * a.y, "density") -
+      phase(seed, b.x + 7 * b.y, "density"),
+  );
+  const ripples = ["ripple-0", "ripple-1", "ripple-2", "ripple-3"];
+  const chimney = manifest.find((s) => s.id === "coal")!.attachments!.chimney;
+  const anchors = [[36, 24], [98, 24], chimney].map(([x, y], i) => ({
+    x: 2 + x / 64,
+    y: 1 + y / 64,
+    offset: phase(seed, 17, "outlet", i),
+  }));
+  const lanes = [0, 1, 2, 3].map((i) => ({
+    east: i % 2 === 0,
+    offset: (i >> 1) / 2 + phase(seed, i % 2, "lane"),
+  }));
+  const view = { left: 0, top: 0, right: 7, bottom: 5 };
+  let zoom = 80,
+    pixels = 80,
+    scene = "road";
+  const edge = (x: number) => Math.round(x * pixels);
+  function bounds() {
+    view.left = pane.scrollLeft / zoom;
+    view.right = view.left + pane.clientWidth / zoom;
+  }
+  function layout() {
+    scene = select("scene").value;
+    zoom = Number(select("scale").value);
+    pixels = zoom * Math.min(devicePixelRatio, 3);
+    stage.style.width = 7 * zoom + "px";
+    stage.style.height = 5 * zoom + "px";
+    for (const c of [base, overlay]) {
+      c.width = edge(7);
+      c.height = edge(5);
+    }
+    pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2;
+    bounds();
+    for (const p of points) {
+      sprite(bg, scene === "water" ? p.bed : p.turf, p.x, p.y, edge, edge);
+      if (scene === "road" && p.y === 2)
+        drawRoad(bg, 10, zoom, p.x, p.y, edge, edge);
+    }
+    if (scene === "coal") sprite(bg, "coal", 3, 2, edge, edge);
+    if ((get("grid") as HTMLInputElement).checked) {
+      bg.fillStyle = "#10222b70";
+      for (let i = 1; i < 7; i++) bg.fillRect(edge(i), 0, 1, base.height);
+      for (let i = 1; i < 5; i++) bg.fillRect(0, edge(i), base.width, 1);
+    }
+    get("note").textContent =
+      scene === "road"
+        ? "Gold travels east on the upper lane. Cream travels west on the lower lane. Swipe across the map at larger scales."
+        : scene === "coal"
+          ? "Pulses mark the two proposed tower outlets and the registered chimney. Check alignment at 80 px."
+          : "Existing ripple sprites cycle at different phases. This tests frame playback before the water artwork review.";
+  }
+  let frames = 0,
+    start = 0;
+  function paint(ms: number) {
+    g.clearRect(0, 0, overlay.width, overlay.height);
+    const limits = budgets[state.motion];
+    let count = 0;
+    if (scene === "road" && limits.vehicles) {
+      const n = state.motion === "Full" ? 4 : 2;
+      for (let i = 0; i < n; i++) {
+        const p = lanes[i],
+          t = cycle(ms, 5400, p.offset);
+        const x = 7 * (p.east ? t : 1 - t),
+          y = p.east ? 2.375 : 2.625;
+        if (!visible(x, y, 0.1, view)) continue;
+        const size = Math.max(1.25, zoom * 0.067) / zoom;
+        g.fillStyle = p.east ? "#ffcc63" : "#fff3d3";
+        g.fillRect(
+          edge(x - size),
+          edge(y - size / 2),
+          edge(size * 2),
+          edge(size),
+        );
+        count++;
+      }
+    } else if (scene === "coal" && limits.particles) {
+      g.strokeStyle = "#fff3d3";
+      g.lineWidth = Math.max(1, pixels / 48);
+      for (const a of anchors) {
+        if (!visible(a.x, a.y, 0.16, view)) continue;
+        g.beginPath();
+        g.arc(
+          edge(a.x),
+          edge(a.y),
+          edge(0.08 + 0.06 * cycle(ms, 2400, a.offset)),
+          0,
+          Math.PI * 2,
+        );
+        g.stroke();
+        count++;
+      }
+    } else if (scene === "water") {
+      const limit = detailBudget(Math.min(limits.ripples, 24), zoom);
+      for (let i = 0; i < limit; i++) {
+        const p = water[i];
+        if (!visible(p.x + 0.5, p.y + 0.5, 0.5, view)) continue;
+        sprite(g, frameAt(ripples, ms, 6400, p.offset), p.x, p.y, edge, edge);
+        count++;
+      }
+    }
+    const now = performance.now();
+    if (!start || now - start >= 1000 || !active(state)) {
+      const rate = active(state)
+        ? start
+          ? Math.round((frames * 1000) / (now - start)) + " fps"
+          : "Running"
+        : "Stopped";
+      get("stats").textContent =
+        rate +
+        " · " +
+        count +
+        " visible · " +
+        (ms / 1000).toFixed(1) +
+        " s visual time";
+      start = now;
+      frames = 0;
+    } else frames++;
+  }
+  layout();
+  const loop = animate(state, paint);
+  function sync() {
+    get("play").textContent =
+      state.playing && state.motion !== "Off" ? "Pause" : "Play";
+    (get("play") as HTMLButtonElement).disabled = state.motion === "Off";
+    frames = start = 0;
+    loop.sync();
+  }
+  get("play").onclick = () => {
+    state.playing = !state.playing;
+    sync();
+  };
+  let explicit = false;
+  motion.onchange = () => {
+    explicit = true;
+    state.motion = motionPreference(motion.value, media.matches);
+    sync();
+  };
+  media.onchange = () => {
+    if (explicit) return;
+    state.motion = motionPreference(null, media.matches);
+    if (media.matches) state.playing = false;
+    motion.value = state.motion;
+    sync();
+  };
+  select("speed").onchange = () => {
+    state.speed = Number(select("speed").value);
+    sync();
+  };
+  for (const id of ["scale", "scene", "grid"])
+    get(id).onchange = () => {
+      layout();
+      sync();
+    };
+  pane.onscroll = () => {
+    bounds();
+    if (!active(state)) sync();
+  };
+  window.onresize = () => {
+    layout();
+    sync();
+  };
+  sync();
+}

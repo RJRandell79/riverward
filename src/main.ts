@@ -23,7 +23,10 @@ import { slot } from "./storage";
 import { preload } from "./rendering/atlas";
 import { gallery } from "./rendering/gallery";
 import { terrainGallery } from "./rendering/terrain-gallery";
-if (new URLSearchParams(location.search).has("terrain")) terrainGallery();
+import { animationGallery } from "./rendering/animation-gallery";
+import { motionPreference, preferenceKey } from "./animation/activity";
+if (new URLSearchParams(location.search).has("animation")) animationGallery();
+else if (new URLSearchParams(location.search).has("terrain")) terrainGallery();
 else if (new URLSearchParams(location.search).has("sprites")) gallery();
 else startGame();
 function startGame() {
@@ -34,7 +37,10 @@ function startGame() {
   const buildZoom = new BuildZoom(cam);
   const preference = "riverward.autoZoom";
   let autoZoom = true;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let savedMotion: string | null = null;
   try {
+    savedMotion = localStorage.getItem(preferenceKey);
     autoZoom = localStorage.getItem(preference) !== "off";
   } catch {
     /* session only */
@@ -464,7 +470,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
         '<div id="slots"></div><p id="saved" role="status"></p><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
         btn("export", "Export JSON") +
         '<label class="file">Import JSON<input id="import" type="file" accept=".json,application/json"></label><p id="error" role="alert"></p>' +
-        '<h3>Preferences</h3><label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label><h3>About Riverward</h3><small id="build"></small>',
+        '<h3>Preferences</h3><label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label><label class="precision">Animation<select id="motion"><option>Full</option><option>Reduced</option><option>Off</option></select></label><h3>About Riverward</h3><small id="build"></small>',
     );
     click("budget", budget);
     $("#build").textContent =
@@ -473,6 +479,16 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
       " · Build " +
       import.meta.env.VITE_BUILD;
     const toggle = document.querySelector<HTMLInputElement>("#autoZoom")!;
+    const motion = document.querySelector<HTMLSelectElement>("#motion")!;
+    motion.value = motionPreference(savedMotion, reduced.matches);
+    motion.onchange = () => {
+      savedMotion = motion.value;
+      try {
+        localStorage.setItem(preferenceKey, savedMotion);
+      } catch {
+        $("#error").textContent = "Animation preference applies to this session only.";
+      }
+    };
     toggle.checked = autoZoom;
     toggle.onchange = () => {
       autoZoom = toggle.checked;

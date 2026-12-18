@@ -1,14 +1,17 @@
-const db = new Promise<IDBDatabase>((resolve, reject) => {
-  const req = indexedDB.open("riverward", 1);
-  req.onupgradeneeded = () => req.result.createObjectStore("cities");
-  req.onsuccess = () => resolve(req.result);
-  req.onerror = () => reject(req.error);
-}).catch(() => null);
+let db: Promise<IDBDatabase | null> | undefined;
+function openCities() {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open("riverward", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("cities");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }).catch(() => null);
+}
 export async function slot(
   key: string,
   value?: string,
 ): Promise<string | undefined> {
-  const conn = await db;
+  const conn = await (db ??= openCities());
   if (!conn) {
     const k = "riverward:" + key;
     if (value) localStorage.setItem(k, value);

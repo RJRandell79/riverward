@@ -109,3 +109,26 @@ own building tile and joining the connected road at the entrance.
 Reuse the left-hand traffic system for onward travel. If the entrance has
 no road connection, keep the vehicle at the building. Emergency vehicles
 and dispatch are outside Phase 2.4.
+
+## Phase 2.4 · Animation and city activity
+
+[Stage B](ANIMATION.md) provides the visual clock and review gallery.
+Vehicle artwork is the next review. Keep unapproved studies outside the live map.
+
+### Open question · pedestrians at maximum zoom
+
+Would a few pedestrians on the pavements at 80 CSS pixels per tile make
+busy streets feel more alive? Try watching a shopping street and a quiet
+residential road. Check whether people are recognisable beside the cars,
+whether they compete with signals and placement guides, and what they cost
+on an iPhone. Keep this as a future design question. Pedestrian movement
+and individual citizen simulation are outside Phase 2.4.
+
+### Five-minute review
+
+At the end of the sprint, pick a view of a working city, press Play at 1×
+and leave the controls alone for five minutes. Note what caught your eye,
+what repeated too often and where you wanted to keep watching.
+
+**Would you happily leave Riverward running for five minutes without
+touching anything, just to watch your city go about its business?**

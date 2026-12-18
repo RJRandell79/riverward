@@ -846,3 +846,40 @@ body.gallery {
   min-height: 20px;
   height: 20px;
 }
+
+.precision select,
+.activity select {
+  font: inherit;
+  font-size: 16px;
+  background: var(--face);
+  color: var(--paper);
+  border: var(--line);
+  min-height: var(--hit);
+  padding: 6px;
+  border-radius: var(--radius);
+}
+.activity {
+  max-width: 620px;
+}
+.activity .window {
+  overflow-x: auto;
+  background: var(--base);
+  border: var(--line);
+  border-radius: var(--radius);
+  margin: 12px 0;
+}
+.activity #stage {
+  position: relative;
+  margin: 0 auto;
+}
+.activity canvas {
+  pointer-events: none;
+  touch-action: auto;
+}
+.activity #speed {
+  min-width: 64px;
+}
+.activity #play {
+  min-width: 76px;
+  color: var(--accent);
+}

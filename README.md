@@ -20,6 +20,12 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 **Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
 
+## Animation gallery · v0.1.6
+
+[Open the animation gallery](https://rjrandell79.github.io/riverward/animation.html) · [Technical notes](docs/ANIMATION.md)
+
+Stage B previews lane markers, surface frames and coal plant attachment positions in isolation. Menu → Preferences stores your animation choice for later integration. The live map remains static between game updates.
+
 ## Electricity artwork · v0.1.5
 
 [Review the gallery](https://rjrandell79.github.io/riverward/terrain.html) · [Sprite sheet](public/electricity.png) · [Coal station to industry](docs/screens/electricity.webp) · [Four bends](docs/screens/bends.webp)
