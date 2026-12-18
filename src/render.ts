@@ -1,3 +1,4 @@
+import { electricityId } from "./rendering/electricity";
 import { drawRoad, commercialId, industrialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
 import { bandFor } from "./core/appearance";
@@ -200,18 +201,28 @@ export function render(
           }
       }
       if (k && wire(k)) {
-        const u = box(x, y, 24);
-        // Crossings span the full road without a pole or its shadow.
-        const axis = connectivity.road[i] === 5 ? 10 : connectivity.road[i] === 10 ? 5 : 0;
-        if (k === "Crossing" && axis) {
-          if (axis === 10) u(0, 7, 24, 1, ink);
-          else u(11, 0, 1, 24, ink);
-        } else {
-        for (const [dx,dy,bit] of CARDINAL)
-          if (connectivity.wire[i] & bit) {
-            u(dx < 0 ? 0 : 11, dy < 0 ? 0 : 7, dx ? 13 : 2, dy ? 17 : 1, ink);
+        const mask = connectivity.wire[i];
+        const id = electricityId(mask, k === "Crossing" ? connectivity.road[i] : undefined);
+        if (!id || !sprite(g, id, x, y, X, Y)) {
+          // Keep unrepresentable legacy junctions pole-free. Also used
+          // while the atlas loads or if decoding fails.
+          if (k === "Crossing") {
+            const span = id === "span-10" ? 10 : id === "span-5" ? 5 : mask;
+            const cable = box(x, y, 64);
+            for (const [dx, dy, bit] of CARDINAL) {
+              if (!(span & bit)) continue;
+              for (const offset of [-7, 7]) {
+                if (dx) cable(dx < 0 ? 0 : 31, 22 + offset, 33, 2, ink);
+                else cable(31 + offset, dy < 0 ? 0 : 22, 2, dy < 0 ? 24 : 42, ink);
+              }
+            }
+          } else {
+            const u = box(x, y, 24);
+            for (const [dx, dy, bit] of CARDINAL)
+              if (mask & bit)
+                u(dx < 0 ? 0 : 11, dy < 0 ? 0 : 7, dx ? 13 : 2, dy ? 17 : 1, ink);
+            pole(u);
           }
-        if (k !== "Crossing") pole(u);
         }
       }
       if (!isBuilding && cam.z >= 15) {

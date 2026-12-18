@@ -83,7 +83,7 @@ The map uses the approved static sprite. The chimney attachment at (156, 12)
 in source pixels is reserved for future smoke animation.
 
 ## Road/power crossings (Phase 2.3)
-Draw a continuous pair of overhead wires perpendicular to the road, with no pole, foundation or pole shadow on the crossing tile. A zone footprint may be an endpoint. Never paint cable routes through building artwork. Ordinary line tiles retain their poles. Production artwork remains subject to explicit review.
+Draw a continuous pair of overhead wires perpendicular to the road, with no pole, foundation or pole shadow on the crossing tile. A zone footprint may be an endpoint. Never paint cable routes through building artwork. Ordinary line tiles retain their poles. The gallery and map share the approved electricity sheet.
 
 ## Landscape collection 1 · approved and integrated
 
@@ -141,7 +141,7 @@ with projecting visors and a thin edge of the active lens. The north-east head s
 The south-west head retains its front view.
 Signal colours are decorative and have no effect on the simulation.
 
-## Electricity · collection 4 awaiting review
+## Electricity · collection 4 approved
 
 The [gallery](https://rjrandell79.github.io/riverward/terrain.html) pairs the
 [original sheet](../public/electricity.png) with approved roads and buildings.

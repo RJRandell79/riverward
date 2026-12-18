@@ -7,23 +7,21 @@ import { sheet, landscape, sample, kinds } from "./landscape";
 
 import { waterSheet, waterLayers } from "./water";
 
-import { electricity, electricitySheet, electricityId } from "./electricity";
+import { electricitySheet, electricityId } from "./electricity";
 import { roadSheet } from "./roads";
 
 export async function terrainGallery() {
   document.title = "Riverward · Terrain and infrastructure";
   document.body.className = "gallery";
-  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Electricity and crossings · Awaiting approval</p><p><a href="${electricitySheet.url}">Electricity sheet</a> · <a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Compare 26 px gameplay with 80 px to inspect the wooden poles and paired wires. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
+  document.body.innerHTML = `<div class="study"><a href="./">← Riverward</a><h1>Terrain and infrastructure</h1><p>Isolated review · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p><p>Electricity and crossings · Approved</p><p><a href="${electricitySheet.url}">Electricity sheet</a> · <a href="${roadSheet.url}">Road sheet</a> · <a href="${waterSheet.url}">Water sheet</a> · <a href="${sheet.url}">Approved landscape sheet</a></p><p>Compare 26 px gameplay with 80 px to inspect the wooden poles and paired wires. Swipe across larger scenes.</p><div class="terrain-controls"><label>Tile scale <select id="terrain-scale"><option>19</option><option selected>26</option><option>64</option><option>80</option></select></label><label><input id="terrain-grid" type="checkbox"> Tile grid</label><label><input id="terrain-labels" type="checkbox" checked> Labels</label></div><p role="status">Loading atlases…</p><div id="terrain-samples"></div></div>`;
   const select = document.querySelector<HTMLSelectElement>("#terrain-scale")!,
     grid = document.querySelector<HTMLInputElement>("#terrain-grid")!,
     labels = document.querySelector<HTMLInputElement>("#terrain-labels")!,
     root = document.querySelector<HTMLElement>("#terrain-samples")!,
     status = document.querySelector<HTMLElement>("[role=status]")!;
-  const loaded = (await Promise.all([preload(), electricity.preload()])).every(
-    Boolean,
-  );
+  const loaded = await preload();
   status.textContent = loaded
-    ? "Landscape loaded. Electricity artwork is only in this gallery."
+    ? "Landscape loaded. All four collections match the live map."
     : "One or more atlases unavailable; missing sprites are labelled.";
   function draw() {
     root.replaceChildren();
@@ -109,7 +107,7 @@ export async function terrainGallery() {
       road?: number,
     ) {
       const id = electricityId(wire, road);
-      if (!id || !electricity.sprite(g, id, x, y, edge, edge))
+      if (!id || !sprite(g, id, x, y, edge, edge))
         rect(g, x, y, 1, 1, "#7d3e46");
     }
     const powerScenes = group("Electricity · connected networks");

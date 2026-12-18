@@ -21,13 +21,13 @@ UI implementation and automated checks complete on the feature branch. Physical 
 
 ## Phase 2.2 · v0.1.4
 
-Residential sprites, zoning and the isolated gallery are ready for phone review. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
+PR #4 delivered all existing residential, commercial, industrial and coal station artwork. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
 
 Commercial buildings joined PR #4 after gallery approval. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
 
-## Phase 2.3 · v0.1.5 · in progress
+## Phase 2.3 · v0.1.5 · awaiting iPhone acceptance
 
-Phase 2.2 delivered all existing residential, commercial, industrial and coal plant artwork. The first approved landscape collection is live with eight meadows, eight woodland overlays and six rock formations. Water and shorelines are integrated. Roads and junctions are integrated. Electricity and crossings are next for review. Each collection needs approval before integration. Final physical iPhone acceptance remains open.
+Phase 2.2 delivered all existing residential, commercial, industrial and coal plant artwork. The first approved landscape collection is live with eight meadows, eight woodland overlays and six rock formations. Water and shorelines are integrated. Roads and junctions are integrated. All four collections are approved and integrated. Final physical iPhone acceptance remains open.
 
 ## Later simulation work
 
@@ -73,7 +73,7 @@ See the [proposed simulation rules](SIMULATION.md#education-and-industrial-devel
 
 The landscape and Safari recovery were confirmed working on iPhone.
 All 31 approved water and shoreline sprites are live.
-Flow, small waves and ripple animation remain deferred. Electricity artwork remains under separate review.
+Flow, small waves and ripple animation remain deferred.
 
 ### Phase 2.3 · roads and junctions
 
@@ -82,8 +82,10 @@ in the gallery and simulation. Lamps and static signals appear at maximum zoom.
 
 ### Phase 2.3 · electricity and crossings
 
-The last collection is in the isolated gallery for review. Integration, final
-profiling and physical iPhone acceptance remain open.
+The approved timber poles and paired wires share the production renderer.
+Both perpendicular spans leave the road free of poles. See the [profile and
+validation results](SPRITE-SYSTEM.md#phase-23-validation). Physical iPhone
+acceptance remains open.
 
 ### Future sprint · visible traffic and congestion mapping
 

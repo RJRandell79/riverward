@@ -2,11 +2,11 @@
 
 ## Drawing
 
-src/rendering/atlas.ts builds a production manifest of 183 records across seven atlases, including the original 95 building and plot records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB and the industrial atlas adds 5.0625 MiB.
+src/rendering/atlas.ts builds a production manifest of 201 records across eight atlases, including the original 95 building and plot records. The first 128 rows of the 768 × 896 PNG hold 16 houses, a green plot and a transparent marker. Four 192px rows below hold two intermediate and two dense variants per band, left to right in ascending land value. The residential atlas uses 2.625 MiB of decoded RGBA. The commercial atlas adds 3.375 MiB and the industrial atlas adds 5.0625 MiB.
 
 Register each atlas URL and expected size in atlases. Add records with unique IDs, atlas name, source x/y and dimensions in pixels, footprint columns/rows and a zero-based anchor in tiles. The renderer subtracts the anchor from the supplied map cell, then rounds both destination edges with the camera transforms. A house anchors at (0,0), a tower at (1,1). Repeated sprite calls composite transparent layers. Optional frames reference sprite IDs, connectivity can identify a neighbour mask and attachments can name source-pixel coordinates. Playback and terrain rules are future work.
 
-Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines housing, commerce and the 192 × 192 coal plant in the hashed JS bundle. The map and gallery share external industrial, landscape and water PNGs. The offline worker caches all three and includes their bytes in the cache version. The portable build embeds all three as data URLs. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
+Startup validates rectangles, anchors, duplicate IDs and frame links. Vite inlines housing, commerce and the 192 × 192 coal plant in the hashed JS bundle. The map and gallery share external industrial, landscape, water, road and electricity PNGs. The offline worker caches all five and includes their bytes in the cache version. The portable build embeds all five as data URLs. Decode runs once at startup and triggers a redraw. While loading or on decode failure the map retains its procedural fallback. A missing required source file fails the build. The gallery reports decode failure directly.
 
 The renderer traverses visible terrain, roads and wires. It deduplicates the owners of visible tiles, including clipped lots, before drawing zoning and buildings. Heat maps or zoning then precede warning flags, the construction grid and finally previews or focus. The zoning layer follows ownership across all nine cells. Below 48 device pixels per tile filtering reduces aliasing. Near native size and above, use nearest neighbour. Existing animation-frame scheduling coalesces redraws.
 
@@ -51,11 +51,11 @@ Before integrating each collection obtain explicit approval of its exact PNG. Ex
 
 ### Connectivity cache and production review
 
-The renderer retains one ConnectivityCache per canvas using a WeakMap. Terrain cardinal/diagonal arrays rebuild only when the immutable map reference changes. Road/wire arrays compare infrastructure kinds when the immutable lot dictionary changes, and recompute only changed cells and their orthogonal neighbours. Pan, zoom, tax changes and repeated frames reuse the cache. Growth snapshots may scan lot keys but do not invalidate unchanged infrastructure. Undo and import are handled by the same snapshot comparison. Four 4096-byte arrays cost 16 KiB per canvas. Roads and wires still use procedural graphics with cached masks.
+The renderer retains one ConnectivityCache per canvas using a WeakMap. Terrain cardinal/diagonal arrays rebuild only when the immutable map reference changes. Road/wire arrays compare infrastructure kinds when the immutable lot dictionary changes, and recompute only changed cells and their orthogonal neighbours. Pan, zoom, tax changes and repeated frames reuse the cache. Growth snapshots may scan lot keys but do not invalidate unchanged infrastructure. Undo and import are handled by the same snapshot comparison. Four 4096-byte arrays cost 16 KiB per canvas. Roads and wires select approved sprites from the cached masks.
 
-The terrain.html entry forwards to the isolated ?terrain route in the existing Vite entry. This preserves the single-entry portable build. Registered environmental assets and approved building references are drawn with the shared manifest, preload and sprite functions. Diagnostic masks use the same core connectivity helpers and are not approved artwork. The landscape collection uses the approved landscape.png.
+The terrain.html entry forwards to the isolated ?terrain route in the existing Vite entry. This preserves the single-entry portable build. Registered environmental assets and approved building references are drawn with the shared manifest, preload and sprite functions. The gallery builds example networks using the same core connectivity helpers.
 
-A straight crossing draws one continuous perpendicular cable across the road, even when its endpoints are building footprints instead of wire tiles. The procedural fallback omits the pole for all crossings. Future production crossing layers must do likewise; ordinary power poles remain unchanged. Legacy non-straight crossings retain their existing cable masks without poles.
+A straight crossing draws a pair of continuous perpendicular wires across the road, even when its endpoints are building footprints instead of wire tiles. The procedural fallback omits the pole for all crossings. Historical parallel overlaps display the saved wire axis. Unusual legacy junctions use procedural pole-free pairs along the actual wire mask.
 
 ### Landscape rendering
 
@@ -120,15 +120,15 @@ checks that unconnected edges are transparent. Run scripts/roads-smoke.py
 against a production preview to check that high-detail hardware only appears
 at maximum zoom, and compare the online, offline and portable scenes.
 
-### Electricity review sheet
+### Approved electricity sheet
 
-The gallery uses a separate instance of createRenderer with electricity.png.
-Its 384 × 192 RGBA surface adds 288 KiB decoded in review. The live renderer
-does not register the sheet. Offline cache hashing and portable embedding
-include the PNG so the same review works disconnected.
+The map and gallery use the same electricity.png registry, electricityId
+selector and sprite function. Its 384 × 192 surface adds 288 KiB decoded.
+All eight PNGs total 12.921875 MiB of raw RGBA before browser overhead.
+Offline hashing and portable embedding include the approved PNG.
 
 Read the six-column sheet in row order. Slots 0–15 use the visual wire mask,
-including an isolated tower at zero. The generator bakes the same wooden pole and
+including an isolated pole at zero. The generator bakes the same wooden pole and
 selected half-spans into each tile for one draw call. Slots 16 and 17 carry
 only a north–south or east–west pair of wires respectively. Draw the approved road
 first with street furniture suppressed. A straight road mask of 10 selects
@@ -141,3 +141,35 @@ The generator verifies the four bends pixel by pixel and compares all edges
 with the two unsupported spans.
 Run scripts/electricity-smoke.py against the production preview to check
 the gallery at all four scales and compare online, offline and portable pixels.
+
+## Phase 2.3 validation
+
+The production manifest contains the original 95 records plus 22 landscape,
+31 water, 35 road and 18 electricity sprites. The final collection adds
+3,831 compressed bytes. To extend it, regenerate the PNG with the documented
+script, register the new source rectangles and paired attachments, validate
+mask coverage and check the isolated gallery before enabling new artwork.
+
+The table shows median / p95 in milliseconds for PR #4 at 1ac2fbc and the
+integrated feature. Run `python scripts/terrain-profile.py <baseline-url> <feature-url>`
+with both Vite development servers running. Set CHROMIUM if needed.
+
+| Scene | PR #4 draw | Feature draw | PR #4 interval | Feature interval |
+| --- | --- | --- | --- | --- |
+| Dense, 441 residential lots | 1.4 / 2.5 | 0.6 / 1.1 | 16.7 / 16.7 | 16.7 / 16.7 |
+| Undeveloped river valley | 4.1 / 6.9 | 1.8 / 2.8 | 16.7 / 16.7 | 16.7 / 16.8 |
+| Mixed Alderwick | 3.5 / 5.7 | 2.1 / 3.3 | 16.7 / 16.8 | 16.7 / 16.8 |
+
+Headless Linux Chromium 158.0.8127.0 used a 390 × 844 viewport, a 390 × 591
+CSS canvas at DPR 3 (1170 × 1773 backing pixels), and 390/21 CSS pixels per tile.
+Each pan used 20 warm-up and 120 measured frames. Timings cover submission,
+excluding simulation and GPU completion. These desktop measurements do not
+establish iPhone Safari performance.
+
+Chromium touch emulation covered road and wire drags, a confirmed crossing,
+clear and undo with exact expenditure, overlays, pinch, pan, cancellation and
+save reload. A temporary v0.1.4 profile with a purchased road retained identical
+autosave data after the service worker update and an offline reload. Blocked
+PNG requests exercised fallback. The electricity smoke test compares the live
+canvas and four gallery examples across online, offline and portable modes.
+Physical device checks remain open in the pull request.

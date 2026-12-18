@@ -1,8 +1,7 @@
 import url from "/electricity.png?url";
-import { createRenderer, type Sprite } from "./atlas";
+import type { Sprite } from "./atlas";
 import { TILE } from "./tile";
 
-// Independent review renderer. Do not preload these images on the live map.
 export const electricitySheet = { url, width: 6 * TILE, height: 3 * TILE };
 export const electricitySprites = Array.from(
   { length: 18 },
@@ -46,15 +45,14 @@ export const electricitySprites = Array.from(
     };
   },
 );
-export const electricity = createRenderer(
-  { electricity: electricitySheet },
-  electricitySprites,
-);
-
 // A straight crossing reaches both verges even with a zone at either end.
 export function electricityId(wire: number, road?: number) {
   if (road === undefined)
     return wire < 16 ? electricitySprites[wire]?.id : undefined;
+  // Historic cities can contain parallel overlaps or junctions. Respect
+  // actual cable directions instead of inventing a perpendicular route.
+  if (wire === 5 || wire === 10) return wire === 5 ? "span-5" : "span-10";
+  if (wire & road) return;
   if (road === 5) return "span-10";
   if (road === 10) return "span-5";
 }

@@ -4,6 +4,7 @@ import commercialUrl from "/commercial.png?url&inline";
 import url from "./residential.png?inline";
 import { landscape, sheet } from "./landscape";
 import { waterSheet, waterSprites } from "./water";
+import { electricitySheet, electricitySprites } from "./electricity";
 import { roadDetail, roadSheet, roadSprites, signalLenses } from "./roads";
 import { TILE } from "./tile";
 export { TILE };
@@ -35,6 +36,7 @@ export const atlases = {
   landscape: sheet,
   water: waterSheet,
   roads: roadSheet,
+  electricity: electricitySheet,
   coal: { url: coalUrl, width: 3 * TILE, height: 3 * TILE },
   industrial: { url: industrialUrl, width: 1152, height: 1152 },
   commercial: { url: commercialUrl, width: 768, height: 1152 },
@@ -268,7 +270,7 @@ export function createRenderer<T extends Sources>(sources:T, entries:Sprite[]) {
   }
   return {preload, sprite};
 }
-export const productionManifest = [...manifest, ...landscape, ...waterSprites, ...roadSprites];
+export const productionManifest = [...manifest, ...landscape, ...waterSprites, ...roadSprites, ...electricitySprites];
 export const {preload, sprite} = createRenderer(atlases, productionManifest);
 
 // Share the approved composition between the gallery and the live map.
