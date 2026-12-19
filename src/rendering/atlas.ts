@@ -279,13 +279,13 @@ const lenses = Array.from({ length: 16 }, (_, mask) => signalLenses(mask));
 export function drawRoad(
   g: CanvasRenderingContext2D, mask: number, zoom: number,
   x: number, y: number, X: (n: number) => number, Y: (n: number) => number,
-  crossing = false,
+  crossing = false, dynamicSignals = false,
 ) {
   if (!sprite(g, roadSprites[mask].id, x, y, X, Y)) return false;
   const detail = roadDetail(mask, zoom, x, y, crossing);
   if (detail) {
     sprite(g, detail, x, y, X, Y);
-    for (const id of lenses[mask]) sprite(g, id, x, y, X, Y);
+    if (!dynamicSignals) for (const id of lenses[mask]) sprite(g, id, x, y, X, Y);
   }
   return true;
 }

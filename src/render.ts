@@ -1,3 +1,5 @@
+import type { CityActivity } from "./rendering/city-activity";
+import { MAX_ZOOM } from "./camera";
 import { electricityId } from "./rendering/electricity";
 import { drawRoad, commercialId, industrialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
@@ -108,6 +110,7 @@ export function render(
   plan?: ReturnType<typeof preview>,
   focus?: number,
   isBuilding = false,
+  activity?: CityActivity,
 ) {
   let cache = caches.get(canvas);
   if (!cache) {
@@ -191,7 +194,8 @@ export function render(
         }
       }
       if (k && road(k) &&
-          !drawRoad(g, connectivity.road[i], cam.z, x, y, X, Y, k === "Crossing")) {
+          !drawRoad(g, connectivity.road[i], cam.z, x, y, X, Y, k === "Crossing",
+            k !== "Crossing" && cam.z >= MAX_ZOOM && activity?.signal(i, connectivity.road[i]))) {
         // Keep the connected procedural surface while the atlas is unavailable.
         b(2, 2, 12, 12, "#525865");
         for (const [dx,dy,bit] of CARDINAL)
@@ -203,6 +207,7 @@ export function render(
       if (k && wire(k)) {
         const mask = connectivity.wire[i];
         const id = electricityId(mask, k === "Crossing" ? connectivity.road[i] : undefined);
+        if (id && k === "Crossing") activity?.crossing(i, id);
         if (!id || !sprite(g, id, x, y, X, Y)) {
           // Keep unrepresentable legacy junctions pole-free. Also used
           // while the atlas loads or if decoding fails.

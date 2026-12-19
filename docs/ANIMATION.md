@@ -3,9 +3,8 @@
 ## Stage B · isolated review
 
 Open [the gallery](https://rjrandell79.github.io/riverward/animation.html)
-or append `?animation` to the app or Riverward.html. The gallery uses approved
-sprites and diagnostic markers. No vehicle, emission or water animation has
-been added to the playable map yet. Its renderer remains demand-driven.
+or append `?animation` to the app or Riverward.html. The foundation studies use approved sprites and diagnostic markers.
+The live map now includes the approved vehicle movement from Stage D.
 
 - **Left-hand lanes** shows travel direction and clearance on a straight.
   Marker centres sit at 24 and 40 source pixels across a 64 px road tile.
@@ -120,10 +119,8 @@ calculations, congestion penalties and economic effects outside Phase 2.4.
 
 ## Stage D · moving traffic and signals
 
-The Stage C artwork is approved. [Watch the traffic study](https://rjrandell79.github.io/riverward/?animation&traffic)
-or append `?animation&traffic` to Riverward.html. Movement remains in the
-isolated gallery pending review. It uses the same sheet and drawing routine
-as the static vehicle study. A second canvas draws moving vehicles, active
+The Stage C artwork and Stage D movement including U-turns are approved. [Watch the traffic study](https://rjrandell79.github.io/riverward/?animation&traffic)
+or append `?animation&traffic` to Riverward.html. The city and gallery use the same traffic model, sprite sheet and vehicle drawing routine. A second canvas draws moving vehicles, active
 lenses and the overhead span above the static scene.
 
 ### What to watch
@@ -186,3 +183,22 @@ Run `npm test` for lane tangents, signals, road edits, demand caps and
 five minutes of model time. With a production preview running, use
 `python scripts/traffic-smoke.py` for browser controls, offline and portable
 parity. Review the integrated city's five-minute appeal separately.
+
+
+### Live city integration
+
+Press Play to start traffic. On subsequent pauses, visible cars and signals
+freeze. A new or reloaded city starts paused and reconstructs traffic on
+first play. The main animation frame callback advances visual time separately
+from the monthly simulation. Input and city changes invalidate the base map.
+A transparent, pointer-inert viewport canvas repaints cars and active lenses
+between map redraws. The renderer records visible junctions and overhead
+spans during each base pass. Cables remain above vehicles and the selected
+tile is protected. Precision construction and map layers hide activity.
+Dialogs, window blur and hidden tabs suspend the clock without catch-up.
+The Off setting restores the static map. If the vehicle atlas fails to
+decode, the city continues to work with static roads.
+
+Run `python scripts/city-activity-smoke.py` against the production preview to
+check live traffic, touch, the modal and map controls, storage isolation
+on replacement, offline reload and the portable game.

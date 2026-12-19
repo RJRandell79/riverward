@@ -24,7 +24,8 @@ import { preload } from "./rendering/atlas";
 import { gallery } from "./rendering/gallery";
 import { terrainGallery } from "./rendering/terrain-gallery";
 import { animationGallery } from "./rendering/animation-gallery";
-import { motionPreference, preferenceKey } from "./animation/activity";
+import { CityActivity } from "./rendering/city-activity";
+import { motionPreference, preferenceKey, type Playback } from "./animation/activity";
 if (new URLSearchParams(location.search).has("animation")) animationGallery();
 else if (new URLSearchParams(location.search).has("terrain")) terrainGallery();
 else if (new URLSearchParams(location.search).has("sprites")) gallery();
@@ -143,19 +144,41 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
   let frame = 0,
     timer = 0,
     last = 0;
+  const activity = new CityActivity(canvas);
+  const playback: Playback = { playing, speed, hidden: false, blocked: false, motion: "Off" };
+  let dirty = true;
   function draw() {
-    if (frame) return;
-    frame = requestAnimationFrame((now) => {
-      frame = 0;
+    dirty = true;
+    schedule();
+  }
+  function schedule() {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(paintFrame);
+  }
+  function paintFrame(now: number) {
+    frame = 0;
+    const mapChanged = dirty;
+    dirty = false;
+    const show = mode === "Inspect" && layer === "Map";
+    playback.playing = playing;
+    playback.speed = speed;
+    playback.hidden = document.hidden;
+    playback.blocked = !show || dialog.open || !document.hasFocus();
+    playback.motion = motionPreference(savedMotion, reduced.matches);
+    if (mapChanged) {
       if (buildZoom.step(now)) draw();
-      render(canvas, cam, c, map, s, layer, plan, focus, mode !== "Inspect");
+      const overlay = activity.prepare(c, s, cam, playback, show, focus);
+      render(canvas, cam, c, map, s, layer, plan, focus, mode !== "Inspect", overlay);
       if (startup) {
         startup.remove();
         startup = null;
       }
       $("#plus").toggleAttribute("disabled", cam.z >= MAX_ZOOM);
-    });
+    }
+    if (activity.frame(now, playback, mapChanged)) schedule();
   }
+  reduced.addEventListener("change", draw);
+  window.addEventListener("blur", () => activity.suspend());
+  window.addEventListener("focus", draw);
   function centre() {
     cam.x = 34.5;
     cam.y = 32.5;
@@ -294,6 +317,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     });
   }
   function load(next: City) {
+    activity.reset();
     c = next;
     map = terrain(c.seed);
     history.clear();
@@ -370,7 +394,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     dialog.scrollTop = 0;
     $("#close").focus();
   }
-  dialog.onclose = () => (last = performance.now());
+  dialog.onclose = () => { last = performance.now(); draw(); };
   click("undo", () => {
     if (canvas.dataset.active) return;
     const prev = history.previous;
@@ -483,6 +507,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     motion.value = motionPreference(savedMotion, reduced.matches);
     motion.onchange = () => {
       savedMotion = motion.value;
+      draw();
       try {
         localStorage.setItem(preferenceKey, savedMotion);
       } catch {
@@ -619,7 +644,12 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
   let autosaveRead = false;
   document.onvisibilitychange = () => {
     last = performance.now();
-    if (document.hidden && autosaveRead) save();
+    activity.suspend();
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (autosaveRead) save();
+    } else draw();
   };
   window.onpagehide = () => { if (autosaveRead) save(); };
   setInterval(() => {
@@ -644,6 +674,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     }
   }, 50);
   preload().then(draw);
+  activity.load().then(draw);
   resize();
   centre();
   bar();
