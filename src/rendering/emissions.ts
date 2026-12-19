@@ -1,4 +1,10 @@
-import { puff, stride, type Emitter } from "../animation/effects/emissions";
+import { manifest } from "./atlas";
+import {
+  emitter,
+  puff,
+  stride,
+  type Emitter,
+} from "../animation/effects/emissions";
 import { visible, type Motion } from "../animation/activity";
 
 // Four small, pixel-stepped silhouettes per material. Soft edges are
@@ -58,8 +64,12 @@ export function emissionPainter() {
     view: Parameters<typeof visible>[3],
     remaining: number,
   ) {
-    const step = stride(motion, zoom);
-    if (!step || remaining <= 0) return 0;
+    if (motion === "Off" || remaining <= 0) return 0;
+    // Keep a spread of ages even when many plants share the frame budget.
+    const step = Math.max(
+      stride(motion, zoom),
+      Math.ceil(source.particles.length / remaining),
+    );
     let count = 0;
     const frames = sheets[source.source.kind];
     g.save();
@@ -88,4 +98,19 @@ export function emissionPainter() {
     g.restore();
     return count;
   };
+}
+
+const { towerWest, towerEast, chimney } = manifest.find(
+  (s) => s.id === "coal",
+)!.attachments!;
+export const outlets = [towerWest, towerEast, chimney];
+export function coalPlumes(seed: string, id: number) {
+  return outlets.map(([x, y], i) =>
+    emitter(
+      seed,
+      id,
+      { x, y, kind: i === 2 ? "smoke" : "steam" },
+      "outlet-" + i,
+    ),
+  );
 }

@@ -8,7 +8,8 @@ export class Camera {
   h = 0;
   zoomTo(z: number) {
     const centre = { x: this.w / 2, y: this.h / 2 };
-    this.move(centre, centre, z / this.z);
+    // Preserve exact zoom thresholds even after fractional animation frames.
+    this.moveTo(centre, centre, z);
   }
   tile(p: Point) {
     return {
@@ -17,9 +18,12 @@ export class Camera {
     };
   }
   move(a: Point, b: Point, scale = 1) {
+    this.moveTo(a, b, this.z * scale);
+  }
+  private moveTo(a: Point, b: Point, target: number) {
     const z = Math.min(
       MAX_ZOOM,
-      Math.max(10, this.w / N, this.h / N, this.z * scale),
+      Math.max(10, this.w / N, this.h / N, target),
     );
     const axis = (c: number, u: number, v: number, l: number) => {
       const r = Math.min(N / 2, l / (2 * z));

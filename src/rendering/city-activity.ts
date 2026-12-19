@@ -1,3 +1,4 @@
+import { coalPlumes, emissionPainter } from "./emissions";
 import url from "/vehicles.png?url";
 import type { Camera } from "../camera";
 import type { City } from "../core/world";
@@ -5,6 +6,8 @@ import type { analyse } from "../core/simulation";
 import { N } from "../core/grid";
 import {
   active,
+  budgets,
+  detailBudget,
   visible,
   VisualClock,
   type Motion,
@@ -26,6 +29,10 @@ export class CityActivity {
   private vehicle?: ReturnType<typeof vehiclePainter>;
   private overlay = document.createElement("canvas");
   private g = this.overlay.getContext("2d")!;
+  private plants: number[] = [];
+  private cache = new Map<number, ReturnType<typeof coalPlumes>>();
+  private plume?: ReturnType<typeof emissionPainter>;
+  private zoom = 1;
   private signals: number[] = [];
   private spans = new Map<number, string>();
   private lenses = new Map<string, string[]>();
@@ -59,6 +66,7 @@ export class CityActivity {
     this.started = false;
     this.enabled = false;
     this.overlay.remove();
+    this.cache.clear();
   }
   prepare(
     city: City,
@@ -71,23 +79,17 @@ export class CityActivity {
     if (state.playing) this.started = true;
     this.enabled = false;
     this.overlay.hidden = true;
+    this.plants.length = 0;
     this.signals.length = 0;
     this.spans.clear();
-    if (
-      !this.started ||
-      !show ||
-      !this.vehicle ||
-      state.motion === "Off" ||
-      !cam.w ||
-      !cam.h
-    )
+    if (!this.started || !show || state.motion === "Off" || !cam.w || !cam.h)
       return;
     if (this.snapshot !== s || this.motion !== state.motion) {
       this.world.sync(city, s, state.motion);
       this.snapshot = s;
       this.motion = state.motion;
     }
-    if (!s.roads.size) return;
+    this.zoom = cam.z;
     this.focus = focus;
     this.z = (cam.z * this.canvas.width) / cam.w;
     this.view.left = cam.x - cam.w / (2 * cam.z);
@@ -103,8 +105,22 @@ export class CityActivity {
     this.overlay.hidden = false;
     return this;
   }
+  plant(seed: string, id: number) {
+    if (this.plants.length >= 16) return;
+    if (!this.cache.has(id)) {
+      if (this.cache.size >= 32)
+        for (const key of this.cache.keys()) {
+          if (!this.plants.includes(key)) {
+            this.cache.delete(key);
+            break;
+          }
+        }
+      this.cache.set(id, coalPlumes(seed, id));
+    }
+    this.plants.push(id);
+  }
   signal(id: number, mask: number) {
-    if (id === this.focus || !junction(mask)) return false;
+    if (!this.vehicle || id === this.focus || !junction(mask)) return false;
     this.signals.push(id);
     return true;
   }
@@ -114,8 +130,9 @@ export class CityActivity {
   frame(now: number, state: Playback, dirty: boolean) {
     const work =
       this.enabled &&
-      (this.world.cars.length > 0 ||
-        this.world.target > 0 ||
+      (this.plants.length > 0 ||
+        (this.vehicle &&
+          (this.world.cars.length > 0 || this.world.target > 0)) ||
         this.signals.length > 0);
     const before = this.clock.time;
     if (!work) this.clock.suspend();
@@ -130,7 +147,32 @@ export class CityActivity {
   private paint() {
     const { g, world, X, Y, z, view, vehicle } = this;
     g.clearRect(0, 0, this.overlay.width, this.overlay.height);
-    if (!vehicle) return;
+    if (this.plants.length && this.motion) {
+      this.plume ??= emissionPainter();
+      const limit = detailBudget(budgets[this.motion].particles, this.zoom);
+      const share = Math.max(1, Math.floor(limit / (3 * this.plants.length)));
+      let remaining = limit;
+      g.save();
+      g.translate(-view.left * z, -view.top * z);
+      for (const id of this.plants) {
+        if (!remaining) break;
+        for (const source of this.cache.get(id)!) {
+          remaining -= this.plume(
+            g,
+            source,
+            this.clock.time,
+            this.motion,
+            this.zoom,
+            z,
+            (id % N) - 1,
+            Math.floor(id / N) - 1,
+            view,
+            Math.min(remaining, share),
+          );
+        }
+      }
+      g.restore();
+    }
     for (const id of this.signals) {
       const m = world.masks[id],
         ns = world.signal(id, 0),
@@ -147,7 +189,7 @@ export class CityActivity {
     for (const car of world.cars) {
       const x = car.x / 64,
         y = car.y / 64;
-      if (!visible(x, y, 0.33, view)) continue;
+      if (!vehicle || !visible(x, y, 0.33, view)) continue;
       g.globalAlpha = Math.min(
         1,
         car.age * 3,

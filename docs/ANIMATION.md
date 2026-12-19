@@ -206,8 +206,13 @@ on replacement, offline reload and the portable game.
 ## Stage E1 · coal plant review
 
 [Watch the plant](https://rjrandell79.github.io/riverward/?animation&coal)
-or append `?animation&coal` to Riverward.html. The gallery assumes a running
-plant. The city still draws the unchanged coal sprite pending approval.
+or append `?animation&coal` to Riverward.html. The approved plumes now run on the live map using the original coal artwork.
+Every generator is energised in the current simulation, even without road
+access or customers. The renderer checks the powered set when drawing a
+visible plant. There is no separate fuel, output or shutdown model.
+Up to 16 visible plants share the particle budget, with 32 cached source
+sets per city. Construction, overlays and Off hide the layer. Pausing
+freezes it. Undo and demolition remove the corresponding visible sources.
 
 At 80 px, pause and switch the cooling towers and chimney on and off separately
 to check the openings against the original artwork. Resume at 26 px to judge

@@ -1,5 +1,4 @@
-import { emitter } from "../animation/effects/emissions";
-import { emissionPainter } from "./emissions";
+import { coalPlumes, outlets, emissionPainter } from "./emissions";
 import { trafficGallery } from "./traffic-gallery";
 import { vehicleGallery } from "./vehicle-gallery";
 import {
@@ -14,7 +13,7 @@ import {
   visible,
   type Playback,
 } from "../animation/activity";
-import { drawRoad, manifest, preload, sprite } from "./atlas";
+import { drawRoad, preload, sprite } from "./atlas";
 import { sample } from "./landscape";
 import { waterLayers } from "./water";
 
@@ -91,18 +90,7 @@ export async function animationGallery() {
       phase(seed, b.x + 7 * b.y, "density"),
   );
   const ripples = ["ripple-0", "ripple-1", "ripple-2", "ripple-3"];
-  const { towerWest, towerEast, chimney } = manifest.find(
-    (s) => s.id === "coal",
-  )!.attachments!;
-  const outlets = [towerWest, towerEast, chimney];
-  const plumes = outlets.map(([x, y], i) =>
-    emitter(
-      seed,
-      17,
-      { x, y, kind: i === 2 ? "smoke" : "steam" },
-      "outlet-" + i,
-    ),
-  );
+  const plumes = coalPlumes(seed, 17);
   let drawPlume: ReturnType<typeof emissionPainter> | undefined;
   const steam = get("steam") as HTMLInputElement,
     smoke = get("smoke") as HTMLInputElement;

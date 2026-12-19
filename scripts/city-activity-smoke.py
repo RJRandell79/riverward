@@ -13,9 +13,10 @@ with sync_playwright() as pw:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.add_init_script("""{
       const draw=CanvasRenderingContext2D.prototype.drawImage;
-      window.frames=[];
+      window.frames=[]; window.puffs=0;
       CanvasRenderingContext2D.prototype.drawImage=function(img,...a){
         if(this.canvas.id==='activity' && img.width===96) frames.push(performance.now());
+        if(this.canvas.id==='activity' && img.width===32 && img.height===26) puffs++;
         return draw.call(this,img,...a);
       };
     }""")
@@ -74,5 +75,26 @@ with sync_playwright() as pw:
     tap("#new")
     tap("form button")
     assert not page.locator("#activity").count()
+    # The plant must animate independently of the road graph.
+    tap("#Coal")
+    page.wait_for_selector("#plus:disabled")
+    page.touchscreen.tap(195,360)
+    tap("#confirm")
+    page.evaluate("puffs=0")
+    tap("#pause")
+    page.wait_for_function("puffs>45")
+    tap("#pause")
+    page.wait_for_timeout(100)
+    n=page.evaluate("puffs")
+    page.wait_for_timeout(300)
+    assert n==page.evaluate("puffs")
+    tap("#undo")
+    if page.is_visible("#restore"):
+        tap("#restore")
+    page.wait_for_function("document.querySelector('#cash').textContent==='£12,000'")
+    page.evaluate("puffs=0")
+    tap("#pause")
+    page.wait_for_timeout(350)
+    assert page.evaluate("puffs===0")
     assert not errors, errors
-    print("Live traffic, touch, pause, layers, Off, offline, portable and city reset passed")
+    print("Live traffic, touch, pause, layers, Off, offline, portable city reset, standalone coal and undo passed")

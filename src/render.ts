@@ -277,7 +277,10 @@ export function render(
       sprite(g, industrialId(c.seed, i, l), p.x, p.y, X, Y)
     )
       continue;
-    if (k === "Coal" && sprite(g, "coal", p.x, p.y, X, Y)) continue;
+    if (k === "Coal" && sprite(g, "coal", p.x, p.y, X, Y)) {
+      if (s.powered.has(i)) activity?.plant(c.seed, i);
+      continue;
+    }
     // Existing procedural buildings double as the atlas failure fallback.
     b(0, 0, 24, 24, ink);
     b(0.5, 0.5, 23, 23, k === "Coal" ? "#bbb7a6" : colours[k]);

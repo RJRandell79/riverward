@@ -116,7 +116,7 @@ and dispatch are outside Phase 2.4.
 [Vehicle artwork](ANIMATION.md#stage-c--vehicle-artwork-review) is approved.
 [Moving traffic and junctions](ANIMATION.md#stage-d--moving-traffic-and-signals) including dead-end U-turns are approved and integrated. Keep unapproved studies outside the live map.
 
-[Coal steam and smoke](ANIMATION.md#stage-e1--coal-plant-review) are ready for separate gallery review. Industrial activity follows this review.
+[Coal steam and smoke](ANIMATION.md#stage-e1--coal-plant-review) are approved and integrated.
 
 ### Traffic queues and player decisions
 
