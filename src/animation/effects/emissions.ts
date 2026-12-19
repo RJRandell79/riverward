@@ -1,6 +1,11 @@
 import { cycle, phase, type Motion } from "../activity";
 
-export type Source = { x: number; y: number; kind: "steam" | "smoke" };
+export type Source = {
+  x: number;
+  y: number;
+  kind: "steam" | "smoke";
+  scale?: number;
+};
 export function emitter(
   seed: string,
   id: number,
@@ -45,5 +50,10 @@ export function puff(out: Puff, e: Emitter, i: number, ms: number) {
   out.size = (smoke ? 7 + 32 * t : 17 + 34 * t) * p.strength;
   out.opacity =
     Math.min(1, t * 13) * (1 - t) ** 1.45 * p.strength * (smoke ? 0.87 : 0.8);
+  if (source.scale !== undefined) {
+    out.x = source.x + (out.x - source.x) * source.scale;
+    out.y = source.y + (out.y - source.y) * source.scale;
+    out.size *= source.scale;
+  }
   return out;
 }

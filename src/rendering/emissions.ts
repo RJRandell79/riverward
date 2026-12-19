@@ -63,6 +63,7 @@ export function emissionPainter() {
     y: number,
     view: Parameters<typeof visible>[3],
     remaining: number,
+    opacity = 1,
   ) {
     if (motion === "Off" || remaining <= 0) return 0;
     // Keep a spread of ages even when many plants share the frame budget.
@@ -85,7 +86,7 @@ export function emissionPainter() {
       if (p.opacity < 0.012 || !visible(u, v, p.size / 128, view)) continue;
       const w = Math.max(2, Math.round((p.size * pixels) / 64)),
         h = Math.round((w * 26) / 32);
-      g.globalAlpha = p.opacity;
+      g.globalAlpha = p.opacity * opacity;
       g.drawImage(
         frames[source.particles[i].variant],
         Math.round(u * pixels - w / 2),

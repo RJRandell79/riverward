@@ -118,6 +118,8 @@ and dispatch are outside Phase 2.4.
 
 [Coal steam and smoke](ANIMATION.md#stage-e1--coal-plant-review) are approved and integrated.
 
+[Industrial activity](ANIMATION.md#stage-e2--industrial-activity-review) is in gallery review. Reserve shipyard machinery and extraction dust for future artwork. The current atlas includes food processing and chemical processing.
+
 ### Traffic queues and player decisions
 
 Players should see where a dense neighbourhood or a poorly connected

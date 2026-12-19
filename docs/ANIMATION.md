@@ -230,3 +230,37 @@ third. Reduced doubles that spacing. Off clears the overlay.
 Run `python scripts/animation-smoke.py` against the production preview to
 check the two controls, animated and frozen frames, scale, offline access
 and the portable page.
+
+## Stage E2 · industrial activity review
+
+[Open the industrial gallery](https://rjrandell79.github.io/riverward/?animation&industry)
+or append `?animation&industry` to Riverward.html. Select a family, stage
+and variant. Start at 80 px, pause and use Off to compare with the original.
+Allow about 15 seconds for intermittent venting. All 36 industrial masters
+remain unchanged. These effects are gallery-only until approved.
+
+| Existing atlas family | Activity to check |
+| --- | --- |
+| Warehousing and logistics | Shutters move above parked cabs. A sample delivery passes in the left lane. |
+| Light manufacturing | One to three fans turn below the sawtooth roofs. Only the first releases a faint wisp. |
+| Food processing | Fans on the processing hall vent steam intermittently. The silos remain sealed. |
+| Heavy manufacturing | One to three smoking stacks follow the mirrored layout. The two furnace openings brighten independently. |
+| Chemical processing | A brief release comes from each narrow process tower. The storage tanks stay clear. |
+| High-tech manufacturing | Faint equipment lights and cooling fans where fitted. No exhaust. |
+
+The delivery pass demonstrates the approved vehicle art on an isolated
+gallery road. Live deliveries already use the connected traffic network.
+Do not add a scripted drive across a live plot. Port and shipyard cranes
+and extraction dust need future building families. Neither exists in the
+current atlas. Education-based progression remains separate.
+
+Resolve attachment coordinates once per site from the original 192 px
+master. Stage controls the number of active fixtures. Tile and channel
+seeds vary timing. Eight cached rotor frames cover the blades only.
+Shutters and furnaces appear from 26 px and fans and indicator lights
+from 48 px. Steam drops out below 20 px. Reduced slows machinery and
+thins emissions. Off clears the entire motion layer.
+
+Run `python scripts/industry-activity-smoke.py` against a production preview
+for the 36 base images, motion in each family, pause, zoom, narrow screens,
+offline reload and the standalone gallery.

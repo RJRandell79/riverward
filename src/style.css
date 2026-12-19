@@ -876,6 +876,9 @@ body.gallery {
   pointer-events: none;
   touch-action: auto;
 }
+.activity #family {
+  max-width: min(245px, 68vw);
+}
 .activity #speed {
   min-width: 64px;
 }

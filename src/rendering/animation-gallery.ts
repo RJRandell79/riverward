@@ -13,7 +13,20 @@ import {
   visible,
   type Playback,
 } from "../animation/activity";
-import { drawRoad, preload, sprite } from "./atlas";
+import {
+  industrialSiteEffects,
+  industryNotes,
+} from "../animation/effects/industry";
+import { machinery } from "./industrial-activity";
+import { vehiclePainter } from "./vehicle";
+import fleet from "/vehicles.png?url";
+import {
+  industrialFamilies,
+  industrialKey,
+  drawRoad,
+  preload,
+  sprite,
+} from "./atlas";
 import { sample } from "./landscape";
 import { waterLayers } from "./water";
 
@@ -27,15 +40,16 @@ export async function animationGallery() {
   document.body.innerHTML = `<div class="study activity">
   <a href="${location.pathname}">← Riverward</a>
   <h1>Animation gallery</h1>
-  <a class="motion-link" href="?animation&coal">Coal plant · Steam and smoke →</a><br>
-  <a class="motion-link" href="?animation&traffic">Watch traffic and signals →</a><br>
-  <a class="fleet-link" href="?animation&vehicles">Review vehicle artwork →</a>
-  <p>Stage E1 · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
   <p role="status">Loading artwork…</p>
   <div id="review" hidden>
   <div class="terrain-controls">
-    <label>Study <select id="scene"><option value="plant">Coal plant</option><option value="road" selected>Left-hand lanes</option><option value="water">Surface frames</option><option value="coal">Emitter positions</option></select></label>
+    <label>Study <select id="scene"><option value="industry">Industry</option><option value="plant">Coal plant</option><option value="road" selected>Left-hand lanes</option><option value="water">Surface frames</option><option value="coal">Emitter positions</option></select></label>
     <label>Tile size <select id="scale"><option>10</option><option>19</option><option>26</option><option>64</option><option selected>80</option></select> px</label>
+  </div>
+  <div class="terrain-controls" id="works" hidden>
+    <label>Family <select id="family">${industrialFamilies.map((name, i) => `<option value="${i}" ${i === 3 ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+    <label>Stage <select id="level"><option>1</option><option>2</option><option selected>3</option></select></label>
+    <label>Variant <select id="variant"><option value="0">A</option><option value="1">B</option></select></label>
   </div>
   <div class="window"><div id="stage"><canvas aria-hidden="true"></canvas><canvas aria-label="Animation study" aria-describedby="note"></canvas></div></div>
   <div class="terrain-controls">
@@ -50,7 +64,13 @@ export async function animationGallery() {
   </div>
   <p id="note"></p><p id="stats"></p>
   <p>Isolated preview. These controls leave your city and preferences untouched.</p>
-  </div></div>`;
+  </div>
+  <a class="motion-link" href="?animation&industry">Industrial activity →</a><br>
+  <a class="motion-link" href="?animation&coal">Coal plant · Steam and smoke →</a><br>
+  <a class="motion-link" href="?animation&traffic">Watch traffic and signals →</a><br>
+  <a class="fleet-link" href="?animation&vehicles">Review vehicle artwork →</a>
+  <p>Stage E2 · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
+  </div>`;
   const get = (id: string) => document.getElementById(id)!;
   const select = (id: string) => get(id) as HTMLSelectElement;
   const status = document.querySelector<HTMLElement>("[role=status]")!;
@@ -61,6 +81,19 @@ export async function animationGallery() {
   }
   status.remove();
   get("review").hidden = false;
+  let delivery: ReturnType<typeof vehiclePainter> | undefined;
+  const truck = new Image();
+  truck.src = fleet;
+  truck
+    .decode()
+    .then(() => {
+      delivery = vehiclePainter(truck);
+      loop.sync();
+    })
+    .catch(() => console.warn("Delivery vehicle unavailable"));
+  let site: ReturnType<typeof industrialSiteEffects> | undefined;
+  if (new URLSearchParams(location.search).has("industry"))
+    select("scene").value = "industry";
   const media = matchMedia("(prefers-reduced-motion: reduce)");
   const motion = select("motion");
   const state: Playback = {
@@ -116,6 +149,17 @@ export async function animationGallery() {
   }
   function layout() {
     scene = select("scene").value;
+    get("works").hidden = scene !== "industry";
+    site =
+      scene === "industry"
+        ? industrialSiteEffects(
+            seed,
+            17,
+            +select("family").value,
+            +select("level").value,
+            +select("variant").value,
+          )
+        : undefined;
     get("sources").hidden = scene !== "plant";
     zoom = Number(select("scale").value);
     pixels = zoom * Math.min(devicePixelRatio, 3);
@@ -136,9 +180,21 @@ export async function animationGallery() {
         p.x + p.y !== 4
       )
         sprite(bg, sample(seed, p.y * 7 + p.x, "Forest"), p.x, p.y, edge, edge);
-      if ((scene === "road" && p.y === 2) || (scene === "plant" && p.y === 4))
+      if (
+        (scene === "road" && p.y === 2) ||
+        ((scene === "plant" || site) && p.y === 4)
+      )
         drawRoad(bg, 10, zoom, p.x, p.y, edge, edge);
     }
+    if (site)
+      sprite(
+        bg,
+        industrialKey(site.stage, site.family, site.variant),
+        3,
+        2,
+        edge,
+        edge,
+      );
     if (scene === "coal" || scene === "plant")
       sprite(bg, "coal", 3, 2, edge, edge);
     if ((get("grid") as HTMLInputElement).checked) {
@@ -146,8 +202,9 @@ export async function animationGallery() {
       for (let i = 1; i < 7; i++) bg.fillRect(edge(i), 0, 1, base.height);
       for (let i = 1; i < 5; i++) bg.fillRect(0, edge(i), base.width, 1);
     }
-    get("note").textContent =
-      scene === "plant"
+    get("note").textContent = site
+      ? industryNotes[site.family]
+      : scene === "plant"
         ? "Compare the two steam plumes with the narrower grey smoke. Toggle each source group or select Off to inspect the original sprite."
         : scene === "road"
           ? "Gold travels east on the upper lane. Cream travels west on the lower lane. Swipe across the map at larger scales."
@@ -178,6 +235,55 @@ export async function animationGallery() {
           edge(size),
         );
         count++;
+      }
+    } else if (site && limits.particles) {
+      count += machinery(g, site, ms, state.motion, zoom, pixels, 2, 1);
+      if (site.family === 0 && delivery) {
+        // The gallery road has no network. Show a sample left-hand delivery pass.
+        const t = cycle(ms, 12000 - site.stage * 1800, 0.36);
+        if (t < 0.8) {
+          delivery(
+            g,
+            (t * 10 - 0.5) * pixels,
+            4.375 * pixels,
+            site.stage === 3 ? 6 : 5,
+            1,
+            90,
+            pixels / 64,
+          );
+          count++;
+        }
+      }
+      let left = detailBudget(limits.particles, zoom);
+      for (const vent of site.vents) {
+        const smoke = vent.source.kind === "smoke";
+        if (!smoke && zoom < 20) continue;
+        const t = cycle(
+          ms,
+          vent.duration * (site.family === 4 ? 3.6 : 2.6),
+          vent.particles[0].offset,
+        );
+        const opacity = smoke
+          ? 0.85
+          : Math.max(0, Math.sin(t * Math.PI * 2)) ** 2 *
+            (site.family === 1 ? 0.38 : 0.75);
+        if (opacity < 0.04) continue;
+        drawPlume ??= emissionPainter();
+        const n = drawPlume(
+          g,
+          vent,
+          ms,
+          state.motion,
+          zoom,
+          pixels,
+          2,
+          1,
+          view,
+          Math.min(left, smoke ? 14 : 7),
+          opacity,
+        );
+        count += n;
+        left -= n;
       }
     } else if (scene === "plant" && limits.particles) {
       drawPlume ??= emissionPainter();
@@ -271,7 +377,7 @@ export async function animationGallery() {
     sync();
   };
   steam.onchange = smoke.onchange = sync;
-  for (const id of ["scale", "scene", "grid"])
+  for (const id of ["scale", "scene", "grid", "family", "level", "variant"])
     get(id).onchange = () => {
       layout();
       sync();
