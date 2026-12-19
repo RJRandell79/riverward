@@ -30,13 +30,27 @@ with sync_playwright() as pw:
     assert frozen == pixels()
     page.select_option("#speed", "4")
     page.tap("#grid")
-    for scene in ["road", "coal", "water"]:
+    for scene in ["road", "coal", "water", "plant"]:
         page.select_option("#scene", scene)
         for scale in ["10", "19", "26", "64", "80"]:
             page.select_option("#scale", scale)
             assert overlay.evaluate("c=>c.width") == int(scale)*7*3
             assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    both = pixels()
+    page.tap("#steam")
+    chimney = pixels()
+    page.tap("#smoke")
+    empty = pixels()
+    assert "0 visible" in page.inner_text("#stats")
+    page.tap("#steam")
+    assert len({both, chimney, empty, pixels()}) == 4
+    page.tap("#smoke")
+    assert pixels() == both
+    page.tap("#play")
+    page.wait_for_timeout(350)
+    assert pixels() != both
     page.select_option("#motion", "Off")
+    assert pixels() == empty
     assert page.is_disabled("#play")
     assert "0 visible" in page.inner_text("#stats")
     assert page.evaluate("localStorage.length") == 0
@@ -49,6 +63,10 @@ with sync_playwright() as pw:
     page.goto(url + "animation.html")
     page.wait_for_selector("#play")
     assert page.input_value("#motion") == "Reduced"
+    page.tap("a[href*=coal]")
+    page.wait_for_selector("#steam")
+    assert page.input_value("#scene") == "plant"
+    assert page.inner_text("#play") == "Play"
     page.tap(".fleet-link")
     page.wait_for_selector("#district")
     assert page.evaluate("document.body.scrollWidth<=innerWidth")
@@ -67,6 +85,10 @@ with sync_playwright() as pw:
     page.context.set_offline(False)
     page.goto(url + "Riverward.html?animation")
     page.wait_for_selector("#play")
+    page.tap("a[href*=coal]")
+    page.wait_for_selector("#steam")
+    assert page.input_value("#scene") == "plant"
+    assert page.inner_text("#play") == "Play"
     page.tap(".fleet-link")
     page.wait_for_selector("#district")
     assert district() == queued

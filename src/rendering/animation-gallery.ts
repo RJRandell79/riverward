@@ -1,3 +1,5 @@
+import { emitter } from "../animation/effects/emissions";
+import { emissionPainter } from "./emissions";
 import { trafficGallery } from "./traffic-gallery";
 import { vehicleGallery } from "./vehicle-gallery";
 import {
@@ -17,20 +19,23 @@ import { sample } from "./landscape";
 import { waterLayers } from "./water";
 
 export async function animationGallery() {
-  if (new URLSearchParams(location.search).has("traffic")) return trafficGallery();
-  if (new URLSearchParams(location.search).has("vehicles")) return vehicleGallery();
+  if (new URLSearchParams(location.search).has("traffic"))
+    return trafficGallery();
+  if (new URLSearchParams(location.search).has("vehicles"))
+    return vehicleGallery();
   document.title = "Riverward · Animation gallery";
   document.body.className = "gallery";
   document.body.innerHTML = `<div class="study activity">
   <a href="${location.pathname}">← Riverward</a>
   <h1>Animation gallery</h1>
+  <a class="motion-link" href="?animation&coal">Coal plant · Steam and smoke →</a><br>
   <a class="motion-link" href="?animation&traffic">Watch traffic and signals →</a><br>
   <a class="fleet-link" href="?animation&vehicles">Review vehicle artwork →</a>
-  <p>Stage D · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
+  <p>Stage E1 · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
   <p role="status">Loading artwork…</p>
   <div id="review" hidden>
   <div class="terrain-controls">
-    <label>Study <select id="scene"><option value="road">Left-hand lanes</option><option value="water">Surface frames</option><option value="coal">Emitter positions</option></select></label>
+    <label>Study <select id="scene"><option value="plant">Coal plant</option><option value="road" selected>Left-hand lanes</option><option value="water">Surface frames</option><option value="coal">Emitter positions</option></select></label>
     <label>Tile size <select id="scale"><option>10</option><option>19</option><option>26</option><option>64</option><option selected>80</option></select> px</label>
   </div>
   <div class="window"><div id="stage"><canvas aria-hidden="true"></canvas><canvas aria-label="Animation study" aria-describedby="note"></canvas></div></div>
@@ -40,8 +45,12 @@ export async function animationGallery() {
     <label>Motion <select id="motion"><option>Full</option><option>Reduced</option><option>Off</option></select></label>
     <label><input type="checkbox" id="grid">Grid</label>
   </div>
+  <div class="terrain-controls" id="sources" hidden>
+    <label><input type="checkbox" id="steam" checked>Cooling towers</label>
+    <label><input type="checkbox" id="smoke" checked>Chimney</label>
+  </div>
   <p id="note"></p><p id="stats"></p>
-  <p>Diagnostic markers only. These controls leave your city and preferences untouched.</p>
+  <p>Isolated preview. These controls leave your city and preferences untouched.</p>
   </div></div>`;
   const get = (id: string) => document.getElementById(id)!;
   const select = (id: string) => get(id) as HTMLSelectElement;
@@ -82,8 +91,24 @@ export async function animationGallery() {
       phase(seed, b.x + 7 * b.y, "density"),
   );
   const ripples = ["ripple-0", "ripple-1", "ripple-2", "ripple-3"];
-  const chimney = manifest.find((s) => s.id === "coal")!.attachments!.chimney;
-  const anchors = [[36, 24], [98, 24], chimney].map(([x, y], i) => ({
+  const { towerWest, towerEast, chimney } = manifest.find(
+    (s) => s.id === "coal",
+  )!.attachments!;
+  const outlets = [towerWest, towerEast, chimney];
+  const plumes = outlets.map(([x, y], i) =>
+    emitter(
+      seed,
+      17,
+      { x, y, kind: i === 2 ? "smoke" : "steam" },
+      "outlet-" + i,
+    ),
+  );
+  let drawPlume: ReturnType<typeof emissionPainter> | undefined;
+  const steam = get("steam") as HTMLInputElement,
+    smoke = get("smoke") as HTMLInputElement;
+  if (new URLSearchParams(location.search).has("coal"))
+    select("scene").value = "plant";
+  const anchors = outlets.map(([x, y], i) => ({
     x: 2 + x / 64,
     y: 1 + y / 64,
     offset: phase(seed, 17, "outlet", i),
@@ -103,6 +128,7 @@ export async function animationGallery() {
   }
   function layout() {
     scene = select("scene").value;
+    get("sources").hidden = scene !== "plant";
     zoom = Number(select("scale").value);
     pixels = zoom * Math.min(devicePixelRatio, 3);
     stage.style.width = 7 * zoom + "px";
@@ -115,21 +141,31 @@ export async function animationGallery() {
     bounds();
     for (const p of points) {
       sprite(bg, scene === "water" ? p.bed : p.turf, p.x, p.y, edge, edge);
-      if (scene === "road" && p.y === 2)
+      if (
+        scene === "plant" &&
+        p.y < 4 &&
+        (p.x < 2 || p.x > 4) &&
+        p.x + p.y !== 4
+      )
+        sprite(bg, sample(seed, p.y * 7 + p.x, "Forest"), p.x, p.y, edge, edge);
+      if ((scene === "road" && p.y === 2) || (scene === "plant" && p.y === 4))
         drawRoad(bg, 10, zoom, p.x, p.y, edge, edge);
     }
-    if (scene === "coal") sprite(bg, "coal", 3, 2, edge, edge);
+    if (scene === "coal" || scene === "plant")
+      sprite(bg, "coal", 3, 2, edge, edge);
     if ((get("grid") as HTMLInputElement).checked) {
       bg.fillStyle = "#10222b70";
       for (let i = 1; i < 7; i++) bg.fillRect(edge(i), 0, 1, base.height);
       for (let i = 1; i < 5; i++) bg.fillRect(0, edge(i), base.width, 1);
     }
     get("note").textContent =
-      scene === "road"
-        ? "Gold travels east on the upper lane. Cream travels west on the lower lane. Swipe across the map at larger scales."
-        : scene === "coal"
-          ? "Pulses mark the two proposed tower outlets and the registered chimney. Check alignment at 80 px."
-          : "Existing ripple sprites cycle at different phases. This tests frame playback before the water artwork review.";
+      scene === "plant"
+        ? "Compare the two steam plumes with the narrower grey smoke. Toggle each source group or select Off to inspect the original sprite."
+        : scene === "road"
+          ? "Gold travels east on the upper lane. Cream travels west on the lower lane. Swipe across the map at larger scales."
+          : scene === "coal"
+            ? "Pulses mark the two proposed tower outlets and the registered chimney. Check alignment at 80 px."
+            : "Existing ripple sprites cycle at different phases. This tests frame playback before the water artwork review.";
   }
   let frames = 0,
     start = 0;
@@ -154,6 +190,24 @@ export async function animationGallery() {
           edge(size),
         );
         count++;
+      }
+    } else if (scene === "plant" && limits.particles) {
+      drawPlume ??= emissionPainter();
+      for (const source of plumes) {
+        if (source.source.kind === "smoke" ? !smoke.checked : !steam.checked)
+          continue;
+        count += drawPlume(
+          g,
+          source,
+          ms,
+          state.motion,
+          zoom,
+          pixels,
+          2,
+          1,
+          view,
+          limits.particles - count,
+        );
       }
     } else if (scene === "coal" && limits.particles) {
       g.strokeStyle = "#fff3d3";
@@ -228,6 +282,7 @@ export async function animationGallery() {
     state.speed = Number(select("speed").value);
     sync();
   };
+  steam.onchange = smoke.onchange = sync;
   for (const id of ["scale", "scene", "grid"])
     get(id).onchange = () => {
       layout();

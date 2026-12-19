@@ -173,7 +173,7 @@ manifest.push({
   anchor: [1, 1],
   stage: 0,
   variant: 0,
-  attachments: { chimney: [156, 12] },
+  attachments: { towerWest: [36, 24], towerEast: [98, 24], chimney: [156, 12] },
 });
 type Sources = Record<string, {url:string; width:number; height:number}>;
 export function validate(entries: Sprite[], sources: Sources = atlases) {

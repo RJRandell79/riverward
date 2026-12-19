@@ -28,6 +28,8 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 [Watch traffic and signals](https://rjrandell79.github.io/riverward/?animation&traffic) in the Stage D gallery. Try the Busy district at 32 px, then choose 80 px to inspect the lights. Press Play in Alderwick to see the approved traffic and signals on the live map.
 
+[Review the coal plant](https://rjrandell79.github.io/riverward/?animation&coal) in the gallery. Toggle the cooling towers and chimney independently. The live plant remains static pending review.
+
 Stage C includes a static vehicle study with left-hand bends and a queue comparison. Stage B previews lane markers, surface frames and coal plant attachment positions in isolation. Menu → Preferences offers Full, Reduced and Off. Construction and overlays hide activity.
 
 ## Electricity artwork · v0.1.5

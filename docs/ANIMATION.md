@@ -85,7 +85,7 @@ and the matching dimensions and paint order in `src/rendering/vehicle-sizes.json
 The transparent 96 × 266 atlas contains 32 north-facing masters in six
 columns. Each 16 × 38 cell starts the vehicle at (2, 2). Crop to its listed
 width and length. The gallery rotates the cropped master and casts its shadow
-south-east in map space. The production renderer does not load the sheet yet.
+south-east in map space. The city loads the same atlas as the gallery.
 
 | Vehicle | Source pixels | Finishes |
 | --- | --- | ---: |
@@ -202,3 +202,26 @@ decode, the city continues to work with static roads.
 Run `python scripts/city-activity-smoke.py` against the production preview to
 check live traffic, touch, the modal and map controls, storage isolation
 on replacement, offline reload and the portable game.
+
+## Stage E1 · coal plant review
+
+[Watch the plant](https://rjrandell79.github.io/riverward/?animation&coal)
+or append `?animation&coal` to Riverward.html. The gallery assumes a running
+plant. The city still draws the unchanged coal sprite pending approval.
+
+At 80 px, pause and switch the cooling towers and chimney on and off separately
+to check the openings against the original artwork. Resume at 26 px to judge
+how much of the neighbouring meadow remains visible.
+
+The two towers each sample 12 white steam puffs over 3.2–3.88 seconds.
+The chimney samples 14 narrower grey smoke puffs over 4–4.68 seconds.
+Each outlet has its own seeded phase, spread and period. A shared breeze
+carries all three plumes east. Puffs expand and fade before recycling.
+The painter caches four small pixel silhouettes per material and reuses one
+position record. It culls individual puffs and accepts a remaining frame
+budget. Below 48 px it samples every second puff and below 20 px every
+third. Reduced doubles that spacing. Off clears the overlay.
+
+Run `python scripts/animation-smoke.py` against the production preview to
+check the two controls, animated and frozen frames, scale, offline access
+and the portable page.

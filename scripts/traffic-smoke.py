@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(url + "?animation")
-    page.tap(".motion-link")
+    page.tap("a[href*=traffic]")
     page.wait_for_selector("#traffic")
     assert page.inner_text("#play") == "Play"
     assert page.input_value("#motion") == "Reduced"
