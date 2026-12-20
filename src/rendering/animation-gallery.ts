@@ -17,7 +17,7 @@ import {
   industrialSiteEffects,
   industryNotes,
 } from "../animation/effects/industry";
-import { machinery } from "./industrial-activity";
+import { machinery, industrialPlumes } from "./industrial-activity";
 import { vehiclePainter } from "./vehicle";
 import fleet from "/vehicles.png?url";
 import {
@@ -254,24 +254,11 @@ export async function animationGallery() {
           count++;
         }
       }
-      let left = detailBudget(limits.particles, zoom);
-      for (const vent of site.vents) {
-        const smoke = vent.source.kind === "smoke";
-        if (!smoke && zoom < 20) continue;
-        const t = cycle(
-          ms,
-          vent.duration * (site.family === 4 ? 3.6 : 2.6),
-          vent.particles[0].offset,
-        );
-        const opacity = smoke
-          ? 0.85
-          : Math.max(0, Math.sin(t * Math.PI * 2)) ** 2 *
-            (site.family === 1 ? 0.38 : 0.75);
-        if (opacity < 0.04) continue;
+      if (site.vents.length) {
         drawPlume ??= emissionPainter();
-        const n = drawPlume(
+        count += industrialPlumes(
           g,
-          vent,
+          site,
           ms,
           state.motion,
           zoom,
@@ -279,11 +266,9 @@ export async function animationGallery() {
           2,
           1,
           view,
-          Math.min(left, smoke ? 14 : 7),
-          opacity,
+          drawPlume,
+          detailBudget(limits.particles, zoom),
         );
-        count += n;
-        left -= n;
       }
     } else if (scene === "plant" && limits.particles) {
       drawPlume ??= emissionPainter();

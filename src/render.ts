@@ -275,8 +275,10 @@ export function render(
       k === "Industry" &&
       l > 0 &&
       sprite(g, industrialId(c.seed, i, l), p.x, p.y, X, Y)
-    )
+    ) {
+      if (s.powered.has(i) && s.access.has(i)) activity?.industry(c.seed, i, l);
       continue;
+    }
     if (k === "Coal" && sprite(g, "coal", p.x, p.y, X, Y)) {
       if (s.powered.has(i)) activity?.plant(c.seed, i);
       continue;

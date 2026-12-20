@@ -1,3 +1,5 @@
+import type { emissionPainter } from "./emissions";
+import type { visible } from "../animation/activity";
 import { cycle, type Motion } from "../animation/activity";
 import type { industrialSiteEffects } from "../animation/effects/industry";
 
@@ -90,4 +92,53 @@ export function machinery(
   }
   g.restore();
   return count;
+}
+
+export function industrialPlumes(
+  g: CanvasRenderingContext2D,
+  site: ReturnType<typeof industrialSiteEffects>,
+  ms: number,
+  motion: Motion,
+  zoom: number,
+  pixels: number,
+  x: number,
+  y: number,
+  view: Parameters<typeof visible>[3],
+  drawPlume: ReturnType<typeof emissionPainter>,
+  limit: number,
+  share = 14,
+) {
+  let left = limit;
+  for (const vent of site.vents) {
+    const smoke = vent.source.kind === "smoke";
+    if (!smoke && zoom < 20) continue;
+    const t = cycle(
+      ms,
+      vent.duration * (site.family === 4 ? 3.6 : 2.6),
+      vent.particles[0].offset,
+    );
+    const opacity = smoke
+      ? 0.85
+      : Math.max(0, Math.sin(t * Math.PI * 2)) ** 2 *
+        (site.family === 1 ? 0.38 : 0.75);
+    if (opacity < 0.04) continue;
+    if (!left) break;
+    const n = drawPlume(
+      g,
+      vent,
+      ms,
+      motion,
+      zoom,
+      pixels,
+      x,
+      y,
+      view,
+      Math.min(left, share, smoke ? 14 : 7),
+      opacity,
+    );
+
+    left -= n;
+  }
+
+  return limit - left;
 }

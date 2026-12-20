@@ -13,6 +13,12 @@ with sync_playwright() as pw:
     p.add_init_script("""{
       const draw=CanvasRenderingContext2D.prototype.drawImage;
       window.industrialCells=new Set();
+      window.heat=0;
+      const fill=CanvasRenderingContext2D.prototype.fillRect;
+      CanvasRenderingContext2D.prototype.fillRect=function(...args){
+        if(this.canvas.id==="activity" && this.fillStyle==="#ffdd72") heat++;
+        return fill.apply(this,args);
+      };
       CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
         if(this.canvas.closest('main') && image.naturalWidth===1152 &&
            image.naturalHeight===1152 && args[2]===192 && args[3]===192)
@@ -31,6 +37,18 @@ with sync_playwright() as pw:
     p.context.set_offline(False)
     p.wait_for_selector("#menu")
     assert any("industrial.png" in r for r in requests)
+    # Alderwick has a powered forge at (35,36). Zoom to show furnace doors.
+    for _ in range(2):
+        p.tap("#plus")
+    p.tap("#pause")
+    p.wait_for_function("heat>6", timeout=5000)
+    p.tap("#pause")
+    p.wait_for_timeout(120)
+    frozen=p.evaluate("heat")
+    p.wait_for_timeout(250)
+    assert p.evaluate("heat")==frozen
+    p.tap("#Road")
+    p.wait_for_selector("#activity", state="hidden")
     p.goto(url+"commercial.html")
     p.tap("a[href='./industrial.html']")
     p.wait_for_selector("canvas")

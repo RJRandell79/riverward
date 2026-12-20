@@ -237,7 +237,12 @@ and the portable page.
 or append `?animation&industry` to Riverward.html. Select a family, stage
 and variant. Start at 80 px, pause and use Off to compare with the original.
 Allow about 15 seconds for intermittent venting. All 36 industrial masters
-remain unchanged. These effects are gallery-only until approved.
+remain unchanged. The approved effects now run in the city. Developed
+sites need power and road access, matching the simulation. Each site
+uses its existing family and variant. A level change rebuilds its effects.
+The renderer caches up to 96 sites and draws at most 48 in Full or 24
+in Reduced, before distance scaling. Industrial vents and coal outlets
+share the same frame budget. Outside the viewport, no site is painted.
 
 | Existing atlas family | Activity to check |
 | --- | --- |

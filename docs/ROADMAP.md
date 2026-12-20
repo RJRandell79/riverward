@@ -23,7 +23,7 @@ UI implementation and automated checks complete on the feature branch. Physical 
 
 PR #4 delivered all existing residential, commercial, industrial and coal station artwork. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
 
-Commercial buildings joined PR #4 after gallery approval. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
+Commercial buildings joined PR #4 after gallery approval. Phase 2.4 adds activity to powered industrial sites with road access.
 
 ## Phase 2.3 · v0.1.5 · awaiting iPhone acceptance
 
@@ -118,7 +118,7 @@ and dispatch are outside Phase 2.4.
 
 [Coal steam and smoke](ANIMATION.md#stage-e1--coal-plant-review) are approved and integrated.
 
-[Industrial activity](ANIMATION.md#stage-e2--industrial-activity-review) is in gallery review. Reserve shipyard machinery and extraction dust for future artwork. The current atlas includes food processing and chemical processing.
+[Industrial activity](ANIMATION.md#stage-e2--industrial-activity-review) is approved and integrated. Reserve shipyard machinery and extraction dust for future artwork. The current atlas includes food processing and chemical processing.
 
 ### Traffic queues and player decisions
 

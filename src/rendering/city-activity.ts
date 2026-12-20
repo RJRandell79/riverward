@@ -15,9 +15,13 @@ import {
 } from "../animation/activity";
 import { Traffic } from "../animation/traffic/traffic";
 import { junction } from "../animation/traffic/lanes";
-import { sprite } from "./atlas";
+import { industrialSite, sprite } from "./atlas";
 import { signalLenses } from "./roads";
 import { vehiclePainter } from "./vehicle";
+
+import { industrialSiteEffects } from "../animation/effects/industry";
+import { machinery, industrialPlumes } from "./industrial-activity";
+type Works = ReturnType<typeof industrialSiteEffects> & { id: number };
 
 // The static renderer records only visible hardware when the map changes.
 // This surface is created on first play and never receives pointer events.
@@ -29,6 +33,9 @@ export class CityActivity {
   private vehicle?: ReturnType<typeof vehiclePainter>;
   private overlay = document.createElement("canvas");
   private g = this.overlay.getContext("2d")!;
+  private factories: Works[] = [];
+  private sites = new Map<number, Works>();
+  private ventCount = 0;
   private plants: number[] = [];
   private cache = new Map<number, ReturnType<typeof coalPlumes>>();
   private plume?: ReturnType<typeof emissionPainter>;
@@ -67,6 +74,8 @@ export class CityActivity {
     this.enabled = false;
     this.overlay.remove();
     this.cache.clear();
+    this.sites.clear();
+    this.factories.length = 0;
   }
   prepare(
     city: City,
@@ -80,6 +89,8 @@ export class CityActivity {
     this.enabled = false;
     this.overlay.hidden = true;
     this.plants.length = 0;
+    this.factories.length = 0;
+    this.ventCount = 0;
     this.signals.length = 0;
     this.spans.clear();
     if (!this.started || !show || state.motion === "Off" || !cam.w || !cam.h)
@@ -119,6 +130,27 @@ export class CityActivity {
     }
     this.plants.push(id);
   }
+  industry(seed: string, id: number, stage: number) {
+    if (
+      this.factories.length >=
+      detailBudget(this.motion === "Reduced" ? 24 : 48, this.zoom)
+    )
+      return;
+    let site = this.sites.get(id);
+    const { family, variant } = site ?? industrialSite(seed, id);
+    // Skip inactive detail before allocating an emitter set.
+    if (this.zoom < 20 && family !== 3) return;
+    if (this.zoom < 26 && family === 0) return;
+    if (this.zoom < 48 && family === 5) return;
+    if (!site || site.stage !== stage) {
+      site = { id, ...industrialSiteEffects(seed, id, family, stage, variant) };
+      if (this.sites.size >= 96 && !this.sites.has(id))
+        this.sites.delete(this.sites.keys().next().value!);
+      this.sites.set(id, site);
+    }
+    this.factories.push(site);
+    this.ventCount += site.vents.length;
+  }
   signal(id: number, mask: number) {
     if (!this.vehicle || id === this.focus || !junction(mask)) return false;
     this.signals.push(id);
@@ -131,6 +163,7 @@ export class CityActivity {
     const work =
       this.enabled &&
       (this.plants.length > 0 ||
+        this.factories.length > 0 ||
         (this.vehicle &&
           (this.world.cars.length > 0 || this.world.target > 0)) ||
         this.signals.length > 0);
@@ -147,10 +180,13 @@ export class CityActivity {
   private paint() {
     const { g, world, X, Y, z, view, vehicle } = this;
     g.clearRect(0, 0, this.overlay.width, this.overlay.height);
-    if (this.plants.length && this.motion) {
+    if ((this.plants.length || this.factories.length) && this.motion) {
       this.plume ??= emissionPainter();
       const limit = detailBudget(budgets[this.motion].particles, this.zoom);
-      const share = Math.max(1, Math.floor(limit / (3 * this.plants.length)));
+      const share = Math.max(
+        1,
+        Math.floor(limit / (3 * this.plants.length + this.ventCount || 1)),
+      );
       let remaining = limit;
       g.save();
       g.translate(-view.left * z, -view.top * z);
@@ -170,6 +206,26 @@ export class CityActivity {
             Math.min(remaining, share),
           );
         }
+      }
+      for (const site of this.factories) {
+        const x = (site.id % N) - 1,
+          y = Math.floor(site.id / N) - 1;
+        machinery(g, site, this.clock.time, this.motion, this.zoom, z, x, y);
+        if (remaining && site.vents.length)
+          remaining -= industrialPlumes(
+            g,
+            site,
+            this.clock.time,
+            this.motion,
+            this.zoom,
+            z,
+            x,
+            y,
+            view,
+            this.plume,
+            remaining,
+            share,
+          );
       }
       g.restore();
     }

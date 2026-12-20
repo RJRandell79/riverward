@@ -30,7 +30,7 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 [Review the coal plant](https://rjrandell79.github.io/riverward/?animation&coal) in the gallery. Toggle the cooling towers and chimney independently. The same plumes appear on the live map during play.
 
-[Review industrial activity](https://rjrandell79.github.io/riverward/?animation&industry) across six families, three stages and two variants. These previews are awaiting approval.
+[Review industrial activity](https://rjrandell79.github.io/riverward/?animation&industry) across six families, three stages and two variants. Powered, road-connected sites now show the approved activity during play.
 
 Stage C includes a static vehicle study with left-hand bends and a queue comparison. Stage B previews lane markers, surface frames and coal plant attachment positions in isolation. Menu → Preferences offers Full, Reduced and Off. Construction and overlays hide activity.
 
