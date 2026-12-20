@@ -165,7 +165,10 @@ export function render(
         const layers = landscape.waterAt(i, mask, connectivity.diagonal[i]);
         // Every layer shares one image, so the bed also checks decode readiness.
         if (sprite(g, layers[0], x, y, X, Y)) {
-          for (let j = 1; j < layers.length; j++)
+          g.globalAlpha = activity?.water(c.seed, i, mask, connectivity.diagonal[i]) ?? 1;
+          sprite(g, layers[1], x, y, X, Y);
+          g.globalAlpha = 1;
+          for (let j = 2; j < layers.length; j++)
             sprite(g, layers[j], x, y, X, Y);
         } else {
           b(0, 0, 16, 16, mask ? "#65c7ce" : "#439ed0");

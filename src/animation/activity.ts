@@ -80,12 +80,12 @@ export class VisualClock {
   suspend() {
     this.last = undefined;
   }
-  advance(now: number, state: Playback) {
+  advance(now: number, state: Playback, maxFps = 60) {
     if (!active(state)) {
       this.suspend();
       return false;
     }
-    const interval = 1000 / budgets[state.motion].fps;
+    const interval = 1000 / Math.min(maxFps, budgets[state.motion].fps);
     if (this.last === undefined || now - this.last > 250 || now < this.last) {
       this.last = now;
       this.due = now + interval;

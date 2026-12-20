@@ -1,3 +1,5 @@
+import { surface, contrast, type WaterCell } from "../animation/effects/water";
+import { waterActivity } from "./water-activity";
 import { coalPlumes, emissionPainter } from "./emissions";
 import url from "/vehicles.png?url";
 import type { Camera } from "../camera";
@@ -36,6 +38,8 @@ export class CityActivity {
   private factories: Works[] = [];
   private sites = new Map<number, Works>();
   private ventCount = 0;
+  private wet: WaterCell[] = [];
+  private river: (WaterCell & { contrast: number })[] = [];
   private plants: number[] = [];
   private cache = new Map<number, ReturnType<typeof coalPlumes>>();
   private plume?: ReturnType<typeof emissionPainter>;
@@ -73,6 +77,7 @@ export class CityActivity {
     this.started = false;
     this.enabled = false;
     this.overlay.remove();
+    this.river.length = 0;
     this.cache.clear();
     this.sites.clear();
     this.factories.length = 0;
@@ -88,6 +93,7 @@ export class CityActivity {
     if (state.playing) this.started = true;
     this.enabled = false;
     this.overlay.hidden = true;
+    this.wet.length = 0;
     this.plants.length = 0;
     this.factories.length = 0;
     this.ventCount = 0;
@@ -115,6 +121,17 @@ export class CityActivity {
     this.enabled = true;
     this.overlay.hidden = false;
     return this;
+  }
+  water(seed: string, id: number, cardinal: number, diagonal: number) {
+    // Terrain is immutable until reset. Retain only cells visited in this city.
+    const cell = (this.river[id] ??= {
+      ...surface(seed, id, cardinal, diagonal),
+      x: id % N,
+      y: Math.floor(id / N),
+      contrast: contrast(seed, id),
+    });
+    this.wet.push(cell);
+    return cell.contrast;
   }
   plant(seed: string, id: number) {
     if (this.plants.length >= 16) return;
@@ -160,16 +177,23 @@ export class CityActivity {
     this.spans.set(id, span);
   }
   frame(now: number, state: Playback, dirty: boolean) {
-    const work =
-      this.enabled &&
-      (this.plants.length > 0 ||
-        this.factories.length > 0 ||
-        (this.vehicle &&
-          (this.world.cars.length > 0 || this.world.target > 0)) ||
-        this.signals.length > 0);
+    const busy =
+      this.plants.length > 0 ||
+      this.factories.length > 0 ||
+      (this.vehicle && (this.world.cars.length > 0 || this.world.target > 0)) ||
+      this.signals.length > 0;
+    const work = this.enabled && (busy || this.wet.length > 0);
+    if (dirty && this.wet.length)
+      this.wet.sort((a, b) => a.priority - b.priority);
     const before = this.clock.time;
     if (!work) this.clock.suspend();
-    const advance = work && this.clock.advance(now, state);
+    const advance =
+      work &&
+      this.clock.advance(
+        now,
+        state,
+        busy ? 60 : state.motion === "Reduced" ? 10 : 15,
+      );
     if (advance) this.world.advance(this.clock.time - before);
     if (this.enabled && (dirty || advance)) this.paint();
     return work && active(state);
@@ -180,6 +204,20 @@ export class CityActivity {
   private paint() {
     const { g, world, X, Y, z, view, vehicle } = this;
     g.clearRect(0, 0, this.overlay.width, this.overlay.height);
+    if (this.wet.length && this.motion) {
+      g.save();
+      g.translate(-view.left * z, -view.top * z);
+      waterActivity(
+        g,
+        this.wet,
+        this.clock.time,
+        this.motion,
+        this.zoom,
+        z,
+        view,
+      );
+      g.restore();
+    }
     if ((this.plants.length || this.factories.length) && this.motion) {
       this.plume ??= emissionPainter();
       const limit = detailBudget(budgets[this.motion].particles, this.zoom);

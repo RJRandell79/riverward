@@ -88,3 +88,14 @@ test("culls beyond the viewport while retaining clipped effects and limiting den
   ).toEqual([12, 12, 24, 48, 48]);
   expect(detailBudget(budgets.Off.particles, 80)).toBe(0);
 });
+test.each([10, 15])(
+  "water-only redraws cap at %i Hz without losing elapsed time",
+  (max) => {
+    const clock = new VisualClock();
+    let draws = 0;
+    for (let n = 0; n <= 60; n++)
+      if (clock.advance((1000 * n) / 60, play, max)) draws++;
+    expect(draws).toBe(max + 1);
+    expect(clock.time).toBeCloseTo(1000);
+  },
+);

@@ -1,6 +1,10 @@
 import { phase } from "../activity";
 import { exposedCorners } from "../../rendering/water";
 
+export function contrast(seed: string, id: number) {
+  return 0.26 + 0.32 * phase(seed, id, "water-contrast");
+}
+
 // Work in source pixels. Leave space for the widest mark (12 px either
 // side, 4 px above/below), sand, reeds and the rounded inner bank corners.
 export function surface(

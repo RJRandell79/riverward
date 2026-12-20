@@ -28,7 +28,7 @@ import {
 } from "./atlas";
 import { sample } from "./landscape";
 import { CARDINAL, DIAGONAL } from "./connectivity";
-import { surface, type WaterCell } from "../animation/effects/water";
+import { contrast, surface, type WaterCell } from "../animation/effects/water";
 import { waterActivity } from "./water-activity";
 import { waterLayers } from "./water";
 
@@ -159,7 +159,7 @@ export async function animationGallery() {
         // Leave room for moving highlights without changing any bank pixels.
         bg.globalAlpha =
           layer.startsWith("ripple-") && state.motion !== "Off"
-            ? 0.26 + 0.32 * phase(seed, id, "water-contrast")
+            ? contrast(seed, id)
             : 1;
         sprite(bg, layer, x, y, edge, edge);
       }

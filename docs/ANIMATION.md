@@ -4,7 +4,7 @@
 
 Open [the gallery](https://rjrandell79.github.io/riverward/animation.html)
 or append `?animation` to the app or Riverward.html. The foundation studies use approved sprites and diagnostic markers.
-The live map now includes the approved vehicle movement from Stage D.
+The live map includes approved traffic, signals, coal and industrial effects and water. See the [release checks](ACTIVITY-REVIEW.md).
 
 - **Left-hand lanes** shows travel direction and clearance on a straight.
   Marker centres sit at 24 and 40 source pixels across a 64 px road tile.
@@ -48,7 +48,7 @@ Keep decorative randomness, timers and object lists outside city snapshots.
 | Reduced | 30 | 60 | 48 | 16 |
 | Off | 0 | 0 | 0 | 0 |
 
-These are initial ceilings for later integration. The small gallery uses
+These are live ceilings. The small gallery uses
 lower counts. Detail budgets fall to half below 48 CSS px and a quarter
 below 20. Off, pause and background suspension require no ongoing animation
 callback. The game stores the explicit choice under `riverward.animation`
@@ -271,8 +271,14 @@ offline reload and the standalone gallery.
 ## Stage F · water review
 
 [Open the water gallery](https://rjrandell79.github.io/riverward/?animation&water)
-or append `?animation&water` to Riverward.html. The live map retains the
-original static water pending approval.
+or append `?animation&water` to Riverward.html. The approved effects are live. Visible water cells register their terrain
+masks during the map pass. The renderer caches seeded positions for visited
+tiles until a city change and sorts visible candidates on map invalidation.
+The original bed, banks and reeds stay on the base canvas. Water-only views
+limit overlay updates to 15 Hz in Full and 10 Hz in Reduced. Views with
+traffic or machinery use their existing clock. Run
+`python scripts/live-water-smoke.py` to check the river with no roads,
+including pause and Off in a portable page with networking disabled.
 
 Compare the bend, island, lake, one-tile channel and open water at 80 px
 and 26 px. Leave the island running for 30 seconds to see how the small
@@ -300,3 +306,19 @@ The production bundle now exceeds Vite's 500 kB warning threshold with
 inline building art and the galleries included. Keep the current portable
 and offline packaging for this review. Check startup and animation frame
 costs separately during Stage H.
+
+
+## Stage G · secondary detail
+
+The approved industrial studies supply turning roof fans and discreet
+equipment lights. Keep those at close zoom. Smoke and steam drift east.
+Flags and flocks remain optional future studies. Evaluate them after the
+five-minute device review to avoid drawing attention away from local
+traffic and the player's construction work.
+
+## Stages H and I · delivery
+
+[Review measurements, device checks and limitations](ACTIVITY-REVIEW.md).
+Production builds include the gallery, offline cache manifest and portable
+page. Every activity object is transient. The feature leaves the core
+simulation and v2 save schema unchanged.

@@ -89,13 +89,13 @@ acceptance remains open.
 
 ### Future sprint · visible traffic and congestion mapping
 
-Explore vehicles alongside congestion mapping. The current traffic score is
-shared across an entire connected road component. It cannot identify which
-street is queued. Before drawing queues, define a per-segment load measure and
-use the same values for the traffic overlay and vehicle density or speed.
-Avoid showing a local bottleneck inferred from a component-wide score. Test
-free-flowing and heavily loaded districts, pause behaviour and mobile frame
-cost. No cars, signal cycles, routing or traffic calculations change in Phase 2.3.
+Local visual queues can form at signals and blocked exits. The current
+traffic score is shared across a connected road component, so it cannot
+identify a particular bottleneck. A future simulation could measure
+per-segment demand and road capacity, then align the traffic overlay with
+local delays. Evaluate congestion penalties, pollution and economic effects
+separately before changing city outcomes. Individual citizens, commuting
+and public transport are future systems, outside Phase 2.4.
 
 ### Future sprint · emergency vehicle dispatch
 
@@ -120,7 +120,7 @@ and dispatch are outside Phase 2.4.
 
 [Industrial activity](ANIMATION.md#stage-e2--industrial-activity-review) is approved and integrated. Reserve shipyard machinery and extraction dust for future artwork. The current atlas includes food processing and chemical processing.
 
-[Water activity](ANIMATION.md#stage-f--water-review) is ready for separate gallery review. Check shoreline clearance, repetition and readability before live integration.
+[Water activity](ANIMATION.md#stage-f--water-review) is approved and integrated. Rooftop fans and indicators provide the secondary details for this phase. Consider flags and birds after [device review](ACTIVITY-REVIEW.md).
 
 ### Traffic queues and player decisions
 

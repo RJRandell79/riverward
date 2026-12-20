@@ -20,7 +20,13 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 **Precision building** · Construction tools zoom to 80 pixels per tile and show a stronger grid. Pinch or use the zoom buttons to adjust the view. Switching tools keeps that scale. Confirm, cancel or select Inspect to restore the previous scale. Toggle auto-zoom in Menu → About Riverward. The setting stays on this device.
 
-## Animation gallery · v0.1.6
+## Phase 2.4 · Animation and city activity · v0.1.6
+
+Press Play to watch Alderwick. At the closest zoom, follow a vehicle through a signal change or inspect the fans and furnace doors. Pause freezes activity. The 4× simulation setting caps visual playback at 1.5×. Saves keep the city and reconstruct activity on Play.
+
+[Benchmarks, screenshots and iPhone 16 checklist](docs/ACTIVITY-REVIEW.md)
+
+### Animation gallery
 
 [Open the animation gallery](https://rjrandell79.github.io/riverward/animation.html) · [Technical notes](docs/ANIMATION.md)
 
@@ -32,7 +38,7 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 [Review industrial activity](https://rjrandell79.github.io/riverward/?animation&industry) across six families, three stages and two variants. Powered, road-connected sites now show the approved activity during play.
 
-[Review water animation](https://rjrandell79.github.io/riverward/?animation&water) in five landscapes. The live map retains static water until approval.
+[Review water animation](https://rjrandell79.github.io/riverward/?animation&water) in five landscapes. Press Play in the live map and pan west from Alderwick to see the same movement on the river.
 
 The gallery also includes a static vehicle study, lane markers and coal plant attachment positions. Menu → Preferences offers Full, Reduced and Off. Construction and overlays hide activity.
 
