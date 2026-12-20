@@ -120,6 +120,8 @@ and dispatch are outside Phase 2.4.
 
 [Industrial activity](ANIMATION.md#stage-e2--industrial-activity-review) is approved and integrated. Reserve shipyard machinery and extraction dust for future artwork. The current atlas includes food processing and chemical processing.
 
+[Water activity](ANIMATION.md#stage-f--water-review) is ready for separate gallery review. Check shoreline clearance, repetition and readability before live integration.
+
 ### Traffic queues and player decisions
 
 Players should see where a dense neighbourhood or a poorly connected

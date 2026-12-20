@@ -32,7 +32,9 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 [Review industrial activity](https://rjrandell79.github.io/riverward/?animation&industry) across six families, three stages and two variants. Powered, road-connected sites now show the approved activity during play.
 
-Stage C includes a static vehicle study with left-hand bends and a queue comparison. Stage B previews lane markers, surface frames and coal plant attachment positions in isolation. Menu → Preferences offers Full, Reduced and Off. Construction and overlays hide activity.
+[Review water animation](https://rjrandell79.github.io/riverward/?animation&water) in five landscapes. The live map retains static water until approval.
+
+The gallery also includes a static vehicle study, lane markers and coal plant attachment positions. Menu → Preferences offers Full, Reduced and Off. Construction and overlays hide activity.
 
 ## Electricity artwork · v0.1.5
 

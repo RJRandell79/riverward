@@ -9,9 +9,7 @@ The live map now includes the approved vehicle movement from Stage D.
 - **Left-hand lanes** shows travel direction and clearance on a straight.
   Marker centres sit at 24 and 40 source pixels across a 64 px road tile.
   These markers test timing and alignment. They do not model vehicle sizes or turns.
-- **Surface frames** cycles the existing ripple sprites with independent phases.
-  This open-water study exercises sprite playback. Shoreline masking and final
-  water behaviour belong to Stage F.
+- **Water** now opens the Stage F shoreline and open-water study.
 - **Emitter positions** marks the proposed cooling tower centres at (36, 24)
   and (98, 24), alongside the chimney attachment at (156, 12). These are
   source pixels within the 192 px coal station.
@@ -269,3 +267,36 @@ thins emissions. Off clears the entire motion layer.
 Run `python scripts/industry-activity-smoke.py` against a production preview
 for the 36 base images, motion in each family, pause, zoom, narrow screens,
 offline reload and the standalone gallery.
+
+## Stage F · water review
+
+[Open the water gallery](https://rjrandell79.github.io/riverward/?animation&water)
+or append `?animation&water` to Riverward.html. The live map retains the
+original static water pending approval.
+
+Compare the bend, island, lake, one-tile channel and open water at 80 px
+and 26 px. Leave the island running for 30 seconds to see how the small
+rings and glints come and go. Pause freezes the current view. Off restores
+the original still surface.
+
+- Build the bed, banks, capes and reeds once per layout. During animation
+  the existing static highlights draw at 26–58% opacity to reduce repetition.
+  All moving details use colours from the original water palette.
+- Each wet cell has three seeded positions. Cardinal edges and exposed
+  diagonal corners constrain the whole mark. A separate shallow position
+  sits just inside the bank. Land has no animation sources.
+- Each interval lasts 6.8–11.5 seconds. A glint drifts east for 49% of
+  the interval. An occasional ring expands for 36%. Both fade to zero
+  before the next position. Only small rectangles on the overlay change.
+- Full caps visible marks at 48. Reduced caps them at 16, slows time to
+  65% and omits rings. Both halve the limit below 48 px and quarter it
+  below 20 px. The lowest detail also suppresses shallow marks.
+- Unit tests sample all 256 cardinal and diagonal combinations at the
+  native pixel scale. Run `python scripts/water-activity-smoke.py` against
+  the production preview to check motion, frozen backgrounds, pause,
+  reduced-motion startup, Off, offline and standalone rendering.
+
+The production bundle now exceeds Vite's 500 kB warning threshold with
+inline building art and the galleries included. Keep the current portable
+and offline packaging for this review. Check startup and animation frame
+costs separately during Stage H.

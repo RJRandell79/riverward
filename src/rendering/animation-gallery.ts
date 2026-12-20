@@ -7,7 +7,6 @@ import {
   budgets,
   cycle,
   detailBudget,
-  frameAt,
   motionPreference,
   phase,
   visible,
@@ -28,6 +27,9 @@ import {
   sprite,
 } from "./atlas";
 import { sample } from "./landscape";
+import { CARDINAL, DIAGONAL } from "./connectivity";
+import { surface, type WaterCell } from "../animation/effects/water";
+import { waterActivity } from "./water-activity";
 import { waterLayers } from "./water";
 
 export async function animationGallery() {
@@ -43,8 +45,11 @@ export async function animationGallery() {
   <p role="status">Loading artwork…</p>
   <div id="review" hidden>
   <div class="terrain-controls">
-    <label>Study <select id="scene"><option value="industry">Industry</option><option value="plant">Coal plant</option><option value="road" selected>Left-hand lanes</option><option value="water">Surface frames</option><option value="coal">Emitter positions</option></select></label>
+    <label>Study <select id="scene"><option value="industry">Industry</option><option value="plant">Coal plant</option><option value="road" selected>Left-hand lanes</option><option value="water">Water</option><option value="coal">Emitter positions</option></select></label>
     <label>Tile size <select id="scale"><option>10</option><option>19</option><option>26</option><option>64</option><option selected>80</option></select> px</label>
+  </div>
+  <div class="terrain-controls" id="waters" hidden>
+    <label>Landscape <select id="shore"><option value="bend">River bend</option><option value="island">Island</option><option value="lake">Lake</option><option value="channel">Narrow channel</option><option value="open">Open water</option></select></label>
   </div>
   <div class="terrain-controls" id="works" hidden>
     <label>Family <select id="family">${industrialFamilies.map((name, i) => `<option value="${i}" ${i === 3 ? "selected" : ""}>${name}</option>`).join("")}</select></label>
@@ -65,11 +70,12 @@ export async function animationGallery() {
   <p id="note"></p><p id="stats"></p>
   <p>Isolated preview. These controls leave your city and preferences untouched.</p>
   </div>
+  <a class="motion-link" href="?animation&water">Rivers, lakes and shores →</a><br>
   <a class="motion-link" href="?animation&industry">Industrial activity →</a><br>
   <a class="motion-link" href="?animation&coal">Coal plant · Steam and smoke →</a><br>
   <a class="motion-link" href="?animation&traffic">Watch traffic and signals →</a><br>
   <a class="fleet-link" href="?animation&vehicles">Review vehicle artwork →</a>
-  <p>Stage E2 · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
+  <p>Stage F · v${import.meta.env.VITE_VERSION} · ${import.meta.env.VITE_BUILD}</p>
   </div>`;
   const get = (id: string) => document.getElementById(id)!;
   const select = (id: string) => get(id) as HTMLSelectElement;
@@ -114,15 +120,54 @@ export async function animationGallery() {
     x: i % 7,
     y: Math.floor(i / 7),
     turf: sample(seed, i, "Grass"),
-    bed: waterLayers(seed, i, 0, 0)[0],
-    offset: phase(seed, i, "surface"),
   }));
-  const water = [...points].sort(
-    (a, b) =>
-      phase(seed, a.x + 7 * a.y, "density") -
-      phase(seed, b.x + 7 * b.y, "density"),
-  );
-  const ripples = ["ripple-0", "ripple-1", "ripple-2", "ripple-3"];
+  const water: WaterCell[] = [];
+  if (new URLSearchParams(location.search).has("water"))
+    select("scene").value = "water";
+  function waterStudy() {
+    water.length = 0;
+    const shape = select("shore").value;
+    function wet(x: number, y: number) {
+      switch (shape) {
+        case "bend":
+          return (x <= 4 && y >= 1 && y <= 3) || (x >= 2 && x <= 4 && y >= 2);
+        case "channel":
+          return (
+            (y === 1 && x <= 3) || (x === 3 && y === 2) || (y === 3 && x >= 3)
+          );
+        case "island":
+          return !(x === 3 && y === 2);
+        case "lake":
+          return (x - 3) ** 2 + 2 * (y - 2) ** 2 <= 7;
+        default:
+          return true;
+      }
+    }
+    for (const { x, y, turf } of points) {
+      const id = y * 7 + x;
+      if (!wet(x, y)) {
+        sprite(bg, turf, x, y, edge, edge);
+        if (shape === "island" || phase(seed, id, "grove") < 0.32)
+          sprite(bg, sample(seed, id, "Forest"), x, y, edge, edge);
+        continue;
+      }
+      const mask = (dirs: readonly (readonly number[])[]) =>
+        dirs.reduce((m, [dx, dy, b]) => (wet(x + dx, y + dy) ? m : m | b), 0);
+      const cardinal = mask(CARDINAL),
+        diagonal = mask(DIAGONAL);
+      for (const layer of waterLayers(seed, id, cardinal, diagonal)) {
+        // Leave room for moving highlights without changing any bank pixels.
+        bg.globalAlpha =
+          layer.startsWith("ripple-") && state.motion !== "Off"
+            ? 0.26 + 0.32 * phase(seed, id, "water-contrast")
+            : 1;
+        sprite(bg, layer, x, y, edge, edge);
+      }
+      bg.globalAlpha = 1;
+      water.push({ x, y, ...surface(seed, id, cardinal, diagonal) });
+    }
+    water.sort((a, b) => a.priority - b.priority);
+  }
   const plumes = coalPlumes(seed, 17);
   let drawPlume: ReturnType<typeof emissionPainter> | undefined;
   const steam = get("steam") as HTMLInputElement,
@@ -149,6 +194,7 @@ export async function animationGallery() {
   }
   function layout() {
     scene = select("scene").value;
+    get("waters").hidden = scene !== "water";
     get("works").hidden = scene !== "industry";
     site =
       scene === "industry"
@@ -171,21 +217,30 @@ export async function animationGallery() {
     }
     pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2;
     bounds();
-    for (const p of points) {
-      sprite(bg, scene === "water" ? p.bed : p.turf, p.x, p.y, edge, edge);
-      if (
-        scene === "plant" &&
-        p.y < 4 &&
-        (p.x < 2 || p.x > 4) &&
-        p.x + p.y !== 4
-      )
-        sprite(bg, sample(seed, p.y * 7 + p.x, "Forest"), p.x, p.y, edge, edge);
-      if (
-        (scene === "road" && p.y === 2) ||
-        ((scene === "plant" || site) && p.y === 4)
-      )
-        drawRoad(bg, 10, zoom, p.x, p.y, edge, edge);
-    }
+    if (scene === "water") waterStudy();
+    else
+      for (const p of points) {
+        sprite(bg, p.turf, p.x, p.y, edge, edge);
+        if (
+          scene === "plant" &&
+          p.y < 4 &&
+          (p.x < 2 || p.x > 4) &&
+          p.x + p.y !== 4
+        )
+          sprite(
+            bg,
+            sample(seed, p.y * 7 + p.x, "Forest"),
+            p.x,
+            p.y,
+            edge,
+            edge,
+          );
+        if (
+          (scene === "road" && p.y === 2) ||
+          ((scene === "plant" || site) && p.y === 4)
+        )
+          drawRoad(bg, 10, zoom, p.x, p.y, edge, edge);
+      }
     if (site)
       sprite(
         bg,
@@ -210,7 +265,7 @@ export async function animationGallery() {
           ? "Gold travels east on the upper lane. Cream travels west on the lower lane. Swipe across the map at larger scales."
           : scene === "coal"
             ? "Pulses mark the two proposed tower outlets and the registered chimney. Check alignment at 80 px."
-            : "Existing ripple sprites cycle at different phases. This tests frame playback before the water artwork review.";
+            : "Look for glints in the shallows and occasional widening rings. Switch Motion to Off to compare with the original water.";
   }
   let frames = 0,
     start = 0;
@@ -305,13 +360,7 @@ export async function animationGallery() {
         count++;
       }
     } else if (scene === "water") {
-      const limit = detailBudget(Math.min(limits.ripples, 24), zoom);
-      for (let i = 0; i < limit; i++) {
-        const p = water[i];
-        if (!visible(p.x + 0.5, p.y + 0.5, 0.5, view)) continue;
-        sprite(g, frameAt(ripples, ms, 6400, p.offset), p.x, p.y, edge, edge);
-        count++;
-      }
+      count = waterActivity(g, water, ms, state.motion, zoom, pixels, view);
     }
     const now = performance.now();
     if (!start || now - start >= 1000 || !active(state)) {
@@ -344,25 +393,42 @@ export async function animationGallery() {
     state.playing = !state.playing;
     sync();
   };
+  function updateMotion() {
+    if (scene === "water") {
+      const scroll = pane.scrollLeft;
+      layout();
+      pane.scrollLeft = scroll;
+      bounds();
+    }
+    sync();
+  }
   let explicit = false;
   motion.onchange = () => {
     explicit = true;
     state.motion = motionPreference(motion.value, media.matches);
-    sync();
+    updateMotion();
   };
   media.onchange = () => {
     if (explicit) return;
     state.motion = motionPreference(null, media.matches);
     if (media.matches) state.playing = false;
     motion.value = state.motion;
-    sync();
+    updateMotion();
   };
   select("speed").onchange = () => {
     state.speed = Number(select("speed").value);
     sync();
   };
   steam.onchange = smoke.onchange = sync;
-  for (const id of ["scale", "scene", "grid", "family", "level", "variant"])
+  for (const id of [
+    "scale",
+    "scene",
+    "grid",
+    "family",
+    "level",
+    "variant",
+    "shore",
+  ])
     get(id).onchange = () => {
       layout();
       sync();
