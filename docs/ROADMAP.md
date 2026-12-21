@@ -23,7 +23,7 @@ UI implementation and automated checks complete on the feature branch. Physical 
 
 PR #4 delivered all existing residential, commercial, industrial and coal station artwork. Keep level-based population until partial occupancy has a balanced simulation model. Check visual distinction and scroll performance on iPhone before extending the atlas.
 
-Commercial buildings joined PR #4 after gallery approval. Later industrial work can add optional activity-driven smoke using attachment points and independent frames.
+Commercial buildings joined PR #4 after gallery approval. Phase 2.4 adds activity to powered industrial sites with road access.
 
 ## Phase 2.3 · v0.1.5 · awaiting iPhone acceptance
 
@@ -89,10 +89,62 @@ acceptance remains open.
 
 ### Future sprint · visible traffic and congestion mapping
 
-Explore vehicles alongside congestion mapping. The current traffic score is
-shared across an entire connected road component. It cannot identify which
-street is queued. Before drawing queues, define a per-segment load measure and
-use the same values for the traffic overlay and vehicle density or speed.
-Avoid showing a local bottleneck inferred from a component-wide score. Test
-free-flowing and heavily loaded districts, pause behaviour and mobile frame
-cost. No cars, signal cycles, routing or traffic calculations change in Phase 2.3.
+Local visual queues can form at signals and blocked exits. The current
+traffic score is shared across a connected road component, so it cannot
+identify a particular bottleneck. A future simulation could measure
+per-segment demand and road capacity, then align the traffic overlay with
+local delays. Evaluate congestion penalties, pollution and economic effects
+separately before changing city outcomes. Individual citizens, commuting
+and public transport are future systems, outside Phase 2.4.
+
+### Future sprint · emergency vehicle dispatch
+
+Once emergency service buildings are available, show vehicles leaving their
+own building tile and joining the connected road at the entrance.
+
+- Police cars leave police stations.
+- Fire engines leave fire stations.
+- Ambulances leave hospitals.
+
+Reuse the left-hand traffic system for onward travel. If the entrance has
+no road connection, keep the vehicle at the building. Emergency vehicles
+and dispatch are outside Phase 2.4.
+
+## Phase 2.4 · Animation and city activity
+
+[Stage B](ANIMATION.md) provides the visual clock and review gallery.
+[Vehicle artwork](ANIMATION.md#stage-c--vehicle-artwork-review) is approved.
+[Moving traffic and junctions](ANIMATION.md#stage-d--moving-traffic-and-signals) including dead-end U-turns are approved and integrated. Keep unapproved studies outside the live map.
+
+[Coal steam and smoke](ANIMATION.md#stage-e1--coal-plant-review) are approved and integrated.
+
+[Industrial activity](ANIMATION.md#stage-e2--industrial-activity-review) is approved and integrated. Reserve shipyard machinery and extraction dust for future artwork. The current atlas includes food processing and chemical processing.
+
+[Water activity](ANIMATION.md#stage-f--water-review) is approved and integrated. Rooftop fans and indicators provide the secondary details for this phase. Consider flags and birds after [device review](ACTIVITY-REVIEW.md).
+
+### Traffic queues and player decisions
+
+Players should see where a dense neighbourhood or a poorly connected
+street funnels vehicles into a bottleneck. In Phase 2.4, queues can emerge
+from vehicles waiting for a signal, another vehicle or a clear exit.
+Keep these visual and local. For later congestion work, test whether giving
+a crowded district a second outlet relieves the original queue. See the
+[comparison scenario](ANIMATION.md#queues-and-planning).
+
+### Open question · pedestrians at maximum zoom
+
+Would a few pedestrians on the pavements at 80 CSS pixels per tile make
+busy streets feel more alive? Try watching a shopping street and a quiet
+residential road. Check whether people are recognisable beside the cars,
+whether they compete with signals and placement guides, and what they cost
+on an iPhone. Keep this as a future design question. Pedestrian movement
+and individual citizen simulation are outside Phase 2.4.
+
+### Five-minute review
+
+At the end of the sprint, pick a view of a working city, press Play at 1×
+and leave the controls alone for five minutes. Note what caught your eye,
+what repeated too often and where you wanted to keep watching.
+
+**Would you happily leave Riverward running for five minutes without
+touching anything, just to watch your city go about its business?**

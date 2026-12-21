@@ -54,3 +54,10 @@ it("retains the original scale when another build starts during restoration", ()
   zoom.set(false, 210, true);
   expect(cam.z).toBeCloseTo(start);
 });
+it("reaches the exact signal and build threshold from fractional zoom", () => {
+  const { cam, zoom } = setup();
+  cam.z = 70.039;
+  zoom.set(true, 0, false);
+  zoom.step(200);
+  expect(cam.z).toBe(MAX_ZOOM);
+});

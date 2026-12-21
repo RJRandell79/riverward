@@ -1,3 +1,5 @@
+import type { CityActivity } from "./rendering/city-activity";
+import { MAX_ZOOM } from "./camera";
 import { electricityId } from "./rendering/electricity";
 import { drawRoad, commercialId, industrialId, sprite } from "./rendering/atlas";
 import { layout, paint } from "./rendering/residential";
@@ -108,6 +110,7 @@ export function render(
   plan?: ReturnType<typeof preview>,
   focus?: number,
   isBuilding = false,
+  activity?: CityActivity,
 ) {
   let cache = caches.get(canvas);
   if (!cache) {
@@ -162,7 +165,10 @@ export function render(
         const layers = landscape.waterAt(i, mask, connectivity.diagonal[i]);
         // Every layer shares one image, so the bed also checks decode readiness.
         if (sprite(g, layers[0], x, y, X, Y)) {
-          for (let j = 1; j < layers.length; j++)
+          g.globalAlpha = activity?.water(c.seed, i, mask, connectivity.diagonal[i]) ?? 1;
+          sprite(g, layers[1], x, y, X, Y);
+          g.globalAlpha = 1;
+          for (let j = 2; j < layers.length; j++)
             sprite(g, layers[j], x, y, X, Y);
         } else {
           b(0, 0, 16, 16, mask ? "#65c7ce" : "#439ed0");
@@ -191,7 +197,8 @@ export function render(
         }
       }
       if (k && road(k) &&
-          !drawRoad(g, connectivity.road[i], cam.z, x, y, X, Y, k === "Crossing")) {
+          !drawRoad(g, connectivity.road[i], cam.z, x, y, X, Y, k === "Crossing",
+            k !== "Crossing" && cam.z >= MAX_ZOOM && activity?.signal(i, connectivity.road[i]))) {
         // Keep the connected procedural surface while the atlas is unavailable.
         b(2, 2, 12, 12, "#525865");
         for (const [dx,dy,bit] of CARDINAL)
@@ -203,6 +210,7 @@ export function render(
       if (k && wire(k)) {
         const mask = connectivity.wire[i];
         const id = electricityId(mask, k === "Crossing" ? connectivity.road[i] : undefined);
+        if (id && k === "Crossing") activity?.crossing(i, id);
         if (!id || !sprite(g, id, x, y, X, Y)) {
           // Keep unrepresentable legacy junctions pole-free. Also used
           // while the atlas loads or if decoding fails.
@@ -270,9 +278,14 @@ export function render(
       k === "Industry" &&
       l > 0 &&
       sprite(g, industrialId(c.seed, i, l), p.x, p.y, X, Y)
-    )
+    ) {
+      if (s.powered.has(i) && s.access.has(i)) activity?.industry(c.seed, i, l);
       continue;
-    if (k === "Coal" && sprite(g, "coal", p.x, p.y, X, Y)) continue;
+    }
+    if (k === "Coal" && sprite(g, "coal", p.x, p.y, X, Y)) {
+      if (s.powered.has(i)) activity?.plant(c.seed, i);
+      continue;
+    }
     // Existing procedural buildings double as the atlas failure fallback.
     b(0, 0, 24, 24, ink);
     b(0.5, 0.5, 23, 23, k === "Coal" ? "#bbb7a6" : colours[k]);

@@ -1,0 +1,181 @@
+{
+  "browser": "158.0.8127.0",
+  "viewport": "390 x 844 @ 3x",
+  "fixture": "Stresswick",
+  "heapStartMiB": 3.56,
+  "phases": [
+    {
+      "seconds": 300.5,
+      "startDate": "Feb 2000",
+      "endDate": "Jul 2015",
+      "months": 185,
+      "fps": 58.13,
+      "overlayPaints": 17468,
+      "frameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 316.7
+      },
+      "tickMs": {
+        "p50": 6.4,
+        "p95": 17,
+        "p99": 27.4,
+        "max": 50.6
+      },
+      "tickFrameMs": {
+        "p50": 16.7,
+        "p95": 33.2,
+        "p99": 83.4,
+        "max": 83.4
+      },
+      "appRafMs": {
+        "p50": 0.5,
+        "p95": 1.6,
+        "p99": 4.1,
+        "max": 75.4
+      },
+      "tickPaintMs": {
+        "p50": 2.8,
+        "p95": 9.6,
+        "p99": 21.9,
+        "max": 25.2
+      },
+      "autosaveTickMs": {
+        "p50": 6.4,
+        "p95": 15.7,
+        "p99": 50.6,
+        "max": 50.6
+      },
+      "over33ms": 166,
+      "over50ms": 85,
+      "longTasks": 60,
+      "longTaskMs": {
+        "p50": 80,
+        "p95": 132,
+        "p99": 188,
+        "max": 188
+      },
+      "population": "12,000",
+      "cash": "\u00a32,325,077",
+      "phase": "1x",
+      "heapAfterMiB": 5.09
+    },
+    {
+      "seconds": 120.08,
+      "startDate": "Aug 2015",
+      "endDate": "Jul 2039",
+      "months": 287,
+      "fps": 58.47,
+      "overlayPaints": 7022,
+      "frameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 133.3
+      },
+      "tickMs": {
+        "p50": 4.6,
+        "p95": 11.6,
+        "p99": 24.5,
+        "max": 44.1
+      },
+      "tickFrameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 66.6,
+        "max": 83.3
+      },
+      "appRafMs": {
+        "p50": 0.6,
+        "p95": 1.9,
+        "p99": 4.7,
+        "max": 56.4
+      },
+      "tickPaintMs": {
+        "p50": 2.3,
+        "p95": 6.5,
+        "p99": 14,
+        "max": 46.9
+      },
+      "autosaveTickMs": {
+        "p50": 4.8,
+        "p95": 10.5,
+        "p99": 23.2,
+        "max": 23.2
+      },
+      "over33ms": 59,
+      "over50ms": 25,
+      "longTasks": 12,
+      "longTaskMs": {
+        "p50": 67,
+        "p95": 122,
+        "p99": 122,
+        "max": 122
+      },
+      "population": "12,000",
+      "cash": "\u00a32,843,933",
+      "phase": "4x",
+      "heapAfterMiB": 3.79
+    },
+    {
+      "seconds": 60.08,
+      "startDate": "Oct 2039",
+      "endDate": "Aug 2051",
+      "months": 142,
+      "fps": 58.43,
+      "overlayPaints": 0,
+      "frameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 199.9
+      },
+      "tickMs": {
+        "p50": 4.4,
+        "p95": 10.7,
+        "p99": 17,
+        "max": 48.5
+      },
+      "tickFrameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 66.7
+      },
+      "appRafMs": {
+        "p50": 1.4,
+        "p95": 4,
+        "p99": 5.7,
+        "max": 17.7
+      },
+      "tickPaintMs": {
+        "p50": 1.4,
+        "p95": 4,
+        "p99": 5.7,
+        "max": 17.7
+      },
+      "autosaveTickMs": {
+        "p50": 4.6,
+        "p95": 10.2,
+        "p99": 17,
+        "max": 17
+      },
+      "over33ms": 25,
+      "over50ms": 13,
+      "longTasks": 7,
+      "longTaskMs": {
+        "p50": 60,
+        "p95": 115,
+        "p99": 115,
+        "max": 115
+      },
+      "population": "12,000",
+      "cash": "\u00a33,103,361",
+      "phase": "4x Off",
+      "heapAfterMiB": 5.37
+    }
+  ],
+  "reloadedDate": "Jul 2051",
+  "pageErrors": []
+}

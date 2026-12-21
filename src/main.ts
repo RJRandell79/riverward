@@ -6,6 +6,7 @@ import { price } from "./core/config";
 import { index } from "./core/grid";
 import { analyse, tick } from "./core/simulation";
 import { encode, decode } from "./core/save";
+import { stresswick } from "./stresswick";
 import { starter } from "./core/starter";
 import {
   zones,
@@ -23,7 +24,11 @@ import { slot } from "./storage";
 import { preload } from "./rendering/atlas";
 import { gallery } from "./rendering/gallery";
 import { terrainGallery } from "./rendering/terrain-gallery";
-if (new URLSearchParams(location.search).has("terrain")) terrainGallery();
+import { animationGallery } from "./rendering/animation-gallery";
+import { CityActivity } from "./rendering/city-activity";
+import { motionPreference, preferenceKey, type Playback } from "./animation/activity";
+if (new URLSearchParams(location.search).has("animation")) animationGallery();
+else if (new URLSearchParams(location.search).has("terrain")) terrainGallery();
 else if (new URLSearchParams(location.search).has("sprites")) gallery();
 else startGame();
 function startGame() {
@@ -34,7 +39,10 @@ function startGame() {
   const buildZoom = new BuildZoom(cam);
   const preference = "riverward.autoZoom";
   let autoZoom = true;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let savedMotion: string | null = null;
   try {
+    savedMotion = localStorage.getItem(preferenceKey);
     autoZoom = localStorage.getItem(preference) !== "off";
   } catch {
     /* session only */
@@ -137,19 +145,41 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
   let frame = 0,
     timer = 0,
     last = 0;
+  const activity = new CityActivity(canvas);
+  const playback: Playback = { playing, speed, hidden: false, blocked: false, motion: "Off" };
+  let dirty = true;
   function draw() {
-    if (frame) return;
-    frame = requestAnimationFrame((now) => {
-      frame = 0;
+    dirty = true;
+    schedule();
+  }
+  function schedule() {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(paintFrame);
+  }
+  function paintFrame(now: number) {
+    frame = 0;
+    const mapChanged = dirty;
+    dirty = false;
+    const show = mode === "Inspect" && layer === "Map";
+    playback.playing = playing;
+    playback.speed = speed;
+    playback.hidden = document.hidden;
+    playback.blocked = !show || dialog.open || !document.hasFocus();
+    playback.motion = motionPreference(savedMotion, reduced.matches);
+    if (mapChanged) {
       if (buildZoom.step(now)) draw();
-      render(canvas, cam, c, map, s, layer, plan, focus, mode !== "Inspect");
+      const overlay = activity.prepare(c, s, cam, playback, show, focus);
+      render(canvas, cam, c, map, s, layer, plan, focus, mode !== "Inspect", overlay);
       if (startup) {
         startup.remove();
         startup = null;
       }
       $("#plus").toggleAttribute("disabled", cam.z >= MAX_ZOOM);
-    });
+    }
+    if (activity.frame(now, playback, mapChanged)) schedule();
   }
+  reduced.addEventListener("change", draw);
+  window.addEventListener("blur", () => activity.suspend());
+  window.addEventListener("focus", draw);
   function centre() {
     cam.x = 34.5;
     cam.y = 32.5;
@@ -281,13 +311,14 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     s = analyse(c);
     select("Inspect");
   }
-  function save(key = "auto") {
-    return slot(key, encode(c)).catch(() => {
+  function save(key = "auto", insertOnly = false) {
+    return slot(key, encode(c), insertOnly).catch(() => {
       notice("Storage unavailable. Export a backup.", "error");
       return undefined;
     });
   }
   function load(next: City) {
+    activity.reset();
     c = next;
     map = terrain(c.seed);
     history.clear();
@@ -364,7 +395,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     dialog.scrollTop = 0;
     $("#close").focus();
   }
-  dialog.onclose = () => (last = performance.now());
+  dialog.onclose = () => { last = performance.now(); draw(); };
   click("undo", () => {
     if (canvas.dataset.active) return;
     const prev = history.previous;
@@ -461,10 +492,10 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
         btn("guide", "How to play") +
         '<h3>City management</h3><p id="seed"></p>' +
         btn("new", "New city") +
-        '<div id="slots"></div><p id="saved" role="status"></p><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
+        '<div id="slots"></div><p id="saved" role="status"></p><h3>Performance test</h3><p>Stresswick · 12,000 residents · 195 developed zones</p><button id="stress" disabled>Checking slots…</button><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
         btn("export", "Export JSON") +
         '<label class="file">Import JSON<input id="import" type="file" accept=".json,application/json"></label><p id="error" role="alert"></p>' +
-        '<h3>Preferences</h3><label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label><h3>About Riverward</h3><small id="build"></small>',
+        '<h3>Preferences</h3><label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label><label class="precision">Animation<select id="motion"><option>Full</option><option>Reduced</option><option>Off</option></select></label><h3>About Riverward</h3><small id="build"></small>',
     );
     click("budget", budget);
     $("#build").textContent =
@@ -473,6 +504,17 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
       " · Build " +
       import.meta.env.VITE_BUILD;
     const toggle = document.querySelector<HTMLInputElement>("#autoZoom")!;
+    const motion = document.querySelector<HTMLSelectElement>("#motion")!;
+    motion.value = motionPreference(savedMotion, reduced.matches);
+    motion.onchange = () => {
+      savedMotion = motion.value;
+      draw();
+      try {
+        localStorage.setItem(preferenceKey, savedMotion);
+      } catch {
+        $("#error").textContent = "Animation preference applies to this session only.";
+      }
+    };
     toggle.checked = autoZoom;
     toggle.onchange = () => {
       autoZoom = toggle.checked;
@@ -486,11 +528,57 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     };
     $("#seed").textContent = c.name + " · Map seed " + c.seed;
     const list = $("#slots");
-    for (const key of ["auto", "1", "2", "3"]) {
+    const stress = document.querySelector<HTMLButtonElement>("#stress")!;
+    const manual = ["1", "2", "3"];
+    const empty = new Set<string>(),
+      dense = new Set<string>();
+    const rows = new Map<string, () => Promise<void>>();
+    let busy = false;
+    function offerTest() {
+      const existing = manual.find((k) => dense.has(k));
+      const target = manual.find((k) => empty.has(k));
+      stress.disabled = busy || !!existing || !target;
+      stress.textContent = existing
+        ? "Stresswick in slot " + existing
+        : target
+          ? "Add Stresswick to slot " + target
+          : "No empty slots";
+      stress.onclick = async () => {
+        if (!target || busy || existing) return;
+        busy = true;
+        stress.disabled = true;
+        let message: string;
+        try {
+          await slot(target, encode(stresswick()), true);
+          message =
+            "Stresswick added to slot " + target + ". Tap Load to test.";
+        } catch {
+          message =
+            "Could not add Stresswick. Check free slots and device storage.";
+        }
+        await rows.get(target)!();
+        busy = false;
+        if (list.isConnected) {
+          $("#saved").textContent = message;
+          offerTest();
+        }
+      };
+    }
+    for (const key of ["auto", ...manual]) {
       const row = document.createElement("section");
       list.append(row);
       async function display() {
-        const raw = await slot(key).catch(() => undefined);
+        let raw: string | undefined;
+        empty.delete(key);
+        dense.delete(key);
+        try {
+          raw = await slot(key);
+        } catch {
+          row.textContent =
+            (key === "auto" ? "Autosave" : "Slot " + key) + " · Unavailable";
+          return;
+        }
+        if (raw === undefined) empty.add(key);
         row.replaceChildren();
         const label = document.createElement("span");
         row.append(label);
@@ -505,7 +593,16 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
           try {
             const data = decode(raw);
             label.textContent += " · " + data.name + " · " + date(data.month);
+            const isTest = data.name === "Stresswick" && data.seed === "Alder";
+            if (isTest) dense.add(key);
             action("Load", () => {
+              if (
+                isTest &&
+                !confirm(
+                  "Loading Stresswick will replace your autosave. Save your current city in a separate slot or export it first. Continue?",
+                )
+              )
+                return;
               load(data);
               notice("City loaded", "success");
               save();
@@ -515,16 +612,26 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
           }
         if (key !== "auto")
           action("Save", async () => {
-            if (raw && !confirm("Replace slot " + key + "?")) return;
-            if (await save(key)) {
-              display();
-              if ($("#saved"))
-                $("#saved").textContent = "City saved to slot " + key;
-            } else $("#error").textContent = "Could not save";
+            if (
+              busy ||
+              (raw !== undefined && !confirm("Replace slot " + key + "?"))
+            )
+              return;
+            busy = true;
+            stress.disabled = true;
+            const ok = await save(key, raw === undefined);
+            await display();
+            busy = false;
+            if (!list.isConnected) return;
+            offerTest();
+            $("#saved").textContent = ok
+              ? "City saved to slot " + key
+              : "Could not save. Check the slot and device storage.";
           });
       }
-      display();
+      rows.set(key, display);
     }
+    Promise.all([...rows.values()].map((display) => display())).then(offerTest);
     click("export", () => {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(
@@ -603,7 +710,12 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
   let autosaveRead = false;
   document.onvisibilitychange = () => {
     last = performance.now();
-    if (document.hidden && autosaveRead) save();
+    activity.suspend();
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (autosaveRead) save();
+    } else draw();
   };
   window.onpagehide = () => { if (autosaveRead) save(); };
   setInterval(() => {
@@ -628,6 +740,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     }
   }, 50);
   preload().then(draw);
+  activity.load().then(draw);
   resize();
   centre();
   bar();
