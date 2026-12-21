@@ -273,3 +273,49 @@ test("both ends of the eastern closure let vehicles return without sharing a tur
   expect(completed.size).toBe(2);
   expect(maxWait).toBeLessThan(60);
 });
+
+test("unchanged monthly snapshots preserve vehicles and avoid rebuilding traffic", () => {
+  const { c, s } = study(3),
+    t = new Traffic();
+  expect(t.sync(c, s, "Full")).toBe(true);
+  t.advance(100);
+  const cars = JSON.stringify(t.cars);
+  // Month, cash, appearance and progress do not change effective demand.
+  const next = {
+    ...c,
+    month: c.month + 1,
+    cash: c.cash + 100,
+    lots: { ...c.lots },
+  };
+  const id = s.zones.find((id) => next.lots[id].kind === "Homes")!;
+  next.lots[id] = { ...next.lots[id], progress: 1, appearance: 2 };
+  const snapshot = () => {
+    const snap = analyse(next);
+    for (const zone of snap.zones) snap.powered.add(zone);
+    return snap;
+  };
+  expect(t.sync(next, snapshot(), "Full")).toBe(false);
+  expect(JSON.stringify(t.cars)).toBe(cars);
+  // A real density change must refresh demand even on the same road network.
+  next.lots[id] = { ...next.lots[id], level: 1 };
+  expect(t.sync(next, snapshot(), "Full")).toBe(true);
+  expect(t.sync(next, snapshot(), "Reduced")).toBe(true);
+  expect(t.sync(next, snapshot(), "Reduced")).toBe(false);
+});
+
+test("a power or road change still rebuilds traffic on a new monthly snapshot", () => {
+  const c = starter(),
+    t = new Traffic();
+  expect(t.sync(c, analyse(c), "Full")).toBe(true);
+  const coal = Object.keys(c.lots).find((id) => c.lots[+id].kind === "Coal")!;
+  const changed = { ...c, lots: { ...c.lots } };
+  delete changed.lots[+coal];
+  expect(t.sync(changed, analyse(changed), "Full")).toBe(true);
+  const road = Object.keys(changed.lots).find(
+    (id) => changed.lots[+id].kind === "Road",
+  )!;
+  const closed = { ...changed, lots: { ...changed.lots } };
+  delete closed.lots[+road];
+  expect(t.sync(closed, analyse(closed), "Full")).toBe(true);
+  expect(t.sync(changed, analyse(changed), "Full")).toBe(true);
+});

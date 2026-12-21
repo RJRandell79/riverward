@@ -59,6 +59,12 @@ python scripts/activity-profile.py http://127.0.0.1:5174 http://127.0.0.1:5173
 - Local queues are visual. The traffic overlay still reports network pressure. Cars and panel vans turn back at dead ends. Larger vehicles can fade where they cannot turn. Long queues can take several green cycles to clear.
 - Rooftop fans and equipment lights provide secondary activity. Birds and flags are deferred. The six existing industrial families keep their original buildings. No new services, progression rules, simulation effects or save migrations are included.
 
+## Follow-up · live monthly simulation
+
+See [the sustained live-city soak test](ACTIVITY-SOAK.md) for an importable
+dense fixture, real monthly updates and autosaves, Full/Off measurements,
+and the traffic refresh optimisation. Physical Safari remains a separate check.
+
 ## iPhone 16 Safari checklist
 
 Physical checks are pending. Use a disposable city or export a backup before destructive tests.

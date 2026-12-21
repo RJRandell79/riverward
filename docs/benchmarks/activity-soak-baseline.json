@@ -1,0 +1,124 @@
+{
+  "browser": "158.0.8127.0",
+  "viewport": "390 x 844 @ 3x",
+  "fixture": "Stresswick",
+  "heapStartMiB": 3.52,
+  "phases": [
+    {
+      "seconds": 60.08,
+      "startDate": "Feb 2000",
+      "endDate": "Feb 2012",
+      "months": 144,
+      "fps": 56.91,
+      "overlayPaints": 3420,
+      "frameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 166.6
+      },
+      "tickMs": {
+        "p50": 6.2,
+        "p95": 17.6,
+        "p99": 37.1,
+        "max": 66.4
+      },
+      "tickFrameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 50
+      },
+      "appRafMs": {
+        "p50": 0.5,
+        "p95": 3.5,
+        "p99": 9.4,
+        "max": 58.5
+      },
+      "tickPaintMs": {
+        "p50": 6.1,
+        "p95": 13,
+        "p99": 28,
+        "max": 29
+      },
+      "autosaveTickMs": {
+        "p50": 8.2,
+        "p95": 37.1,
+        "p99": 66.4,
+        "max": 66.4
+      },
+      "over33ms": 64,
+      "over50ms": 17,
+      "longTasks": 14,
+      "longTaskMs": {
+        "p50": 70,
+        "p95": 130,
+        "p99": 130,
+        "max": 130
+      },
+      "population": "12,000",
+      "cash": "\u00a32,259,428",
+      "phase": "4x",
+      "heapAfterMiB": 3.77
+    },
+    {
+      "seconds": 60.09,
+      "startDate": "Apr 2012",
+      "endDate": "Jan 2024",
+      "months": 141,
+      "fps": 58.81,
+      "overlayPaints": 0,
+      "frameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 166.7
+      },
+      "tickMs": {
+        "p50": 5.2,
+        "p95": 12.5,
+        "p99": 23.7,
+        "max": 47.8
+      },
+      "tickFrameMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 66.7,
+        "max": 100
+      },
+      "appRafMs": {
+        "p50": 1.6,
+        "p95": 4.4,
+        "p99": 9.8,
+        "max": 14.6
+      },
+      "tickPaintMs": {
+        "p50": 1.6,
+        "p95": 4.4,
+        "p99": 9.8,
+        "max": 14.6
+      },
+      "autosaveTickMs": {
+        "p50": 5.2,
+        "p95": 15.9,
+        "p99": 23.7,
+        "max": 23.7
+      },
+      "over33ms": 21,
+      "over50ms": 9,
+      "longTasks": 7,
+      "longTaskMs": {
+        "p50": 67,
+        "p95": 116,
+        "p99": 116,
+        "max": 116
+      },
+      "population": "12,000",
+      "cash": "\u00a32,518,856",
+      "phase": "4x Off",
+      "heapAfterMiB": 4.08
+    }
+  ],
+  "reloadedDate": "Jan 2024",
+  "pageErrors": []
+}

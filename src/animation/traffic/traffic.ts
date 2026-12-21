@@ -20,6 +20,17 @@ import {
 
 type Snapshot = ReturnType<typeof analyse>;
 type Source = { tile: number; mix: number[]; weight: number };
+type SyncInputs = {
+  seed: string;
+  motion: Motion;
+  roads: Snapshot["roads"];
+  contributors: Map<number, number>;
+};
+function sameValues(a: Map<number, number>, b: Map<number, number>) {
+  if (a.size !== b.size) return false;
+  for (const [id, value] of a) if (b.get(id) !== value) return false;
+  return true;
+}
 type Car = Pose & {
   tile: number;
   heading: number;
@@ -58,6 +69,7 @@ export class Traffic {
   private occupied: Car[][] = [];
   private owners = new Map<number, Car[]>();
   private seedValue = 1;
+  private inputs?: SyncInputs;
   target = 0;
   get time() {
     return this.elapsed;
@@ -91,6 +103,36 @@ export class Traffic {
     return options[Math.floor(this.random() * options.length)];
   }
   sync(city: City, s: Snapshot, motion: Motion) {
+    // A monthly analysis is a new object even when no roads or traffic-
+    // generating development changed. Compare effective inputs, not object
+    // identity: leave live lanes, routes and junction reservations intact.
+    const contributors = new Map<number, number>();
+    for (const id of s.zones) {
+      const group = s.access.get(id);
+      const { kind, level } = city.lots[id];
+      if (group === undefined || !level) continue;
+      const type =
+        kind === "Homes"
+          ? 0
+          : kind === "Shops"
+            ? 1
+            : kind === "Industry"
+              ? 2
+              : -1;
+      if (type < 0 || (type !== 0 && !s.powered.has(id))) continue;
+      contributors.set(id, group * 12 + type * 4 + level);
+    }
+    const previous = this.inputs;
+    if (
+      previous &&
+      previous.seed === city.seed &&
+      previous.motion === motion &&
+      sameValues(previous.roads, s.roads) &&
+      sameValues(previous.contributors, contributors) &&
+      (this.cars.length || !this.target)
+    )
+      return false;
+    this.inputs = { seed: city.seed, motion, roads: s.roads, contributors };
     if (this.seed !== city.seed) {
       this.cars.length = 0;
       this.seed = city.seed;
@@ -196,6 +238,7 @@ export class Traffic {
         j++
       )
         this.spawn(true);
+    return true;
   }
   private reserve(id: number, c: Car) {
     let group = this.owners.get(id);
