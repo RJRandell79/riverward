@@ -6,6 +6,7 @@ import { price } from "./core/config";
 import { index } from "./core/grid";
 import { analyse, tick } from "./core/simulation";
 import { encode, decode } from "./core/save";
+import { stresswick } from "./stresswick";
 import { starter } from "./core/starter";
 import {
   zones,
@@ -310,8 +311,8 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     s = analyse(c);
     select("Inspect");
   }
-  function save(key = "auto") {
-    return slot(key, encode(c)).catch(() => {
+  function save(key = "auto", insertOnly = false) {
+    return slot(key, encode(c), insertOnly).catch(() => {
       notice("Storage unavailable. Export a backup.", "error");
       return undefined;
     });
@@ -491,7 +492,7 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
         btn("guide", "How to play") +
         '<h3>City management</h3><p id="seed"></p>' +
         btn("new", "New city") +
-        '<div id="slots"></div><p id="saved" role="status"></p><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
+        '<div id="slots"></div><p id="saved" role="status"></p><h3>Performance test</h3><p>Stresswick · 12,000 residents · 195 developed zones</p><button id="stress" disabled>Checking slots…</button><p>Device storage can be cleared. Export a backup before changing devices.</p>' +
         btn("export", "Export JSON") +
         '<label class="file">Import JSON<input id="import" type="file" accept=".json,application/json"></label><p id="error" role="alert"></p>' +
         '<h3>Preferences</h3><label class="precision"><input id="autoZoom" type="checkbox">Auto-zoom when building</label><label class="precision">Animation<select id="motion"><option>Full</option><option>Reduced</option><option>Off</option></select></label><h3>About Riverward</h3><small id="build"></small>',
@@ -527,11 +528,57 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
     };
     $("#seed").textContent = c.name + " · Map seed " + c.seed;
     const list = $("#slots");
-    for (const key of ["auto", "1", "2", "3"]) {
+    const stress = document.querySelector<HTMLButtonElement>("#stress")!;
+    const manual = ["1", "2", "3"];
+    const empty = new Set<string>(),
+      dense = new Set<string>();
+    const rows = new Map<string, () => Promise<void>>();
+    let busy = false;
+    function offerTest() {
+      const existing = manual.find((k) => dense.has(k));
+      const target = manual.find((k) => empty.has(k));
+      stress.disabled = busy || !!existing || !target;
+      stress.textContent = existing
+        ? "Stresswick in slot " + existing
+        : target
+          ? "Add Stresswick to slot " + target
+          : "No empty slots";
+      stress.onclick = async () => {
+        if (!target || busy || existing) return;
+        busy = true;
+        stress.disabled = true;
+        let message: string;
+        try {
+          await slot(target, encode(stresswick()), true);
+          message =
+            "Stresswick added to slot " + target + ". Tap Load to test.";
+        } catch {
+          message =
+            "Could not add Stresswick. Check free slots and device storage.";
+        }
+        await rows.get(target)!();
+        busy = false;
+        if (list.isConnected) {
+          $("#saved").textContent = message;
+          offerTest();
+        }
+      };
+    }
+    for (const key of ["auto", ...manual]) {
       const row = document.createElement("section");
       list.append(row);
       async function display() {
-        const raw = await slot(key).catch(() => undefined);
+        let raw: string | undefined;
+        empty.delete(key);
+        dense.delete(key);
+        try {
+          raw = await slot(key);
+        } catch {
+          row.textContent =
+            (key === "auto" ? "Autosave" : "Slot " + key) + " · Unavailable";
+          return;
+        }
+        if (raw === undefined) empty.add(key);
         row.replaceChildren();
         const label = document.createElement("span");
         row.append(label);
@@ -546,7 +593,16 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
           try {
             const data = decode(raw);
             label.textContent += " · " + data.name + " · " + date(data.month);
+            const isTest = data.name === "Stresswick" && data.seed === "Alder";
+            if (isTest) dense.add(key);
             action("Load", () => {
+              if (
+                isTest &&
+                !confirm(
+                  "Loading Stresswick will replace your autosave. Save your current city in a separate slot or export it first. Continue?",
+                )
+              )
+                return;
               load(data);
               notice("City loaded", "success");
               save();
@@ -556,16 +612,26 @@ ${btn("cancel", "Cancel")}${btn("confirm", "Confirm")}
           }
         if (key !== "auto")
           action("Save", async () => {
-            if (raw && !confirm("Replace slot " + key + "?")) return;
-            if (await save(key)) {
-              display();
-              if ($("#saved"))
-                $("#saved").textContent = "City saved to slot " + key;
-            } else $("#error").textContent = "Could not save";
+            if (
+              busy ||
+              (raw !== undefined && !confirm("Replace slot " + key + "?"))
+            )
+              return;
+            busy = true;
+            stress.disabled = true;
+            const ok = await save(key, raw === undefined);
+            await display();
+            busy = false;
+            if (!list.isConnected) return;
+            offerTest();
+            $("#saved").textContent = ok
+              ? "City saved to slot " + key
+              : "Could not save. Check the slot and device storage.";
           });
       }
-      display();
+      rows.set(key, display);
     }
+    Promise.all([...rows.values()].map((display) => display())).then(offerTest);
     click("export", () => {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(

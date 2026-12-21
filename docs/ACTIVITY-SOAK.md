@@ -8,6 +8,16 @@ traffic activity. This follow-up imports a real, reproducible save and plays
 Riverward through its normal production UI in an otherwise clean Chromium
 browser context. It is an automated desktop check, not an iPhone benchmark.
 
+## Run Stresswick on an iPhone
+
+1. Open [Riverward](https://rjrandell79.github.io/riverward/) in Safari. In the menu, save the current city to a manual slot or export a backup.
+2. Under **Performance test**, tap **Add Stresswick to slot** followed by the displayed number. This creates the benchmark city locally in the first empty manual slot. It leaves the running city and autosave alone. If a Stresswick save already exists the menu identifies its slot. If all three slots are occupied the button is disabled.
+3. Tap **Load** beside Stresswick. Confirm only when ready to replace the current autosave. The manual test slot remains at its starting date unless you save over it.
+4. Press Play at 1× with Full animation for five minutes, then try 4× for two minutes. Switch animation Off for one minute at 4×. Compare stutters, touch response and heat. Follow the [device checklist](ACTIVITY-REVIEW.md#iphone-16-safari-checklist).
+5. Load your previous manual save or import the backup to return to your city.
+
+The menu and the command-line fixture use the same generator. Run `python scripts/stress-slot-smoke.py` against the production preview for slot protection, reload, cancellation and portable storage checks.
+
 ## Fixture and method
 
 Stresswick uses the `Alder` terrain seed, with 195 level-3 zones (all initially

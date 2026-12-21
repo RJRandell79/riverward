@@ -24,6 +24,8 @@ Build an open-ended city in a seeded river valley. The first visit opens Alderwi
 
 Press Play to watch Alderwick. At the closest zoom, follow a vehicle through a signal change or inspect the fans and furnace doors. Pause freezes activity. The 4× simulation setting caps visual playback at 1.5×. Saves keep the city and reconstruct activity on Play.
 
+**Test a dense city** · In Menu → Performance test, add [Stresswick](docs/ACTIVITY-SOAK.md#run-stresswick-on-an-iphone) to the first empty manual slot. Back up your city before loading Stresswick because Load replaces your autosave.
+
 [Benchmarks, screenshots and iPhone 16 checklist](docs/ACTIVITY-REVIEW.md)
 
 ### Animation gallery
